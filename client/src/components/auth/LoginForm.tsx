@@ -119,6 +119,36 @@ export const LoginForm: React.FC<LoginFormProps> = ({ authAPI }) => {
           "Login"
         )}
       </button>
+      <div
+  style={{
+    marginTop: "16px",
+    display: "flex",
+    flexDirection: "column",
+    gap: "8px",
+  }}
+>
+  <button
+    type="button"
+    className="btn btn-ghost oauth-btn oauth-google"
+    onClick={() =>
+      window.location.href =
+        `${import.meta.env.VITE_GATEWAY_URL}/oauth2/authorize/google`
+    }
+  >
+    Continue with Google
+  </button>
+
+  <button
+    type="button"
+    className="btn btn-ghost oauth-btn oauth-github"
+    onClick={() =>
+      window.location.href =
+        `${import.meta.env.VITE_GATEWAY_URL}/oauth2/authorize/github`
+    }
+  >
+    Continue with GitHub
+  </button>
+</div>
     </form>
   );
 };

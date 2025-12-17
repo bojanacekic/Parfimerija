@@ -74,6 +74,18 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
     }
   };
 
+  const handleImageUpload = (file: File) => {
+    const reader = new FileReader();
+
+    reader.onloadend = () =>{
+       setFormData((prev) => ({
+      ...prev,
+      profileImage: reader.result as string, // BASE64
+    }));
+    }
+      reader.readAsDataURL(file);
+  };
+
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div>
@@ -160,7 +172,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
         />
       </div>
 
-      <div>
+     {/* <div>
         <label htmlFor="profileImage" style={{ display: "block", marginBottom: "8px", fontSize: "14px", fontWeight: 600 }}>
           Profile Image URL <span style={{ color: "var(--win11-text-tertiary)", fontWeight: 400 }}>(Optional)</span>
         </label>
@@ -173,7 +185,47 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
           placeholder="https://example.com/avatar.jpg"
           disabled={isLoading}
         />
-      </div>
+      </div> */}
+      <div>
+  <label
+    style={{
+      display: "block",
+      marginBottom: "8px",
+      fontSize: "14px",
+      fontWeight: 600,
+    }}
+  >
+    Profile Image <span style={{ color: "var(--win11-text-tertiary)", fontWeight: 400 }}>(Optional)</span>
+  </label>
+
+  <input
+    type="file"
+    accept="image/*"
+    disabled={isLoading}
+    onChange={(e) => {
+      const file = e.target.files?.[0];
+      if (file) {
+        handleImageUpload(file);
+      }
+    }}
+  />
+
+  {formData.profileImage && (
+    <img
+      src={formData.profileImage}
+      alt="Preview"
+      style={{
+        marginTop: "10px",
+        width: "64px",
+        height: "64px",
+        borderRadius: "50%",
+        objectFit: "cover",
+        border: "1px solid var(--win11-divider)",
+      }}
+    />
+  )}
+</div>
+
 
       {error && (
         <div
