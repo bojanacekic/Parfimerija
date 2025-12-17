@@ -31,8 +31,8 @@ export class GatewayController {
    
     // USERS 
     
-    this.router.get("/users", authenticate, authorize("admin"), this.getAllUsers.bind(this));
-    this.router.get("/users/:id", authenticate, authorize("admin", "seller"), this.getUserById.bind(this));
+    this.router.get("/users", authenticate, authorize("ADMIN"), this.getAllUsers.bind(this));
+    this.router.get("/users/:id", authenticate, authorize("ADMIN", "SELLER", "SALES_MANAGER"), this.getUserById.bind(this));
   }
 
   
