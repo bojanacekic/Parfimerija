@@ -15,8 +15,8 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
     email: "",
     password: "",
     role: UserRole.SELLER,
-    //firstName: "", I OVO OTKOMENTARISATI NAKON POPRAVKE BAZE
-    //lastName: "",
+    firstName: "",
+    lastName: "",
     profileImage: "",
   });
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -41,14 +41,14 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
     setSuccess("");
 
     // Validation
-    /*if (
+    if (
     formData.firstName !== undefined &&
     formData.lastName !== undefined &&
     (!formData.firstName.trim() || !formData.lastName.trim())
       ) {
     setError("First name and last name are required.");
     return;
-   } I OVO OTKOMENTARISATI*/
+   }
 
 
     if (formData.password !== confirmPassword) {
@@ -99,45 +99,46 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
   };
 
   return (
+    <div className="auth-scroll">
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
 
-   {  /* OTKOMENTARISATI NAKON POPRAVKA BAZE   <div>
-  <label
-    htmlFor="firstName"
-    style={{ display: "block", marginBottom: "8px", fontSize: "14px", fontWeight: 600 }}
-  >
-    First name
-  </label>
-  <input
-    type="text"
-    id="firstName"
-    name="firstName"
-    value={formData.firstName}
-    onChange={handleChange}
-    placeholder="Enter first name"
-    required
-    disabled={isLoading}
-  />
-</div>
+    <div>
+      <label
+        htmlFor="firstName"
+        style={{ display: "block", marginBottom: "8px", fontSize: "14px", fontWeight: 600 }}
+      >
+      First name
+      </label>
+      <input
+         type="text"
+         id="firstName"
+         name="firstName"
+         value={formData.firstName}
+         onChange={handleChange}
+         placeholder="Enter first name"
+         required
+         disabled={isLoading}
+       />
+    </div>
 
-<div>
-  <label
-    htmlFor="lastName"
-    style={{ display: "block", marginBottom: "8px", fontSize: "14px", fontWeight: 600 }}
-  >
-    Last name
-  </label>
-  <input
-    type="text"
-    id="lastName"
-    name="lastName"
-    value={formData.lastName}
-    onChange={handleChange}
-    placeholder="Enter last name"
-    required
-    disabled={isLoading}
-  />
-</div> */}
+    <div>
+      <label
+        htmlFor="lastName"
+        style={{ display: "block", marginBottom: "8px", fontSize: "14px", fontWeight: 600 }}
+      >
+        Last name
+      </label>
+      <input
+        type="text"
+        id="lastName"
+        name="lastName"
+        value={formData.lastName}
+        onChange={handleChange}
+        placeholder="Enter last name"
+        required
+        disabled={isLoading}
+      />
+    </div>
 
       <div>
         <label htmlFor="username" style={{ display: "block", marginBottom: "8px", fontSize: "14px", fontWeight: 600 }}>
@@ -330,5 +331,6 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
         )}
       </button>
     </form>
+          </div>
   );
 };
