@@ -13,6 +13,10 @@ export class GatewayService implements IGatewayService {
     const authBaseURL = process.env.AUTH_SERVICE_API;
     const userBaseURL = process.env.USER_SERVICE_API;
 
+    if (!authBaseURL || !userBaseURL) {
+      throw new Error("AUTH_SERVICE_API or USER_SERVICE_API not defined");
+    }
+
     this.authClient = axios.create({
       baseURL: authBaseURL,
       headers: { "Content-Type": "application/json" },
@@ -24,11 +28,11 @@ export class GatewayService implements IGatewayService {
       headers: { "Content-Type": "application/json" },
       timeout: 5000,
     });
-
-    // TODO: ADD MORE CLIENTS
   }
 
-  // Auth microservice
+  
+  // AUTH (Auth microservice)
+ 
   async login(data: LoginUserDTO): Promise<AuthResponseType> {
     try {
       const response = await this.authClient.post<AuthResponseType>("/auth/login", data);
@@ -47,7 +51,35 @@ export class GatewayService implements IGatewayService {
     }
   }
 
-  // User microservice
+  
+  // OAUTH 
+  getGoogleOAuthStartUrl(): string {
+    return `${process.env.AUTH_SERVICE_API}/auth/oauth/google`;
+  }
+
+  getGithubOAuthStartUrl(): string {
+    return `${process.env.AUTH_SERVICE_API}/auth/oauth/github`;
+  }
+
+  async handleGoogleOAuthCallback(code: string): Promise<string> {
+    const response = await this.authClient.get(
+      `/auth/oauth/google/callback?code=${encodeURIComponent(code)}`
+    );
+
+    
+    return response.data.redirectUrl ?? response.data;
+  }
+
+  async handleGithubOAuthCallback(code: string, state: string): Promise<string> {
+    const response = await this.authClient.get(
+      `/auth/oauth/github/callback?code=${encodeURIComponent(code)}&state=${encodeURIComponent(state)}`
+    );
+
+    return response.data.redirectUrl ?? response.data;
+  }
+
+  
+  // USERS (User microservice)
   async getAllUsers(): Promise<UserDTO[]> {
     const response = await this.userClient.get<UserDTO[]>("/users");
     return response.data;
@@ -57,6 +89,4 @@ export class GatewayService implements IGatewayService {
     const response = await this.userClient.get<UserDTO>(`/users/${id}`);
     return response.data;
   }
-
-  // TODO: ADD MORE API CALLS
 }

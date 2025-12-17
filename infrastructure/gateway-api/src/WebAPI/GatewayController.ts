@@ -14,29 +14,80 @@ export class GatewayController {
   }
 
   private initializeRoutes(): void {
-    // Auth
-    this.router.post("/login", this.login.bind(this));
-    this.router.post("/register", this.register.bind(this));
+    
+    // AUTH 
+    
+    this.router.post("/auth/login", this.login.bind(this));
+    this.router.post("/auth/register", this.register.bind(this));
 
-    // Users
+    // OAuth start 
+    this.router.get("/auth/oauth/google", this.oauthGoogleStart.bind(this));
+    this.router.get("/auth/oauth/github", this.oauthGithubStart.bind(this));
+
+    // OAuth callback 
+    this.router.get("/auth/oauth/google/callback", this.oauthGoogleCallback.bind(this));
+    this.router.get("/auth/oauth/github/callback", this.oauthGithubCallback.bind(this));
+
+   
+    // USERS 
+    
     this.router.get("/users", authenticate, authorize("admin"), this.getAllUsers.bind(this));
     this.router.get("/users/:id", authenticate, authorize("admin", "seller"), this.getUserById.bind(this));
   }
 
-  // Auth
+  
+  // AUTH
+ 
   private async login(req: Request, res: Response): Promise<void> {
-    const data: LoginUserDTO = req.body;
-    const result = await this.gatewayService.login(data);
-    res.status(200).json(result);
+    try {
+      const data: LoginUserDTO = req.body;
+      const result = await this.gatewayService.login(data);
+      res.status(200).json(result);
+    } catch (err) {
+      res.status(500).json({ success: false, message: (err as Error).message });
+    }
   }
 
   private async register(req: Request, res: Response): Promise<void> {
-    const data: RegistrationUserDTO = req.body;
-    const result = await this.gatewayService.register(data);
-    res.status(200).json(result);
+    try {
+      const data: RegistrationUserDTO = req.body;
+      const result = await this.gatewayService.register(data);
+      res.status(200).json(result);
+    } catch (err) {
+      res.status(500).json({ success: false, message: (err as Error).message });
+    }
   }
 
-  // Users
+  // OAuth START
+  private async oauthGoogleStart(_req: Request, res: Response): Promise<void> {
+    const url = this.gatewayService.getGoogleOAuthStartUrl();
+    res.redirect(url);
+  }
+
+  private async oauthGithubStart(_req: Request, res: Response): Promise<void> {
+    const url = this.gatewayService.getGithubOAuthStartUrl();
+    res.redirect(url);
+  }
+
+  // OAuth CALLBACK
+  private async oauthGoogleCallback(req: Request, res: Response): Promise<void> {
+  const code = String(req.query.code ?? "");
+  const authBase = process.env.AUTH_SERVICE_API ?? "";
+  res.redirect(`${authBase}/auth/oauth/google/callback?code=${encodeURIComponent(code)}`);
+}
+
+private async oauthGithubCallback(req: Request, res: Response): Promise<void> {
+  const code = String(req.query.code ?? "");
+  const state = String(req.query.state ?? "");
+  const authBase = process.env.AUTH_SERVICE_API ?? "";
+  res.redirect(
+    `${authBase}/auth/oauth/github/callback?code=${encodeURIComponent(code)}&state=${encodeURIComponent(state)}`
+  );
+}
+
+  // --------------------
+  // USERS
+  // --------------------
   private async getAllUsers(req: Request, res: Response): Promise<void> {
     try {
       const users = await this.gatewayService.getAllUsers();

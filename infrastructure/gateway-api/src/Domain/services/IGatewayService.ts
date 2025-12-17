@@ -4,11 +4,22 @@ import { UserDTO } from "../DTOs/UserDTO";
 import { AuthResponseType } from "../types/AuthResponse";
 
 export interface IGatewayService {
-  // Auth
+  // --------------------
+  // AUTH
+  // --------------------
   login(data: LoginUserDTO): Promise<AuthResponseType>;
   register(data: RegistrationUserDTO): Promise<AuthResponseType>;
 
-  // Users
+  // OAuth
+  getGoogleOAuthStartUrl(): string;
+  getGithubOAuthStartUrl(): string;
+
+  handleGoogleOAuthCallback(code: string): Promise<string>;
+  handleGithubOAuthCallback(code: string, state: string): Promise<string>;
+
+  // --------------------
+  // USERS
+  // --------------------
   getAllUsers(): Promise<UserDTO[]>;
   getUserById(id: number): Promise<UserDTO>;
 }
