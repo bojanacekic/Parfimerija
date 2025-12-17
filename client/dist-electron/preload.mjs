@@ -5,6 +5,8 @@ const electronAPI = {
   minimize: () => electron.ipcRenderer.send("window:minimize"),
   maximize: () => electron.ipcRenderer.send("window:maximize"),
   close: () => electron.ipcRenderer.send("window:close"),
+  onOAuthToken: (listener) => electronAPI.on("auth:oauth-token", listener),
+  offOAuthToken: (listener) => electronAPI.off("auth:oauth-token", listener),
   on: (channel, listener) => {
     const wrapped = (_event, data) => {
       listener(data);

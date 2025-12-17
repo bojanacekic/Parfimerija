@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState,useEffect } from "react";
 import { IAuthAPI } from "../api/auth/IAuthAPI";
 import { LoginForm } from "../components/auth/LoginForm";
 import { RegisterForm } from "../components/auth/RegisterForm";
@@ -10,6 +10,18 @@ type AuthPageProps = {
 export const AuthPage: React.FC<AuthPageProps> = ({ authAPI }) => {
   const [activeTab, setActiveTab] = useState<"login" | "register">("login");
 
+  useEffect(() => {
+    const handler = (token: string) => {
+      localStorage.setItem("token", token);
+      setActiveTab("login");
+    };
+
+    window.electronAPI?.onOAuthToken(handler);
+
+    return () => {
+      window.electronAPI?.offOAuthToken(handler);
+    };
+  }, []);
   return (
     <div className="overlay-blur-none" style={{ position: "fixed" }}>
       <div className="window" style={{ width: "500px", maxWidth: "90%" }}>

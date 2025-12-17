@@ -2,11 +2,40 @@ import { app, BrowserWindow, ipcMain, Menu } from 'electron'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
+const PROTOCOL = "perfumeapp";
+const gotTheLock = app.requestSingleInstanceLock();
+
+if (!gotTheLock) {
+  app.quit();
+} else {
+  app.on("second-instance", (_event, argv) => {
+    // Windows/Linux: deep link dolazi kroz argv
+    const url = argv.find((a) => a.startsWith(`${PROTOCOL}://`));
+    if (url) handleDeepLink(url);
+    if (win) {
+      if (win.isMinimized()) win.restore();
+      win.focus();
+    }
+  });
+}
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
 let win: BrowserWindow | null = null
 
+function handleDeepLink(url: string) {
+  try {
+    const parsed = new URL(url);
+    const token = parsed.searchParams.get("token");
+
+    if (token && win) {
+      // šaljemo token rendereru (Reactu)
+      win.webContents.send("auth:oauth-token", token);
+    }
+  } catch (e) {
+    // ignore
+  }
+}
 const preloadPath = import.meta.env.VITE_PRODUCTION
   ? path.join(__dirname, '../dist-electron/preload.mjs')
   : path.join(__dirname, '../src/preload.mjs')
@@ -55,7 +84,29 @@ function createWindow() {
   win.on('unmaximize', () => win?.webContents.send('window:maximized', false))
 }
 
-app.whenReady().then(createWindow)
+app.whenReady().then(() => {
+  if (process.defaultApp) {
+  // DEV (Windows): mora se proslediti putanja do exe + entry fajl
+  if (process.argv.length >= 2) {
+    app.setAsDefaultProtocolClient(PROTOCOL, process.execPath, [
+      path.resolve(process.argv[1]),
+    ]);
+  }
+} else {
+  // PROD
+  app.setAsDefaultProtocolClient(PROTOCOL);
+}
+  createWindow();
+
+  // Windows/Linux: ako je app startovana direktno preko deep linka
+  const startUrl = process.argv.find((a) => a.startsWith(`${PROTOCOL}://`));
+  if (startUrl) handleDeepLink(startUrl);
+});
+
+app.on("open-url", (event, url) => {
+  event.preventDefault();
+  handleDeepLink(url);
+});
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()

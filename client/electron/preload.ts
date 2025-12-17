@@ -5,6 +5,7 @@ type WindowChannels =
   | 'window:minimize'
   | 'window:maximize'
   | 'window:close'
+  | 'auth:oauth-token'
 
 type Listener<T = unknown> = (data: T) => void
 
@@ -20,13 +21,16 @@ export type ElectronAPI = {
   close: () => void
   on: <T>(channel: WindowChannels, listener: Listener<T>) => void
   off: <T>(channel: WindowChannels, listener: Listener<T>) => void
+  onOAuthToken: (listener: Listener<string>) => void
+  offOAuthToken: (listener: Listener<string>) => void
 }
 
 const electronAPI: ElectronAPI = {
   minimize: () => ipcRenderer.send('window:minimize'),
   maximize: () => ipcRenderer.send('window:maximize'),
   close: () => ipcRenderer.send('window:close'),
-
+   onOAuthToken: (listener: Listener<string>) => electronAPI.on('auth:oauth-token', listener),
+  offOAuthToken: (listener: Listener<string>) => electronAPI.off('auth:oauth-token', listener),
   on: <T>(channel: WindowChannels, listener: Listener<T>) => {
     const wrapped = (_event: IpcRendererEvent, data: unknown) => {
       listener(data as T) // cast only here

@@ -1,5 +1,6 @@
 import { Route, Routes } from "react-router-dom";
 import { AuthPage } from "./pages/AuthPage";
+import {OAuthCallbackPage} from "./pages/OAuthCallbackPage"
 import { IAuthAPI } from "./api/auth/IAuthAPI";
 import { AuthAPI } from "./api/auth/AuthAPI";
 import { UserAPI } from "./api/users/UserAPI";
@@ -21,6 +22,8 @@ function App() {
           }
         /> */}
         <Route path="/" element={<AuthPage authAPI={auth_api} />} />
+      
+        <Route path="/oauth/callback" element={<OAuthCallbackPage />} />
       </Routes>
     </>
   );
