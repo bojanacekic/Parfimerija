@@ -73,6 +73,8 @@ export class AuthService implements IAuthService {
       email: data.email,
       role: data.role,
       password: hashedPassword,
+      firstName: data.firstName ?? null,
+      lastName: data.lastName ?? null,
       profileImage: data.profileImage ?? null,
       authProvider: AuthProvider.LOCAL,
       providerId: null,
@@ -123,6 +125,8 @@ export class AuthService implements IAuthService {
           email: data.email,
           password: null,
           profileImage: data.profileImage ?? null,
+          firstName: data.firstName ?? null,
+          lastName: data.lastName ?? null,
           authProvider: data.provider,
           providerId: data.providerId,
         });

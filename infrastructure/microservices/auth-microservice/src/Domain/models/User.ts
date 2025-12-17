@@ -19,6 +19,14 @@ export class User {
   @Column({ type: "varchar", length: 255, unique: true })
   email!: string;
 
+  
+  @Column({ type: "varchar", length: 100, nullable: true })
+  firstName!: string | null;
+
+  
+  @Column({ type: "varchar", length: 100, nullable: true })
+  lastName!: string | null;
+
   @Column({ type: "longtext", nullable: true })
   profileImage!: string | null;
 

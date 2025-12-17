@@ -5,5 +5,7 @@ export interface RegistrationUserDTO {
     role: UserRole;
     email: string;
     password?: string;
+    firstName?: string;
+    lastName?: string;
     profileImage?: string;
 }
