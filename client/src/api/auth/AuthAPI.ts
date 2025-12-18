@@ -16,6 +16,6 @@ export class AuthAPI implements IAuthAPI {
   }
 
   async register(data: RegistrationUserDTO): Promise<AuthResponseType> {
-    return (await this.axiosInstance.post("/register", data)).data;
+    return (await this.axiosInstance.post("/auth/register", data)).data;
   }
 }
