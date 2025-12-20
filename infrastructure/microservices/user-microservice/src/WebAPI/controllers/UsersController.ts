@@ -9,7 +9,7 @@ export class UsersController {
 
   constructor(
     private readonly usersService: IUsersService,
-    private readonly logger: ILogerService
+    private readonly logger: ILogerService,
   ) {
     this.router = Router();
     this.initializeRoutes();
