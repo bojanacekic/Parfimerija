@@ -6,9 +6,10 @@ interface AuditLogTableProps {
   logs: AuditLogDTO[];
   isLoading?: boolean;
   onBack?: () => void;
+  onDelete?: (id: number) => void; 
 }
 
-export const AuditLogTable: React.FC<AuditLogTableProps> = ({ logs, isLoading, onBack }) => {
+export const AuditLogTable: React.FC<AuditLogTableProps> = ({ logs, isLoading, onBack, onDelete }) => {
   const [filterType, setFilterType] = useState<AuditLogType | "ALL">("ALL");
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState<"date" | "type">("date");
@@ -185,16 +186,29 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({ logs, isLoading, o
                   <td style={{ padding: "10px 12px", whiteSpace: "nowrap", color: "#666", fontSize: "13px" }}>
                     {formatDate(log.createdAt)}
                   </td>
-                  {/* Detalji dugme u tabeli - ISPRAVLJENO */}
-<td style={{ padding: "10px 12px", textAlign: "center" }}>
-  <button 
-    onClick={() => setSelectedLog(log)}
-    className="btn btn-ghost"
-    style={{ padding: "4px 10px", fontSize: "12px", color: "#333", fontWeight: 600 }}
-  >
-    Detalji
-  </button>
-</td>
+                 <td style={{ padding: "10px 12px", textAlign: "center" }}>
+    <div style={{ display: "flex", gap: "8px", justifyContent: "center" }}>
+      <button 
+        onClick={() => setSelectedLog(log)}
+        className="btn btn-ghost"
+        style={{ padding: "4px 10px", fontSize: "12px", color: "#1976d2", fontWeight: 600 }}
+        title="Prikaži detalje"
+      >
+        📄 Detalji
+      </button>
+      
+      {onDelete && (
+        <button 
+          onClick={() => onDelete(log.id)}
+          className="btn btn-ghost"
+          style={{ padding: "4px 10px", fontSize: "12px", color: "#d32f2f", fontWeight: 600 }}
+          title="Obriši događaj"
+        >
+          🗑️ Obriši
+        </button>
+      )}
+    </div>
+  </td>
                 </tr>
               ))
             )}

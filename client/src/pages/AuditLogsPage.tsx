@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom"; // ← Dodaj ovo!
+import { useNavigate } from "react-router-dom";
 import { IAuditAPI } from "../api/audit/IAuditAPI";
 import { AuditLogDTO } from "../models/audit/AuditLogDTO";
 import { useAuth } from "../hooks/useAuthHook";
@@ -11,10 +11,11 @@ interface AuditLogsPageProps {
 
 export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ auditAPI }) => {
   const { token } = useAuth();
-  const navigate = useNavigate(); // ← Dodaj ovo!
+  const navigate = useNavigate();
   const [logs, setLogs] = useState<AuditLogDTO[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null); 
 
   const fetchLogs = async () => {
     if (!token) {
@@ -36,17 +37,39 @@ export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ auditAPI }) => {
     }
   };
 
+  const handleDelete = async (id: number) => {
+    if (!token) {
+      setError("Niste ulogovani");
+      return;
+    }
+
+    if (!window.confirm(`Da li ste sigurni da želite da obrišete događaj #${id}?`)) {
+      return;
+    }
+
+    try {
+      await auditAPI.delete(token, id);
+      setLogs(prevLogs => prevLogs.filter(log => log.id !== id));
+      
+      setSuccess(`Događaj #${id} je uspešno obrisan`);
+      setTimeout(() => setSuccess(null), 3000); 
+    } catch (err: any) {
+      setError(err.response?.data?.message || "Greška prilikom brisanja događaja");
+      console.error("Error deleting audit log:", err);
+    }
+  };
+
   useEffect(() => {
     fetchLogs();
   }, [token]);
 
-  // ← Dodaj ovu funkciju!
   const handleBack = () => {
     navigate("/dashboard");
   };
 
   return (
     <div style={{ minHeight: "100vh", background: "#f5f5f5" }}>
+      {/* Error poruka */}
       {error && (
         <div style={{
           background: "#ffebee",
@@ -74,12 +97,25 @@ export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ auditAPI }) => {
           </button>
         </div>
       )}
+
+      {/* Success poruka */}
+      {success && (
+        <div style={{
+          background: "#e8f5e9",
+          color: "#2e7d32",
+          padding: "12px 20px",
+          margin: "20px",
+          borderRadius: "4px"
+        }}>
+          {success}
+        </div>
+      )}
       
-      {/* ← Dodaj onBack prop! */}
       <AuditLogTable 
         logs={logs} 
         isLoading={isLoading} 
         onBack={handleBack}
+        onDelete={handleDelete} 
       />
       
       <button 
