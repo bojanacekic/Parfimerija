@@ -14,23 +14,41 @@ export class AuditAPI implements IAuditAPI {
     });
   }
 
-  async getAll(): Promise<AuditLogDTO[]> {
-    return (await this.axiosInstance.get("/audit")).data;
+  async getAll(token: string): Promise<AuditLogDTO[]> {
+    return (
+      await this.axiosInstance.get("/audit", {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+    ).data;
   }
 
-  async getById(id: number): Promise<AuditLogDTO> {
-    return (await this.axiosInstance.get(`/audit/${id}`)).data;
+  async getById(token: string, id: number): Promise<AuditLogDTO> {
+    return (
+      await this.axiosInstance.get(`/audit/${id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+    ).data;
   }
 
-  async create(data: CreateAuditLogDTO): Promise<AuditLogDTO> {
-    return (await this.axiosInstance.post("/audit", data)).data;
+  async create(token: string, data: CreateAuditLogDTO): Promise<AuditLogDTO> {
+    return (
+      await this.axiosInstance.post("/audit", data, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+    ).data;
   }
 
-  async update(id: number, data: UpdateAuditLogDTO): Promise<AuditLogDTO> {
-    return (await this.axiosInstance.put(`/audit/${id}`, data)).data;
+  async update(token: string, id: number, data: UpdateAuditLogDTO): Promise<AuditLogDTO> {
+    return (
+      await this.axiosInstance.put(`/audit/${id}`, data, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+    ).data;
   }
 
-  async delete(id: number): Promise<void> {
-    await this.axiosInstance.delete(`/audit/${id}`);
+  async delete(token: string, id: number): Promise<void> {
+    await this.axiosInstance.delete(`/audit/${id}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
   }
 }

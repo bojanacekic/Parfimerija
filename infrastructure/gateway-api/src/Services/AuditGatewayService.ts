@@ -5,29 +5,48 @@ import { UpdateAuditLogDTO } from "../Domain/DTOs/UpdateAuditLogDTO";
 import { AuditLogDTO } from "../Domain/DTOs/AuditDTO";
 
 export class AuditGatewayService implements IAuditGatewayService {
-  private readonly baseUrl = process.env.AUDIT_SERVICE_URL + "/audit";
+  private readonly baseUrl: string;
 
-  async getAll(): Promise<AuditLogDTO[]> {
-    const res = await axios.get(this.baseUrl);
+  constructor() {
+    this.baseUrl = process.env.AUDIT_SERVICE_API + "/audit";
+    console.log("Audit Service Base URL:", this.baseUrl);
+    
+    if (!this.baseUrl || this.baseUrl === "undefined/audit") {
+      throw new Error("AUDIT_SERVICE_API is not defined in .env");
+    }
+  }
+
+  async getAll(token?: string): Promise<AuditLogDTO[]> {
+    const res = await axios.get(this.baseUrl, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {}
+    });
     return res.data;
   }
 
-  async getById(id: number): Promise<AuditLogDTO> {
-    const res = await axios.get(`${this.baseUrl}/${id}`);
+  async getById(id: number, token?: string): Promise<AuditLogDTO> {
+    const res = await axios.get(`${this.baseUrl}/${id}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {}
+    });
     return res.data;
   }
 
-  async create(data: CreateAuditLogDTO): Promise<AuditLogDTO> {
-    const res = await axios.post(this.baseUrl, data);
+  async create(data: CreateAuditLogDTO, token?: string): Promise<AuditLogDTO> {
+    const res = await axios.post(this.baseUrl, data, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {}
+    });
     return res.data;
   }
 
-  async update(id: number, data: UpdateAuditLogDTO): Promise<AuditLogDTO> {
-    const res = await axios.put(`${this.baseUrl}/${id}`, data);
+  async update(id: number, data: UpdateAuditLogDTO, token?: string): Promise<AuditLogDTO> {
+    const res = await axios.put(`${this.baseUrl}/${id}`, data, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {}
+    });
     return res.data;
   }
 
-  async delete(id: number): Promise<void> {
-    await axios.delete(`${this.baseUrl}/${id}`);
+  async delete(id: number, token?: string): Promise<void> {
+    await axios.delete(`${this.baseUrl}/${id}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {}
+    });
   }
 }

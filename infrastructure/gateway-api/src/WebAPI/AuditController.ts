@@ -2,7 +2,6 @@ import { Router, Request, Response } from "express";
 import { AuditGatewayService } from "../Services/AuditGatewayService";
 import { authenticate } from "../Middlewares/authentification/AuthMiddleware";
 
-
 export class AuditController {
   private readonly router = Router();
 
@@ -18,27 +17,55 @@ export class AuditController {
     this.router.delete("/audit/:id", authenticate, this.delete);
   }
 
-  private getAll = async (_: Request, res: Response) => {
-    res.json(await this.service.getAll());
+  private getAll = async (req: Request, res: Response) => {
+    try {
+      const token = req.headers.authorization?.split(" ")[1];
+      res.json(await this.service.getAll(token));
+    } catch (error: any) {
+      console.error("Get all audit logs error:", error.message);
+      res.status(500).json({ message: error.message });
+    }
   };
 
   private getById = async (req: Request, res: Response) => {
-    res.json(await this.service.getById(Number(req.params.id)));
+    try {
+      const token = req.headers.authorization?.split(" ")[1];
+      res.json(await this.service.getById(Number(req.params.id), token));
+    } catch (error: any) {
+      console.error("Get audit log by ID error:", error.message);
+      res.status(500).json({ message: error.message });
+    }
   };
 
   private create = async (req: Request, res: Response) => {
-    res.status(201).json(await this.service.create(req.body));
+    try {
+      const token = req.headers.authorization?.split(" ")[1];
+      res.status(201).json(await this.service.create(req.body, token));
+    } catch (error: any) {
+      console.error("Create audit log error:", error.message);
+      res.status(500).json({ message: error.message });
+    }
   };
 
   private update = async (req: Request, res: Response) => {
-    res.json(
-      await this.service.update(Number(req.params.id), req.body)
-    );
+    try {
+      const token = req.headers.authorization?.split(" ")[1];
+      res.json(await this.service.update(Number(req.params.id), req.body, token));
+    } catch (error: any) {
+      console.error("Update audit log error:", error.message);
+      res.status(500).json({ message: error.message });
+    }
   };
 
   private delete = async (req: Request, res: Response) => {
-    await this.service.delete(Number(req.params.id));
-    res.status(204).send();
+    try {
+      const token = req.headers.authorization?.split(" ")[1];
+      await this.service.delete(Number(req.params.id), token);
+      res.status(204).send();
+    } catch (error: any) {
+      console.error("Delete audit log error:", error.message);
+      res.status(500).json({ message: error.message });
+    }
   };
 
   getRouter() {
