@@ -1,23 +1,20 @@
 import { IAuditingService } from "../Domain/services/IAuditingService";
-import { LogLevel } from "../Domain/enums/LogLevel";
+import { AuditLogType } from "../Domain/enums/AuditLogType";
 
 export class ConsoleAuditingService implements IAuditingService {
-    async log(level: LogLevel, message: string): Promise<boolean> {
+    async log(level: AuditLogType, message: string): Promise<boolean> {
     try {
         const timestamp = new Date().toISOString();
         const formatted = `[${timestamp}] [${level}] ${message}`;
     switch (level) {
-        case LogLevel.ERROR:
+        case AuditLogType.ERROR:
             console.error(formatted);
             break;
-        case LogLevel.WARN:
+        case AuditLogType.WARNING:
             console.warn(formatted);
             break;
-        case LogLevel.INFO:
+        case AuditLogType.INFO:
             console.info(formatted);
-            break;
-        case LogLevel.DEBUG:
-            console.debug(formatted);
             break;
         default:
             console.log(formatted);

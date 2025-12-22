@@ -1,6 +1,6 @@
 import axios from "axios";
 import { IAuditingService } from "../Domain/services/IAuditingService";
-import { LogLevel } from "../Domain/enums/LogLevel";
+import {AuditLogType}  from "../Domain/enums/AuditLogType";
 
 export class AuditingService implements IAuditingService {
     private auditUrl: string;
@@ -12,7 +12,7 @@ export class AuditingService implements IAuditingService {
         this.auditUrl = process.env.AUDIT_SERVICE_API;
     }
 
-    async log(level: LogLevel, message: string): Promise<boolean> {
+    async log(level: AuditLogType, message: string): Promise<boolean> {
         try {
             await axios.post(`${this.auditUrl}/audit`, {
                 type: level,

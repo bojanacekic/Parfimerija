@@ -8,7 +8,7 @@ import { OAuthUserDTO } from "../Domain/DTOs/OAuthUserDTO";
 import { AuthResponseType } from "../Domain/types/AuthResponse";
 import { AuthProvider } from "../Domain/enums/AuthProvider";
 import { IAuditingService } from "../Domain/services/IAuditingService";
-import { LogLevel } from "../Domain/enums/LogLevel";
+import { AuditLogType } from "../Domain/enums/AuditLogType";
 
 export class AuthService implements IAuthService {
   private readonly saltRounds: number = parseInt(
@@ -30,7 +30,7 @@ export class AuthService implements IAuthService {
 
 
        if (!user || !user.password) {
-      await this.auditingService.log(LogLevel.WARN, `Failed login attempt for username: ${data.username}`);
+      await this.auditingService.log(AuditLogType.WARNING, `Failed login attempt for username: ${data.username}`);
       return { authenificated: false }; 
     }
 
@@ -40,11 +40,11 @@ export class AuthService implements IAuthService {
     );
 
     if (!passwordMatches) {
-      await this.auditingService.log(LogLevel.WARN, `Failed login attempt for username: ${data.username}`);
+      await this.auditingService.log(AuditLogType.WARNING, `Failed login attempt for username: ${data.username}`);
       return { authenificated: false };
     }
 
-    await this.auditingService.log(LogLevel.INFO, `User logged in: ${user.username}`);
+    await this.auditingService.log(AuditLogType.INFO, `User logged in: ${user.username}`);
     return {
       authenificated: true,
       userData: {
@@ -60,7 +60,7 @@ export class AuthService implements IAuthService {
    */
   async register(data: RegistrationUserDTO): Promise<AuthResponseType> {
     if (!data.password) {
-       await this.auditingService.log(LogLevel.ERROR,  `Registration failed: No password provided for username: ${data.username}`);
+       await this.auditingService.log(AuditLogType.ERROR,  `Registration failed: No password provided for username: ${data.username}`);
       return { authenificated: false };
     }
 
@@ -69,7 +69,7 @@ export class AuthService implements IAuthService {
     });
 
     if (existingUser) {
-       await this.auditingService.log(LogLevel.ERROR, `Registration failed: Username or email already exists: ${data.username}`);
+       await this.auditingService.log(AuditLogType.ERROR, `Registration failed: Username or email already exists: ${data.username}`);
       return { authenificated: false };
     }
 
@@ -92,7 +92,7 @@ export class AuthService implements IAuthService {
 
     const savedUser = await this.userRepository.save(newUser);
 
-    await this.auditingService.log(LogLevel.INFO, `New user registered: ${savedUser.username}`);
+    await this.auditingService.log(AuditLogType.INFO, `New user registered: ${savedUser.username}`);
 
     return {
       authenificated: true,
@@ -130,7 +130,7 @@ export class AuthService implements IAuthService {
           user.profileImage = data.profileImage;
         }
         user = await this.userRepository.save(user);
-        await this.auditingService.log(LogLevel.INFO, `OAuth linked to existing user: ${user.username}`);
+        await this.auditingService.log(AuditLogType.INFO, `OAuth linked to existing user: ${user.username}`);
       } else {
         // Create new OAuth user
         user = this.userRepository.create({
@@ -146,11 +146,11 @@ export class AuthService implements IAuthService {
 
         user = await this.userRepository.save(user);
 
-        await this.auditingService.log(LogLevel.INFO, `New OAuth user created: ${user.username}`);
+        await this.auditingService.log(AuditLogType.INFO, `New OAuth user created: ${user.username}`);
       }
     }
     else {
-      await this.auditingService.log(LogLevel.INFO, `OAuth login for user: ${user.username}`);
+      await this.auditingService.log(AuditLogType.INFO, `OAuth login for user: ${user.username}`);
     }
 
     return {

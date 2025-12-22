@@ -7,7 +7,7 @@ import { CreateUserDTO } from "../Domain/DTOs/CreateUserDTO";
 import { UpdateUserDTO } from "../Domain/DTOs/UpdateUserDTO";
 import { AuthProvider } from "../Domain/enums/AuthProvider";
 import { IAuditingService } from "../Domain/services/IAuditingService";
-import { LogLevel } from "../Domain/enums/LogLevel";
+import { AuditLogType } from "../Domain/enums/AuditLogType";
 
 export class UsersService implements IUsersService {
   private readonly saltRounds = 10;
@@ -61,13 +61,13 @@ export class UsersService implements IUsersService {
     const saved = await this.userRepository.save(user);
 
      await this.auditingService.log(
-      LogLevel.INFO,
+      AuditLogType.INFO,
       `User created: ${saved.username} (id=${saved.id})`
     );
     return this.toDTO(saved);
   }catch (error) {
     await this.auditingService.log(
-      LogLevel.ERROR,
+      AuditLogType.ERROR,
       `create user failed: ${(error as Error).message}`
     );
     throw error;
@@ -94,13 +94,13 @@ export class UsersService implements IUsersService {
     const saved = await this.userRepository.save(user);
     
     await this.auditingService.log(
-      LogLevel.INFO,
+      AuditLogType.INFO,
       `User updated: id=${saved.id}`
     );
     return this.toDTO(saved);
   }catch (error) {
     await this.auditingService.log(
-      LogLevel.ERROR,
+      AuditLogType.ERROR,
       `Update user failed (id=${id}): ${(error as Error).message}`
     );
     throw error;
@@ -116,12 +116,12 @@ export class UsersService implements IUsersService {
           throw new Error("User not found");
     }
     await this.auditingService.log(
-      LogLevel.INFO,
+      AuditLogType.INFO,
       `User deleted: id=${id}`
     );
   }catch (error) {
     await this.auditingService.log(
-      LogLevel.ERROR,
+      AuditLogType.ERROR,
       `Delete user failed (id=${id}): ${(error as Error).message}`
     );
     throw error;
