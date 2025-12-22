@@ -4,6 +4,7 @@ import { IAuditAPI } from "../api/audit/IAuditAPI";
 import { AuditLogDTO } from "../models/audit/AuditLogDTO";
 import { useAuth } from "../hooks/useAuthHook";
 import { AuditLogTable } from "../components/audit/AuditLogTable";
+import { UpdateAuditLogDTO } from "../models/audit/UpdateAuditLogDTO";
 
 interface AuditLogsPageProps {
   auditAPI: IAuditAPI;
@@ -15,7 +16,7 @@ export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ auditAPI }) => {
   const [logs, setLogs] = useState<AuditLogDTO[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null); 
+  const [success, setSuccess] = useState<string | null>(null);
 
   const fetchLogs = async () => {
     if (!token) {
@@ -50,12 +51,34 @@ export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ auditAPI }) => {
     try {
       await auditAPI.delete(token, id);
       setLogs(prevLogs => prevLogs.filter(log => log.id !== id));
-      
       setSuccess(`Događaj #${id} je uspešno obrisan`);
-      setTimeout(() => setSuccess(null), 3000); 
+      setTimeout(() => setSuccess(null), 3000);
     } catch (err: any) {
       setError(err.response?.data?.message || "Greška prilikom brisanja događaja");
       console.error("Error deleting audit log:", err);
+    }
+  };
+
+  // ← Dodaj funkciju za ažuriranje
+  const handleUpdate = async (id: number, data: UpdateAuditLogDTO) => {
+    if (!token) {
+      setError("Niste ulogovani");
+      return;
+    }
+
+    try {
+      const updatedLog = await auditAPI.update(token, id, data);
+      
+      setLogs(prevLogs => 
+        prevLogs.map(log => log.id === id ? updatedLog : log)
+      );
+      
+      setSuccess(`Događaj #${id} je uspešno ažuriran`);
+      setTimeout(() => setSuccess(null), 3000);
+    } catch (err: any) {
+      setError(err.response?.data?.message || "Greška prilikom ažuriranja događaja");
+      console.error("Error updating audit log:", err);
+      throw err; 
     }
   };
 
@@ -69,7 +92,6 @@ export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ auditAPI }) => {
 
   return (
     <div style={{ minHeight: "100vh", background: "#f5f5f5" }}>
-      {/* Error poruka */}
       {error && (
         <div style={{
           background: "#ffebee",
@@ -98,7 +120,6 @@ export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ auditAPI }) => {
         </div>
       )}
 
-      {/* Success poruka */}
       {success && (
         <div style={{
           background: "#e8f5e9",
@@ -115,7 +136,8 @@ export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ auditAPI }) => {
         logs={logs} 
         isLoading={isLoading} 
         onBack={handleBack}
-        onDelete={handleDelete} 
+        onDelete={handleDelete}
+        onUpdate={handleUpdate} 
       />
       
       <button 
