@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom"; // ← Dodaj ovo!
 import { IAuditAPI } from "../api/audit/IAuditAPI";
 import { AuditLogDTO } from "../models/audit/AuditLogDTO";
 import { useAuth } from "../hooks/useAuthHook";
@@ -10,6 +11,7 @@ interface AuditLogsPageProps {
 
 export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ auditAPI }) => {
   const { token } = useAuth();
+  const navigate = useNavigate(); // ← Dodaj ovo!
   const [logs, setLogs] = useState<AuditLogDTO[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -37,6 +39,11 @@ export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ auditAPI }) => {
   useEffect(() => {
     fetchLogs();
   }, [token]);
+
+  // ← Dodaj ovu funkciju!
+  const handleBack = () => {
+    navigate("/dashboard");
+  };
 
   return (
     <div style={{ minHeight: "100vh", background: "#f5f5f5" }}>
@@ -68,7 +75,12 @@ export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ auditAPI }) => {
         </div>
       )}
       
-      <AuditLogTable logs={logs} isLoading={isLoading} />
+      {/* ← Dodaj onBack prop! */}
+      <AuditLogTable 
+        logs={logs} 
+        isLoading={isLoading} 
+        onBack={handleBack}
+      />
       
       <button 
         onClick={fetchLogs}
