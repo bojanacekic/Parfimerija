@@ -7,6 +7,6 @@ export interface IProductionService{
     plant(date: PlantCreateDTO): Promise<PlantDTO>;
     adjustOilStrength(data: AdjustOilStrengthDTO): Promise<PlantDTO>;
     harvest(data: HarvestDTO): Promise<{harvested:number}>;
-    plantAndAdjust(plantType: string, percent: number):Promise<PlantDTO>;
+    plantAndAdjust(plantType: string, processedOilStrength: number): Promise<PlantDTO>;
     getAllPlants(): Promise<PlantDTO[]>;
 }

@@ -25,6 +25,7 @@ export class ProductionService implements IProductionService {
   }
 
   async plant(data: PlantCreateDTO): Promise<PlantDTO> {
+    try{
     if (!data?.plantType?.trim()) {
       throw new Error("plantType is required");
     }
@@ -44,8 +45,15 @@ export class ProductionService implements IProductionService {
 
     return saved;
   }
+catch (e: any) {
+    await this.audit.log(AuditLogType.ERROR, `plant failed: ${e.message}`);
+    throw e;
+  } 
+
+  }
 
   async adjustOilStrength(data: AdjustOilStrengthDTO): Promise<PlantDTO> {
+    try{
     if (!data?.plantID) throw new Error("plantId is required");
     if (data.percent < 0 || data.percent > 100)
       throw new Error("percent must be 0–100");
@@ -68,9 +76,15 @@ export class ProductionService implements IProductionService {
 
     return saved;
   }
+  catch (e: any) {
+    await this.audit.log(AuditLogType.ERROR, `adjust failed: ${e.message}`);
+    throw e;
+  }
+}
   
 
   async harvest(data: HarvestDTO): Promise<{ harvested: number }> {
+  try {
     if (!data?.plantType?.trim())
       throw new Error("plantType is required");
 
@@ -79,7 +93,8 @@ export class ProductionService implements IProductionService {
 
     const repo = this.repo();
 
-    const available = await repo.find({
+    // 1. trenutno posađene biljke
+    let available = await repo.find({
       where: {
         plantType: data.plantType.trim(),
         status: PlantStatus.PLANTED,
@@ -87,75 +102,112 @@ export class ProductionService implements IProductionService {
       order: { createdAt: "ASC" },
     });
 
-    let harvestedCount = 0;
+    const availableCount = available.length;
 
-    const toHarvest = available.slice(0, data.quantity);
-    for (const plant of toHarvest) {
-      plant.status = PlantStatus.HARVESTED;
-      harvestedCount++;
-    }
+    // 2. koliko fali
+    const missing = Math.max(0, data.quantity - availableCount);
 
-    if (toHarvest.length > 0) {
-      await repo.save(toHarvest);
-    }
-
-    const missing = data.quantity - harvestedCount;
-
+    // 3. auto-sadnja ako fali
     if (missing > 0) {
       for (let i = 0; i < missing; i++) {
-        const newPlant = repo.create({
-          plantType: data.plantType.trim(),
-          oilStrength: this.randomOil(),
-          status: PlantStatus.PLANTED,
-        });
-
-        await repo.save(newPlant);
-
-        await this.audit.log(
-          AuditLogType.INFO,
-          `auto-planted ${data.plantType} because of shortage`
+        await repo.save(
+          repo.create({
+            plantType: data.plantType.trim(),
+            oilStrength: this.randomOil(),
+            status: PlantStatus.PLANTED,
+          })
         );
       }
     }
 
-    
+    // 4. ponovo učitaj – sada SIGURNO ima dovoljno
+    const readyToHarvest = await repo.find({
+      where: {
+        plantType: data.plantType.trim(),
+        status: PlantStatus.PLANTED,
+      },
+      order: { createdAt: "ASC" },
+      take: data.quantity,
+    });
+
+    // 5. označi ih kao ubrano
+    for (const plant of readyToHarvest) {
+      plant.status = PlantStatus.HARVESTED;
+    }
+
+    if (readyToHarvest.length > 0) {
+      await repo.save(readyToHarvest);
+    }
+
+    // 6. JEDAN log, posle svega
     await this.audit.log(
       AuditLogType.INFO,
-      `harvested ${harvestedCount}/${data.quantity} (${data.plantType})`
+      `harvest summary (${data.plantType}): requested=${data.quantity}, harvested=${readyToHarvest.length}, autoPlanted=${missing}`
     );
 
-    return { harvested: harvestedCount };
+    return { harvested: readyToHarvest.length };
+
+  } catch (e: any) {
+    await this.audit.log(AuditLogType.ERROR, `harvest failed: ${e.message}`);
+    throw e;
   }
-  async plantAndAdjust(
-  plantType: string,
-  percent: number
-): Promise<PlantDTO> {
-
-  if (!plantType?.trim())
-    throw new Error("plantType is required");
-
-  if (percent < 0 || percent > 100)
-    throw new Error("percent must be 0–100");
-
-  const plant = this.repo().create({
-    plantType: plantType.trim(),
-    oilStrength: this.randomOil(),
-    status: PlantStatus.PLANTED,
-  });
-
-  const saved = await this.repo().save(plant);
-
-  const old = saved.oilStrength;
-  saved.oilStrength = Math.round(old * (percent / 100) * 100) / 100;
-
-  const updated = await this.repo().save(saved);
-
-  await this.audit.log(
-    AuditLogType.INFO,
-    `auto-balance: exceeded=${percent}% → new=${updated.oilStrength}`
-  );
-
-  return updated;
 }
 
+
+async plantAndAdjust(
+  plantType: string,
+  processedOilStrength: number
+): Promise<PlantDTO> {
+  try {
+    if (!plantType?.trim()) {
+      throw new Error("plantType is required");
+    }
+
+    if (typeof processedOilStrength !== "number") {
+      throw new Error("processedOilStrength must be a number");
+    }
+
+    const LIMIT = 4.0;
+
+    if (processedOilStrength <= LIMIT) {
+      throw new Error("Oil strength is not above allowed limit");
+    }
+
+    const excess = processedOilStrength - LIMIT;
+
+    const percent = Math.round(excess * 100);
+
+    const reductionPercent = Math.min(Math.max(percent, 0), 100);
+
+    const plant = this.repo().create({
+      plantType: plantType.trim(),
+      oilStrength: this.randomOil(),
+      status: PlantStatus.PLANTED,
+    });
+
+    const saved = await this.repo().save(plant);
+
+    const originalOil = saved.oilStrength;
+
+    saved.oilStrength = Math.round(
+      originalOil * (reductionPercent / 100) * 100
+    ) / 100;
+
+    const updated = await this.repo().save(saved);
+
+    await this.audit.log(
+      AuditLogType.INFO,
+      `auto-balance (${plantType}): processed=${processedOilStrength}, reducedTo=${reductionPercent}% | newPlant=${updated.id} ${originalOil}→${updated.oilStrength}`
+    );
+
+    return updated;
+
+  } catch (e: any) {
+    await this.audit.log(
+      AuditLogType.ERROR,
+      `auto-balance failed: ${e.message}`
+    );
+    throw e;
+  }
+}
 }

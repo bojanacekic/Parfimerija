@@ -42,8 +42,8 @@ export class ProductionController {
 
   private async balance(req: Request, res: Response) {
   try {
-    const { plantType, percent } = req.body;
-    const result = await this.service.plantAndAdjust(plantType, percent);
+    const { plantType, processedOilStrength } = req.body;
+    const result = await this.service.plantAndAdjust(plantType, processedOilStrength);
     res.json(result);
   } catch (e: any) {
     res.status(400).json({ message: e.message });
