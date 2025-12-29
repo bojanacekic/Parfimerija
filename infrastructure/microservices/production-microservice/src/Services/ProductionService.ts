@@ -93,7 +93,6 @@ catch (e: any) {
 
     const repo = this.repo();
 
-    // 1. trenutno posađene biljke
     let available = await repo.find({
       where: {
         plantType: data.plantType.trim(),
@@ -104,10 +103,8 @@ catch (e: any) {
 
     const availableCount = available.length;
 
-    // 2. koliko fali
     const missing = Math.max(0, data.quantity - availableCount);
 
-    // 3. auto-sadnja ako fali
     if (missing > 0) {
       for (let i = 0; i < missing; i++) {
         await repo.save(
@@ -120,7 +117,6 @@ catch (e: any) {
       }
     }
 
-    // 4. ponovo učitaj – sada SIGURNO ima dovoljno
     const readyToHarvest = await repo.find({
       where: {
         plantType: data.plantType.trim(),
@@ -130,7 +126,6 @@ catch (e: any) {
       take: data.quantity,
     });
 
-    // 5. označi ih kao ubrano
     for (const plant of readyToHarvest) {
       plant.status = PlantStatus.HARVESTED;
     }
@@ -139,7 +134,6 @@ catch (e: any) {
       await repo.save(readyToHarvest);
     }
 
-    // 6. JEDAN log, posle svega
     await this.audit.log(
       AuditLogType.INFO,
       `harvest summary (${data.plantType}): requested=${data.quantity}, harvested=${readyToHarvest.length}, autoPlanted=${missing}`

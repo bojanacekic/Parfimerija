@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { useAuth } from "../hooks/useAuthHook";
 import { IProductionAPI } from "../api/production/IProductionAPI";
 import { IAuditAPI } from "../api/audit/IAuditAPI";
+import { useNavigate } from "react-router-dom";
+
 
 export const ProductionPage: React.FC<{ productionAPI: IProductionAPI; auditAPI: IAuditAPI }> = ({ productionAPI, auditAPI }) => {
   const { token } = useAuth();
@@ -10,6 +12,7 @@ export const ProductionPage: React.FC<{ productionAPI: IProductionAPI; auditAPI:
   const [plantType, setPlantType] = useState("");
   const [harvestType, setHarvestType] = useState("");
   const [harvestQty, setHarvestQty] = useState(1);
+  const navigate = useNavigate();
 
   const refresh = async () => {
     if (!token) return;
@@ -36,7 +39,19 @@ export const ProductionPage: React.FC<{ productionAPI: IProductionAPI; auditAPI:
   };
 
   return (
-    <div style={{ padding: 24 }}>
+    <div style={{ padding: 24, position: "relative" }}>
+
+
+      <button  onClick={() => navigate(-1)}
+      className="btn btn-ghost"
+      style={{
+      position: "absolute",
+      top: 16,
+      right: 16,
+      padding: "6px 12px",
+      cursor: "pointer"
+    }}> Nazad </button>
+
       <h2>Proizvodnja</h2>
 
       <div className="card" style={{ marginBottom: 16 }}>
