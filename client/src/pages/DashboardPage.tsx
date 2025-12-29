@@ -7,13 +7,18 @@ export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
 
   const handleLogout = () => {
-    logout();       // briše authToken + resetuje user/token u contextu
-    navigate("/");  // kod tebe je AuthPage na "/"
+    logout();
+    navigate("/");
   };
+
+  const canAccessProduction =
+    user?.role === "ADMIN" ||
+    user?.role === "SELLER" ||
+    user?.role === "SALES_MANAGER";
 
   return (
     <div style={{ padding: "40px" }}>
-      {/* HEADER + LOGOUT */}
+      {/* HEADER */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <h1>Dobrodošli, {user?.username}!</h1>
 
@@ -27,16 +32,39 @@ export const DashboardPage: React.FC = () => {
       </div>
 
       <div style={{ marginTop: "30px" }}>
+        {/* PROFIL */}
         <div className="card" style={{ padding: "24px", marginBottom: "20px" }}>
           <h3>Profil</h3>
           <p style={{ marginTop: "5px" }}>Username: {user?.username}</p>
-          <p style={{ marginTop: "5px" }}>Uloga: {user?.role?.toUpperCase()}</p>
+          <p style={{ marginTop: "5px" }}>Uloga: {user?.role}</p>
         </div>
 
-        {user?.role?.toUpperCase() === "ADMIN" && (
+        {/* PROIZVODNJA */}
+        {canAccessProduction && (
+          <div className="card" style={{ padding: "24px", marginBottom: "20px" }}>
+            <h3>Proizvodnja</h3>
+            <p style={{ marginTop: "8px" }}>
+              Upravljanje biljkama, sadnja, prilagođavanje jačine i berba.
+            </p>
+
+            <Link
+              to="/production"
+              className="btn btn-accent"
+              style={{ marginTop: "15px", display: "inline-block" }}
+            >
+              Otvori proizvodnju
+            </Link>
+          </div>
+        )}
+
+        {/* ADMIN PANEL */}
+        {user?.role === "ADMIN" && (
           <div className="card" style={{ padding: "24px" }}>
-            <h3>Admin Panel</h3>
-            <p style={{ marginTop: "10px" }}>Pristup administratorskim funkcijama</p>
+            <h3>Admin panel</h3>
+            <p style={{ marginTop: "10px" }}>
+              Pregled sistemskih događaja i logova.
+            </p>
+
             <Link
               to="/audit-logs"
               className="btn btn-accent"

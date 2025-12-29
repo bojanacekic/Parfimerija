@@ -7,6 +7,8 @@ import { GatewayService } from './Services/GatewayService';
 import { GatewayController } from './WebAPI/GatewayController';
 import { AuditGatewayService } from './Services/AuditGatewayService';
 import { AuditController } from './WebAPI/AuditController';
+import { ProductionGateWayController } from './WebAPI/ProductionGateWayController';
+import { ProductionGatewayService } from './Services/ProductionGatewayService';
 
 dotenv.config({ quiet: true });
 
@@ -29,15 +31,18 @@ const gatewayService: IGatewayService = new GatewayService();
 
 const auditGatewayService = new AuditGatewayService();
 
+const productionGatewayService = new ProductionGatewayService();
 
 // WebAPI routes
 const gatewayController = new GatewayController(gatewayService);
 
 const auditController = new AuditController(auditGatewayService);
 
+const productionController = new ProductionGateWayController(productionGatewayService);
+
 // Registering routes
 app.use('/api/v1', gatewayController.getRouter());
 app.use('/api/v1', auditController.getRouter());
-
+app.use("/api/v1", productionController.getRouter());
 
 export default app;

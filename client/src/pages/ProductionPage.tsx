@@ -1,0 +1,99 @@
+import React, { useEffect, useState } from "react";
+import { useAuth } from "../hooks/useAuthHook";
+import { IProductionAPI } from "../api/production/IProductionAPI";
+import { IAuditAPI } from "../api/audit/IAuditAPI";
+
+export const ProductionPage: React.FC<{ productionAPI: IProductionAPI; auditAPI: IAuditAPI }> = ({ productionAPI, auditAPI }) => {
+  const { token } = useAuth();
+  const [plants, setPlants] = useState<any[]>([]);
+  const [logs, setLogs] = useState<any[]>([]);
+  const [plantType, setPlantType] = useState("");
+  const [harvestType, setHarvestType] = useState("");
+  const [harvestQty, setHarvestQty] = useState(1);
+
+  const refresh = async () => {
+    if (!token) return;
+    const p = await productionAPI.getAllPlants(token);
+    setPlants(p);
+
+    const allLogs = await auditAPI.getAll(token);
+    setLogs(allLogs.filter((l: any) => (l.description ?? "").startsWith("[PRODUCTION]")));
+  };
+
+  useEffect(() => { refresh(); }, [token]);
+
+  const onPlant = async () => {
+    if (!token) return;
+    await productionAPI.plant(token, plantType);
+    setPlantType("");
+    await refresh();
+  };
+
+  const onHarvest = async () => {
+    if (!token) return;
+    await productionAPI.harvest(token, harvestType, harvestQty);
+    await refresh();
+  };
+
+  return (
+    <div style={{ padding: 24 }}>
+      <h2>Proizvodnja</h2>
+
+      <div className="card" style={{ marginBottom: 16 }}>
+        <h3>Akcije</h3>
+        <div className="flex gap-2" style={{ marginTop: 12 }}>
+          <input value={plantType} onChange={e=>setPlantType(e.target.value)} placeholder="Tip biljke (npr Lavender)" />
+          <button className="btn btn-accent" onClick={onPlant} disabled={!plantType.trim()}>Zasadi</button>
+        </div>
+
+        <div className="flex gap-2" style={{ marginTop: 12 }}>
+          <input value={harvestType} onChange={e=>setHarvestType(e.target.value)} placeholder="Tip za berbu" />
+          <input type="number" value={harvestQty} onChange={e=>setHarvestQty(Number(e.target.value))} />
+          <button className="btn btn-standard" onClick={onHarvest} disabled={!harvestType.trim() || harvestQty<=0}>Uberi</button>
+        </div>
+
+        <button className="btn btn-ghost" style={{ marginTop: 12 }} onClick={refresh}>Osveži</button>
+      </div>
+
+      <div className="card" style={{ marginBottom: 16 }}>
+        <h3>Biljke</h3>
+        <div style={{ marginTop: 12, overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead>
+              <tr>
+                <th style={{ textAlign: "left", padding: 8 }}>ID</th>
+                <th style={{ textAlign: "left", padding: 8 }}>Tip</th>
+                <th style={{ textAlign: "left", padding: 8 }}>Oil</th>
+                <th style={{ textAlign: "left", padding: 8 }}>Status</th>
+                <th style={{ textAlign: "left", padding: 8 }}>Created</th>
+              </tr>
+            </thead>
+            <tbody>
+              {plants.map(p => (
+                <tr key={p.id}>
+                  <td style={{ padding: 8 }}>{p.id}</td>
+                  <td style={{ padding: 8 }}>{p.plantType}</td>
+                  <td style={{ padding: 8 }}>{p.oilStrength}</td>
+                  <td style={{ padding: 8 }}>{p.status}</td>
+                  <td style={{ padding: 8 }}>{String(p.createdAt)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="card">
+        <h3>Dnevnik proizvodnje</h3>
+        <div style={{ marginTop: 12 }}>
+          {logs.map(l => (
+            <div key={l.id} style={{ padding: 8, borderBottom: "1px solid var(--win11-divider)" }}>
+              <div style={{ fontSize: 12, opacity: 0.8 }}>{String(l.createdAt)} • {l.type}</div>
+              <div>{l.description}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};

@@ -1,8 +1,20 @@
-console.clear();
-import app from './app';
+import "reflect-metadata";
+import app from "./app";
+import { initializeDatabase } from "./Database/InitializeConnection";
 
-const port = process.env.PORT || 5000;
+const PORT = process.env.PORT || 3003;
 
-app.listen(port, () => {
-  console.log(`\x1b[32m[TCPListen@2.1]\x1b[0m localhost:${port}`);
-});
+async function start() {
+  try {
+    await initializeDatabase();
+
+    app.listen(PORT, () => {
+      console.log(`🚀 Production service running on http://localhost:${PORT}`);
+    });
+  } catch (err) {
+    console.error("❌ Failed to start production service:", err);
+    process.exit(1);
+  }
+}
+
+start();

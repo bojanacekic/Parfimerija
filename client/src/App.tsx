@@ -8,9 +8,13 @@ import { AuthAPI } from "./api/auth/AuthAPI";
 import { AuditAPI } from "./api/audit/AuditAPI";
 import { IAuditAPI } from "./api/audit/IAuditAPI";
 import { ProtectedRoute } from "./components/protected_route/ProtectedRoute";
+import {ProductionPage} from "./pages/ProductionPage";
+import { ProductionAPI } from "./api/production/ProductionAPI";
+import { IProductionAPI } from "./api/production/IProductionAPI";
 
 const auth_api: IAuthAPI = new AuthAPI();
 const audit_api: IAuditAPI = new AuditAPI();
+const production_api: IProductionAPI = new ProductionAPI();
 
 function App() {
   return (
@@ -35,6 +39,27 @@ function App() {
           </ProtectedRoute>
         } 
       />
+
+      <Route path="/" element={<AuthPage authAPI={auth_api} />} />
+
+      <Route
+        path="/dashboard"
+        element={
+          <ProtectedRoute requiredRole="admin,user,seller">
+            <DashboardPage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/production"
+        element={
+          <ProtectedRoute requiredRole="admin,seller,sales_manager">
+            <ProductionPage productionAPI={production_api} auditAPI={audit_api} />
+          </ProtectedRoute>
+        }
+      />
+   
     </Routes>
   );
 }

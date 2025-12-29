@@ -1,46 +1,23 @@
-import express from 'express';
-import cors from 'cors';
-import "reflect-metadata";
-import { initialize_database } from './Database/InitializeConnection';
-import dotenv from 'dotenv';
-import { Repository } from 'typeorm';
-import { User } from './Domain/models/User';
-import { Db } from './Database/DbConnectionPool';
-import { IAuthService } from './Domain/services/IAuthService';
-import { AuthService } from './Services/AuthService';
-import { AuthController } from './WebAPI/controllers/AuthController';
-import { ILogerService } from './Domain/services/ILogerService';
-import { LogerService } from './Services/LogerService';
+import express from "express";
+import cors from "cors";
 
-dotenv.config({ quiet: true });
+import { ProductionService } from "./Services/ProductionService";
+import { AuditingService } from "./Services/AuditingService";
+import { ProductionController } from "./WebAPI/controllers/ProductionController";
 
 const app = express();
 
-// Read CORS settings from environment
-const corsOrigin = process.env.CORS_ORIGIN ?? "*";
-const corsMethods = process.env.CORS_METHODS?.split(",").map(m => m.trim()) ?? ["POST"];
-
-// Protected microservice from unauthorized access
-app.use(cors({
-  origin: corsOrigin,
-  methods: corsMethods,
-}));
-
+app.use(cors());
 app.use(express.json());
 
-initialize_database();
-
-// ORM Repositories
-const userRepository: Repository<User> = Db.getRepository(User);
-
 // Services
-const authService: IAuthService = new AuthService(userRepository);
-const logerService: ILogerService = new LogerService();
+const auditService = new AuditingService();
+const productionService = new ProductionService(auditService);
 
-// WebAPI routes
-const authController = new AuthController(authService, logerService);
+// Controller
+const productionController = new ProductionController(productionService);
 
-// Registering routes
-app.use('/api/v1', authController.getRouter());
+// Routes
+app.use("/api/v1/production", productionController.getRouter());
 
 export default app;

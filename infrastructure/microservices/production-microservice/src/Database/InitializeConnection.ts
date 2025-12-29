@@ -1,11 +1,19 @@
-import { Db } from "./DbConnectionPool";
+import { AppDataSource } from "./DbConnectionPool";
 
-export async function initialize_database() {
+export async function initializeDatabase(): Promise<void> {
   try {
-    await Db.initialize();
-    console.log("\x1b[34m[DbConn@1.12.4]\x1b[0m Database connected");
+    if (!AppDataSource.isInitialized) {
+      await AppDataSource.initialize();
+      console.log("\x1b[34m[ProductionDB]\x1b[0m Connected successfully");
 
-  } catch (err) {
-    console.error("\x1b[31m[DbConn@1.12.4]\x1b[0m Error during DataSource initialization ", err);
+      // debug – vidi da li je tabela učitana
+      console.log(
+        "Entities:",
+        AppDataSource.entityMetadatas.map(e => e.name)
+      );
+    }
+  } catch (error) {
+    console.error("\x1b[31m[ProductionDB]\x1b[0m Connection error:", error);
+    process.exit(1);
   }
 }
