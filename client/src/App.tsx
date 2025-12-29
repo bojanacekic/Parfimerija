@@ -3,44 +3,33 @@ import { AuthPage } from "./pages/AuthPage";
 import { OAuthCallbackPage } from "./pages/OAuthCallbackPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { AuditLogsPage } from "./pages/AuditLogsPage";
+
 import { IAuthAPI } from "./api/auth/IAuthAPI";
 import { AuthAPI } from "./api/auth/AuthAPI";
+
 import { AuditAPI } from "./api/audit/AuditAPI";
 import { IAuditAPI } from "./api/audit/IAuditAPI";
+
 import { ProtectedRoute } from "./components/protected_route/ProtectedRoute";
-import {ProductionPage} from "./pages/ProductionPage";
+
+import { ProductionPage } from "./pages/ProductionPage";
 import { ProductionAPI } from "./api/production/ProductionAPI";
 import { IProductionAPI } from "./api/production/IProductionAPI";
+
+import ProcessingPage from "./pages/ProcessingPage";
+import ProcessingAPI from "./api/processing/ProcessingAPI";
+import { IProcessingAPI } from "./api/processing/IProcessingAPI";
 
 const auth_api: IAuthAPI = new AuthAPI();
 const audit_api: IAuditAPI = new AuditAPI();
 const production_api: IProductionAPI = new ProductionAPI();
+const processing_api: IProcessingAPI = new ProcessingAPI();
 
 function App() {
   return (
     <Routes>
       <Route path="/" element={<AuthPage authAPI={auth_api} />} />
       <Route path="/oauth/callback" element={<OAuthCallbackPage />} />
-      
-      <Route 
-        path="/dashboard" 
-        element={
-          <ProtectedRoute requiredRole="admin,user,seller">
-            <DashboardPage />
-          </ProtectedRoute>
-        } 
-      />
-
-      <Route 
-        path="/audit-logs" 
-        element={
-          <ProtectedRoute requiredRole="admin">
-            <AuditLogsPage auditAPI={audit_api} />
-          </ProtectedRoute>
-        } 
-      />
-
-      <Route path="/" element={<AuthPage authAPI={auth_api} />} />
 
       <Route
         path="/dashboard"
@@ -52,14 +41,34 @@ function App() {
       />
 
       <Route
-        path="/production"
+        path="/audit-logs"
         element={
-          <ProtectedRoute requiredRole="admin,seller,sales_manager">
-            <ProductionPage productionAPI={production_api} auditAPI={audit_api} />
+          <ProtectedRoute requiredRole="admin">
+            <AuditLogsPage auditAPI={audit_api} />
           </ProtectedRoute>
         }
       />
-   
+
+      <Route
+        path="/production"
+        element={
+          <ProtectedRoute requiredRole="admin,seller,sales_manager">
+            <ProductionPage
+              productionAPI={production_api}
+              auditAPI={audit_api}
+            />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/processing"
+        element={
+          <ProtectedRoute requiredRole="admin,seller,sales_manager">
+            <ProcessingPage processingAPI={processing_api} />
+          </ProtectedRoute>
+        }
+      />
     </Routes>
   );
 }
