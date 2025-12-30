@@ -39,154 +39,76 @@ export const ProductionPage: React.FC<{ productionAPI: IProductionAPI; auditAPI:
   };
 
   return (
-  <div style={{ padding: 32, position: "relative", maxWidth: 900, margin: "0 auto" }}>
-    
-    {/* BACK */}
-    <button
-      onClick={() => navigate(-1)}
+    <div style={{ padding: 24, position: "relative" }}>
+
+
+      <button  onClick={() => navigate(-1)}
       className="btn btn-ghost"
       style={{
-        position: "absolute",
-        top: 16,
-        right: 16,
-        padding: "6px 14px",
-        cursor: "pointer"
-      }}
-    >
-      Nazad
-    </button>
+      position: "absolute",
+      top: 16,
+      right: 16,
+      padding: "6px 12px",
+      cursor: "pointer"
+    }}> Nazad </button>
 
-    <h2>Proizvodnja</h2>
+      <h2>Proizvodnja</h2>
 
-    {/* AKCIJE */}
-    <div className="card" style={{ marginBottom: 24, padding: 24 }}>
-      <h3>Akcije</h3>
-
-      {/* SADNJA */}
-      <div style={{ marginTop: 20 }}>
-        <label style={{ fontWeight: 500 }}>Tip biljke</label>
-        <input
-          value={plantType}
-          onChange={e => setPlantType(e.target.value)}
-          placeholder="npr. Lavanda"
-          style={{
-            width: "100%",
-            marginTop: 6,
-            padding: "10px",
-            borderRadius: 6
-          }}
-        />
-
-        <button
-          className="btn btn-accent"
-          style={{ marginTop: 12 }}
-          onClick={onPlant}
-          disabled={!plantType.trim()}
-        >
-          Zasadi
-        </button>
-      </div>
-
-      {/* BERBA */}
-      <div style={{ marginTop: 28 }}>
-        <label style={{ fontWeight: 500 }}>Berba</label>
-
-        <div style={{ display: "flex", gap: 12, marginTop: 8 }}>
-          <input
-            value={harvestType}
-            onChange={e => setHarvestType(e.target.value)}
-            placeholder="Tip biljke"
-            style={{
-              flex: 2,
-              padding: "10px",
-              borderRadius: 6
-            }}
-          />
-
-          <input
-            type="number"
-            min={1}
-            value={harvestQty}
-            onChange={e => setHarvestQty(Number(e.target.value))}
-            style={{
-              width: 120,
-              padding: "10px",
-              borderRadius: 6
-            }}
-          />
+      <div className="card" style={{ marginBottom: 16 }}>
+        <h3>Akcije</h3>
+        <div className="flex gap-2" style={{ marginTop: 12 }}>
+          <input value={plantType} onChange={e=>setPlantType(e.target.value)} placeholder="Tip biljke (npr Lavender)" />
+          <button className="btn btn-accent" onClick={onPlant} disabled={!plantType.trim()}>Zasadi</button>
         </div>
 
-        <button
-          className="btn btn-standard"
-          style={{ marginTop: 12 }}
-          onClick={onHarvest}
-          disabled={!harvestType.trim() || harvestQty <= 0}
-        >
-          Uberi
-        </button>
+        <div className="flex gap-2" style={{ marginTop: 12 }}>
+          <input value={harvestType} onChange={e=>setHarvestType(e.target.value)} placeholder="Tip za berbu" />
+          <input type="number" value={harvestQty} onChange={e=>setHarvestQty(Number(e.target.value))} />
+          <button className="btn btn-standard" onClick={onHarvest} disabled={!harvestType.trim() || harvestQty<=0}>Uberi</button>
+        </div>
+
+        <button className="btn btn-ghost" style={{ marginTop: 12 }} onClick={refresh}>Osveži</button>
       </div>
 
-      <button
-        className="btn btn-ghost"
-        style={{ marginTop: 16 }}
-        onClick={refresh}
-      >
-        Osveži
-      </button>
-    </div>
-
-    {/* LISTA BILJAKA */}
-    <div className="card" style={{ marginBottom: 24, padding: 24 }}>
-      <h3>Biljke</h3>
-
-      <div style={{ marginTop: 12, overflowX: "auto" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead>
-            <tr>
-              <th style={{ textAlign: "left", padding: 8 }}>ID</th>
-              <th style={{ textAlign: "left", padding: 8 }}>Tip</th>
-              <th style={{ textAlign: "left", padding: 8 }}>Jačina</th>
-              <th style={{ textAlign: "left", padding: 8 }}>Status</th>
-              <th style={{ textAlign: "left", padding: 8 }}>Kreirano</th>
-            </tr>
-          </thead>
-          <tbody>
-            {plants.map(p => (
-              <tr key={p.id}>
-                <td style={{ padding: 8 }}>{p.id}</td>
-                <td style={{ padding: 8 }}>{p.plantType}</td>
-                <td style={{ padding: 8 }}>{p.oilStrength}</td>
-                <td style={{ padding: 8 }}>{p.status}</td>
-                <td style={{ padding: 8 }}>{String(p.createdAt)}</td>
+      <div className="card" style={{ marginBottom: 16 }}>
+        <h3>Biljke</h3>
+        <div style={{ marginTop: 12, overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead>
+              <tr>
+                <th style={{ textAlign: "left", padding: 8 }}>ID</th>
+                <th style={{ textAlign: "left", padding: 8 }}>Tip</th>
+                <th style={{ textAlign: "left", padding: 8 }}>Oil</th>
+                <th style={{ textAlign: "left", padding: 8 }}>Status</th>
+                <th style={{ textAlign: "left", padding: 8 }}>Created</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {plants.map(p => (
+                <tr key={p.id}>
+                  <td style={{ padding: 8 }}>{p.id}</td>
+                  <td style={{ padding: 8 }}>{p.plantType}</td>
+                  <td style={{ padding: 8 }}>{p.oilStrength}</td>
+                  <td style={{ padding: 8 }}>{p.status}</td>
+                  <td style={{ padding: 8 }}>{String(p.createdAt)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
 
-    {/* DNEVNIK */}
-    <div className="card" style={{ padding: 24 }}>
-      <h3>Dnevnik proizvodnje</h3>
-
-      <div style={{ marginTop: 12 }}>
-        {logs.map((l) => (
-          <div
-            key={l.id}
-            style={{
-              padding: 10,
-              borderBottom: "1px solid var(--win11-divider)"
-            }}
-          >
-            <div style={{ fontSize: 12, opacity: 0.7 }}>
-              {String(l.createdAt)} • {l.type}
+      <div className="card">
+        <h3>Dnevnik proizvodnje</h3>
+        <div style={{ marginTop: 12 }}>
+          {logs.map(l => (
+            <div key={l.id} style={{ padding: 8, borderBottom: "1px solid var(--win11-divider)" }}>
+              <div style={{ fontSize: 12, opacity: 0.8 }}>{String(l.createdAt)} • {l.type}</div>
+              <div>{l.description}</div>
             </div>
-            <div>{l.description}</div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
-  </div>
-);
-
+  );
 };
