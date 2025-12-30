@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { IProcessingAPI } from "../api/processing/IProcessingAPI";
-import { useAuth } from "../hooks/useAuthHook";
 
 interface Props {
   processingAPI: IProcessingAPI;
@@ -9,7 +8,6 @@ interface Props {
 
 const ProcessingPage: React.FC<Props> = ({ processingAPI }) => {
   const navigate = useNavigate();
-  const { token } = useAuth();
 
   const [perfumeType, setPerfumeType] = useState("");
   const [quantity, setQuantity] = useState(1);
@@ -22,13 +20,7 @@ const ProcessingPage: React.FC<Props> = ({ processingAPI }) => {
     try {
       setError(null);
 
-      if (!token) {
-        setError("Niste prijavljeni.");
-        return;
-      }
-
       const res = await processingAPI.processPerfume(
-        token,
         perfumeType,
         quantity,
         volume
@@ -36,7 +28,7 @@ const ProcessingPage: React.FC<Props> = ({ processingAPI }) => {
 
       setResult(res);
     } catch (e: any) {
-      setError(e?.response?.data?.message || e?.message || "Greška pri preradi");
+      setError(e?.message || "Greška pri preradi");
     }
   };
 
@@ -53,7 +45,10 @@ const ProcessingPage: React.FC<Props> = ({ processingAPI }) => {
       >
         <h2>Prerada parfema</h2>
 
-        <button onClick={() => navigate(-1)} className="btn btn-ghost">
+        <button
+          onClick={() => navigate(-1)}
+          className="btn btn-ghost"
+        >
           Nazad
         </button>
       </div>
@@ -63,17 +58,17 @@ const ProcessingPage: React.FC<Props> = ({ processingAPI }) => {
         <div style={{ marginBottom: 16 }}>
           <label>Tip parfema</label>
           <input
-            style={{
-              width: "100%",
-              marginTop: 6,
-              padding: "10px 12px",
-              fontSize: "16px",
-              borderRadius: "6px",
-            }}
-            value={perfumeType}
-            onChange={(e) => setPerfumeType(e.target.value)}
-            placeholder="npr. Nana"
-          />
+  style={{
+    width: "100%",
+    marginTop: 6,
+    padding: "10px 12px",
+    fontSize: "16px",
+    borderRadius: "6px"
+  }}
+  value={perfumeType}
+  onChange={(e) => setPerfumeType(e.target.value)}
+  placeholder="npr. Nana"
+/>
         </div>
 
         <div style={{ marginBottom: 16 }}>
@@ -115,6 +110,7 @@ const ProcessingPage: React.FC<Props> = ({ processingAPI }) => {
           <p><b>Tip:</b> {result.perfumeType}</p>
           <p><b>Količina:</b> {result.quantity}</p>
           <p><b>Zapremina:</b> {result.volumeMl} ml</p>
+          {/* <p><b>Jačina ulja:</b> {result.oilStrength}</p> */}
         </div>
       )}
 
