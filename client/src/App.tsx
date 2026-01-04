@@ -11,10 +11,14 @@ import { ProtectedRoute } from "./components/protected_route/ProtectedRoute";
 import {ProductionPage} from "./pages/ProductionPage";
 import { ProductionAPI } from "./api/production/ProductionAPI";
 import { IProductionAPI } from "./api/production/IProductionAPI";
+import { IProcessingAPI } from "./api/processing/IProcessingAPI";
+import { ProcessingAPI } from "./api/processing/ProcessingAPI";
+import { ProcessingPage } from "./pages/ProcessingPage";
 
 const auth_api: IAuthAPI = new AuthAPI();
 const audit_api: IAuditAPI = new AuditAPI();
 const production_api: IProductionAPI = new ProductionAPI();
+const processing_api: IProcessingAPI = new ProcessingAPI();
 
 function App() {
   return (
@@ -59,6 +63,19 @@ function App() {
           </ProtectedRoute>
         }
       />
+
+      <Route
+        path="/processing"
+        element={
+          <ProtectedRoute requiredRole="admin,seller,sales_manager">
+            <ProcessingPage
+              processingAPI={processing_api}
+              auditAPI={audit_api}
+            />
+          </ProtectedRoute>
+        }
+      />
+
    
     </Routes>
   );
