@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { IProcessingAPI } from "../api/processing/IProcessingAPI";
 import { IAuditAPI } from "../api/audit/IAuditAPI";
+import { useNavigate } from "react-router-dom";
 
 type Props = {
   processingAPI: IProcessingAPI;
@@ -11,6 +12,8 @@ export const ProcessingPage: React.FC<Props> = ({
   processingAPI,
   auditAPI,
 }) => {
+  const navigate = useNavigate();
+
   const [perfumeType, setPerfumeType] = useState("Lavender");
   const [bottleCount, setBottleCount] = useState(1);
   const [bottleVolumeMl, setBottleVolumeMl] = useState<150 | 250>(150);
@@ -19,34 +22,30 @@ export const ProcessingPage: React.FC<Props> = ({
   const [logs, setLogs] = useState<any[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-   async function refresh() {
-      const token = localStorage.getItem("token");
+  const refresh = async () => {
+    const token = localStorage.getItem("authToken");
+    if (!token) return;
 
-      if (!token) {
-        setLogs([]);
-        return;
-       }
+    const [b, l] = await Promise.all([
+      processingAPI.getProcessingBatches(),
+      auditAPI.getAll(token),
+    ]);
 
-      const [b, l] = await Promise.all([
-        processingAPI.getProcessingBatches(),
-        auditAPI.getAll(token),
-       ]);
-
-      setBatches(b);
-      setLogs(l);
-    }
+    setBatches(b);
+    setLogs(l);
+  };
 
   useEffect(() => {
     refresh();
   }, []);
 
-  const productionLogs = useMemo(() => {
-    return logs.filter(l =>
-      (l.description ?? "").includes("[PROCESSING]")
+  const processingLogs = useMemo(() => {
+    return logs.filter((l: any) =>
+      (l.description ?? "").startsWith("[PROCESSING]")
     );
   }, [logs]);
 
-  async function onStartProcessing() {
+  const onStartProcessing = async () => {
     setError(null);
     try {
       await processingAPI.startProcessing({
@@ -58,33 +57,54 @@ export const ProcessingPage: React.FC<Props> = ({
     } catch (e: any) {
       setError(e.message ?? "Processing failed");
     }
-  }
+  };
 
   return (
-    <div style={{ padding: 16 }}>
+    <div style={{ padding: 24, position: "relative" }}>
+      {/* NAZAD */}
+      <button
+        onClick={() => navigate(-1)}
+        className="btn btn-ghost"
+        style={{
+          position: "absolute",
+          top: 16,
+          right: 16,
+          padding: "6px 12px",
+          cursor: "pointer",
+        }}
+      >
+        Nazad
+      </button>
+
       <h2>Prerada parfema</h2>
+      
+      <div className="card" style={{ marginBottom: 16 }}>
+        <h3>Pokretanje prerade</h3>
 
-      <div style={{ display: "grid", gap: 8, maxWidth: 420 }}>
-        <label>
-          Tip parfema:
+        <div className="flex gap-2" style={{ marginTop: 12 }}>
           <input
-            value={perfumeType}
-            onChange={e => setPerfumeType(e.target.value)}
-          />
-        </label>
+  value={perfumeType}
+  onChange={e => setPerfumeType(e.target.value)}
+  placeholder="Tip parfema (npr Lavender)"
+  style={{
+    padding: "10px 12px",
+    fontSize: 15,
+    borderRadius: 10,
+    border: "1px solid var(--win11-divider)",
+    width: "100%",
+  }}
+/>
+        </div>
 
-        <label>
-          Broj bočica:
+        <div className="flex gap-2" style={{ marginTop: 12 }}>
           <input
             type="number"
             min={1}
             value={bottleCount}
             onChange={e => setBottleCount(Number(e.target.value))}
+            placeholder="Broj bočica"
           />
-        </label>
 
-        <label>
-          Zapremina bočice:
           <select
             value={bottleVolumeMl}
             onChange={e =>
@@ -94,38 +114,84 @@ export const ProcessingPage: React.FC<Props> = ({
             <option value={150}>150 ml</option>
             <option value={250}>250 ml</option>
           </select>
-        </label>
 
-        <button onClick={onStartProcessing}>
-          Započni preradu
+          <button
+            className="btn btn-accent"
+            onClick={onStartProcessing}
+            disabled={!perfumeType.trim() || bottleCount <= 0}
+          >
+            Započni
+          </button>
+        </div>
+
+        {error && (
+          <div style={{ marginTop: 12, color: "crimson" }}>
+            {error}
+          </div>
+        )}
+
+        <button
+          className="btn btn-ghost"
+          style={{ marginTop: 12 }}
+          onClick={refresh}
+        >
+          Osveži
         </button>
-
-        {error && <div style={{ color: "crimson" }}>{error}</div>}
       </div>
 
-      <hr style={{ margin: "16px 0" }} />
+      {/* BATCH-EVI */}
+      <div className="card" style={{ marginBottom: 16 }}>
+        <h3>Batch-evi prerade</h3>
 
-      <h3>Batch-evi prerade</h3>
-      <ul>
-        {batches.map(b => (
-          <li key={b.id}>
-            #{b.id} {b.perfumeType} — {b.bottleCount}x{b.bottleVolumeMl}ml
-            (biljke: {b.plantsNeeded})
-          </li>
-        ))}
-      </ul>
+        <div style={{ marginTop: 12, overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead>
+              <tr>
+                <th style={{ textAlign: "left", padding: 8 }}>ID</th>
+                <th style={{ textAlign: "left", padding: 8 }}>Parfem</th>
+                <th style={{ textAlign: "left", padding: 8 }}>Bočice</th>
+                <th style={{ textAlign: "left", padding: 8 }}>Zapremina</th>
+                <th style={{ textAlign: "left", padding: 8 }}>Biljke</th>
+              </tr>
+            </thead>
+            <tbody>
+              {batches.map(b => (
+                <tr key={b.id}>
+                  <td style={{ padding: 8 }}>{b.id}</td>
+                  <td style={{ padding: 8 }}>{b.perfumeType}</td>
+                  <td style={{ padding: 8 }}>{b.bottleCount}</td>
+                  <td style={{ padding: 8 }}>{b.bottleVolumeMl} ml</td>
+                  <td style={{ padding: 8 }}>{b.plantsNeeded}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
 
-      <hr style={{ margin: "16px 0" }} />
+      {/* DNEVNIK */}
+      <div className="card">
+        <h3>Dnevnik prerade</h3>
 
-      <h3>Dnevnik prerade</h3>
-      <ul>
-        {productionLogs.map(l => (
-          <li key={l.id}>
-            [{l.type}]{" "}
-            {new Date(l.createdAt).toLocaleString()} — {l.description}
-          </li>
-        ))}
-      </ul>
+        <div style={{ marginTop: 12 }}>
+          {processingLogs.map(l => (
+            <div
+              key={l.id}
+              style={{
+                padding: 8,
+                borderBottom: "1px solid var(--win11-divider)",
+              }}
+            >
+              <div style={{ fontSize: 12, opacity: 0.8 }}>
+                {String(l.createdAt)} • {l.type}
+              </div>
+              <div style={{ whiteSpace: "pre-line" }}>
+                {l.description}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 };

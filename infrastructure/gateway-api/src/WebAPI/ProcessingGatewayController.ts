@@ -15,8 +15,8 @@ export class ProcessingGatewayController {
   }
 
   private start = async (req: Request, res: Response) => {
-    console.log("uslppppppppppppppppppp");
-    console.log("AUTH HEADER FROM FRONTEND:", req.headers.authorization);
+    // console.log("uslppppppppppppppppppp");
+    // console.log("AUTH HEADER FROM FRONTEND:", req.headers.authorization);
 
     try {
       const token = req.headers.authorization?.split(" ")[1];

@@ -26,44 +26,48 @@ export class ProcessingService implements IProcessingService {
   }
 
   async start(data: StartProcessingDTO): Promise<ProcessedBatchDTO> {
-    try {
-      const totalMl = data.bottleCount * data.bottleVolumeMl;
-      const plantsNeeded = Math.ceil(totalMl / 50);
+  try {
+    const totalMl = data.bottleCount * data.bottleVolumeMl;
+    const plantsNeeded = Math.ceil(totalMl / 50);
+    const plantType = this.plantForPerfume(data.perfumeType);
 
-      const plantType = this.plantForPerfume(data.perfumeType);
 
-      await this.audit.log(
-        AuditLogType.INFO,
-        `start: perfume=${data.perfumeType}, bottles=${data.bottleCount}x${data.bottleVolumeMl}ml => total=${totalMl}ml, plantsNeeded=${plantsNeeded} (${plantType})`
-      );
+    await this.audit.log(
+      AuditLogType.INFO,
+      `start: perfume=${data.perfumeType}, bottles=${data.bottleCount}x${data.bottleVolumeMl}ml => total=${totalMl}ml, plantsNeeded=${plantsNeeded} (${plantType})`
+    );
 
-      const harvestRes = await this.production.harvest(plantType, plantsNeeded);
+    const harvestRes = await this.production.harvest(plantType, plantsNeeded);
 
-      if (!harvestRes || typeof harvestRes.harvested !== "number") {
-        throw new Error("Invalid harvest response from production");
-      }
-
-      const batch = this.repo.create({
-        perfumeType: data.perfumeType.trim(),
-        bottleCount: data.bottleCount,
-        bottleVolumeMl: data.bottleVolumeMl,
-        totalMl,
-        plantsNeeded,
-      });
-
-      const saved = await this.repo.save(batch);
-
-      await this.audit.log(
-        AuditLogType.INFO,
-        `success: batchId=${saved.id}, harvested=${harvestRes.harvested}/${plantsNeeded}`
-      );
-
-      return saved;
-    } catch (e: any) {
-      await this.audit.log(AuditLogType.ERROR, `failed: ${e.message}`);
-      throw e;
+    if (!harvestRes || typeof harvestRes.harvested !== "number") {
+      throw new Error("Invalid harvest response from production");
     }
+
+    const batch = this.repo.create({
+      perfumeType: data.perfumeType.trim(),
+      bottleCount: data.bottleCount,
+      bottleVolumeMl: data.bottleVolumeMl,
+      totalMl,
+      plantsNeeded,
+    });
+
+    const saved = await this.repo.save(batch);
+
+    await this.audit.log(
+      AuditLogType.INFO,
+      `success: batchId=${saved.id}, harvested=${harvestRes.harvested}/${plantsNeeded}`
+    );
+
+    return saved;
+  } catch (e: any) {
+    await this.audit.log(
+      AuditLogType.ERROR,
+      `error: ${e.message}`
+    );
+    throw e;
   }
+}
+
 
   async getAll(): Promise<ProcessedBatchDTO[]> {
     return this.repo.find({ order: { createdAt: "DESC" } });
