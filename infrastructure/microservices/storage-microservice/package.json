@@ -1,0 +1,28 @@
+{
+  "name": "storage-microservice",
+  "version": "1.0.0",
+  "description": "Mikroservis za skladištenje parfema",
+  "main": "dist/index.js",
+  "scripts": {
+    "start": "node dist/index.js",
+    "dev": "nodemon --exec ts-node src/index.ts",
+    "build": "tsc"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.0.3",
+    "typeorm": "^0.3.17",
+    "mysql2": "^3.6.0",
+    "reflect-metadata": "^0.1.13",
+    "axios": "^1.6.0"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.17",
+    "@types/cors": "^2.8.13",
+    "@types/node": "^20.4.2",
+    "typescript": "^5.1.6",
+    "ts-node": "^10.9.1",
+    "nodemon": "^3.0.1"
+  }
+}
