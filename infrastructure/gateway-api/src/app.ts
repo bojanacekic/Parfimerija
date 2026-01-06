@@ -11,6 +11,8 @@ import { ProductionGateWayController } from './WebAPI/ProductionGateWayControlle
 import { ProductionGatewayService } from './Services/ProductionGatewayService';
 import { ProcessingGatewayService } from './Services/ProcessingGatewayService';
 import { ProcessingGatewayController } from './WebAPI/ProcessingGatewayController';
+import { StorageGatewayService } from './Services/StorageGatewayService';
+import { StorageGatewayController } from './WebAPI/StorageGatewayController';
 
 dotenv.config({ quiet: true });
 
@@ -37,6 +39,7 @@ const productionGatewayService = new ProductionGatewayService();
 
 const processingGatewayService = new ProcessingGatewayService();
 
+const storageGatewayService = new StorageGatewayService();
 // WebAPI routes
 const gatewayController = new GatewayController(gatewayService);
 
@@ -46,11 +49,13 @@ const productionController = new ProductionGateWayController(productionGatewaySe
 
 const processingController = new ProcessingGatewayController(processingGatewayService);
 
+const storageController = new StorageGatewayController(storageGatewayService);
 
 // Registering routes
 app.use("/api/v1/processing", processingController.getRouter());
 app.use('/api/v1', gatewayController.getRouter());
 app.use('/api/v1', auditController.getRouter());
 app.use("/api/v1", productionController.getRouter());
+app.use('/api/v1', storageController.getRouter());
 
 export default app;
