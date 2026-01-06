@@ -8,11 +8,10 @@ import { Warehouse } from "./Domain/models/Warehouse";
 import { Package } from "./Domain/models/Package";
 import { WarehouseService } from "./Services/WarehouseService";
 import { PackageService } from "./Services/PackageService";
-import { DistributionWarehouseService } from "./Services/DistributionWarehouseService";
+import { StorageServiceFactory } from "./Services/StorageServiceFactory";
 import { WarehouseController } from "./WebAPI/controllers/WarehouseController";
 import { PackageController } from "./WebAPI/controllers/PackageController";
 import { StorageController } from "./WebAPI/controllers/StorageController";
-import { MagazineWarehouseService } from "./Services/MagazineWarehouseService";
 
 dotenv.config();
 
@@ -37,26 +36,21 @@ export async function setupApp() {
         // Services
         const warehouseService = new WarehouseService(warehouseRepo);
         const packageService = new PackageService(packageRepo);
-        const distributionService = new DistributionWarehouseService(packageRepo);
-        const magazineService = new MagazineWarehouseService(packageRepo);
+        
+        // Factory za Storage servise (Dependency Injection)
+        const storageServiceFactory = new StorageServiceFactory(packageRepo);
 
         // Controllers
         const warehouseController = new WarehouseController(warehouseService);
         const packageController = new PackageController(packageService);
-        
-        // Dva storage kontrolera - jedan za distribution, jedan za magazine
-        const distributionController = new StorageController(distributionService);
-        const magazineController = new StorageController(magazineService);
+        const storageController = new StorageController(storageServiceFactory);
 
         // Routes
         app.use("/api/v1", warehouseController.getRouter());
         app.use("/api/v1", packageController.getRouter());
-        
-        // Storage rute sa različitim prefiksima
-        app.use("/api/v1/storage/distribution", distributionController.getRouter());
-        app.use("/api/v1/storage/magazine", magazineController.getRouter());
+        app.use("/api/v1", storageController.getRouter());
 
-        console.log("\x1b[32m[StorageService]\x1b[0m App setup complete");
+        console.log("\x1b[32m[StorageService]\x1b[0m App setup complete (Role-based DI enabled)");
 
         return app;
     } catch (error) {

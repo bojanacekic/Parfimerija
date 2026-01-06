@@ -1,17 +1,19 @@
 import { Router, Request, Response } from "express";
-import { IStorageService } from "../../Domain/services/IStorageService";
+import { StorageServiceFactory } from "../../Services/StorageServiceFactory";
 import { validateSendPackages } from "../validators/SendPackagesValidator";
+import { authenticate } from "../middlewares/AuthMiddleware";
 
 export class StorageController {
     private readonly router = Router();
 
-    constructor(private readonly storageService: IStorageService) {
+    constructor(private readonly serviceFactory: StorageServiceFactory) {
         this.initRoutes();
     }
 
     private initRoutes(): void {
-        this.router.post("/storage/send", this.sendPackages);
-        this.router.get("/storage/info", this.getInfo);
+        // JEDAN endpoint za slanje - role-based dependency injection
+        this.router.post("/storage/send", authenticate, this.sendPackages);
+        this.router.get("/storage/info", authenticate, this.getInfo);
     }
 
     private sendPackages = async (req: Request, res: Response) => {
@@ -22,22 +24,33 @@ export class StorageController {
         }
 
         try {
-            const result = await this.storageService.sendPackages(req.body.brojAmbalaza);
+            // Dependency injection - izbor servisa na osnovu uloge
+            const userRole = req.user?.role || "";
+            const storageService = this.serviceFactory.getService(userRole);
+
+            const result = await storageService.sendPackages(req.body.brojAmbalaza);
+            
             res.json({
                 success: true,
                 sentPackages: result,
-                totalSent: result.length
+                totalSent: result.length,
+                serviceType: userRole === "SALES_MANAGER" ? "Distribution" : "Magazine"
             });
         } catch (e) {
             res.status(500).json({ message: (e as Error).message });
         }
     };
 
-    private getInfo = async (_: Request, res: Response) => {
+    private getInfo = async (req: Request, res: Response) => {
         try {
+            const userRole = req.user?.role || "";
+            const storageService = this.serviceFactory.getService(userRole);
+
             res.json({
-                packagesPerShipment: this.storageService.getPackagesPerShipment(),
-                timePerPackage: this.storageService.getTimePerPackage()
+                role: userRole,
+                packagesPerShipment: storageService.getPackagesPerShipment(),
+                timePerPackage: storageService.getTimePerPackage(),
+                serviceType: userRole === "SALES_MANAGER" ? "Distribution" : "Magazine"
             });
         } catch (e) {
             res.status(500).json({ message: (e as Error).message });
