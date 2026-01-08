@@ -8,6 +8,8 @@ import { CreatePackageDTO } from "../Domain/DTOs/CreatePackageDTO";
 import { UpdatePackageDTO } from "../Domain/DTOs/UpdatePackageDTO";
 import { SendPackagesRequestDTO } from "../Domain/DTOs/SendPackagesRequestDTO";
 import { SendPackagesResponseDTO } from "../Domain/DTOs/SendPackagesResponseDTO";
+import { StorageInfoDTO } from "../Domain/DTOs/StorageInfoDTO";
+import { WarehouseCapacityDTO } from "../Domain/DTOs/WarehouseCapacityDTO";
 
 export class StorageGatewayService implements IStorageGatewayService {
     private readonly baseUrl: string;
@@ -57,7 +59,7 @@ export class StorageGatewayService implements IStorageGatewayService {
         });
     }
 
-    async getWarehouseCapacity(id: number, token?: string): Promise<{ warehouseId: number; availableCapacity: number }> {
+    async getWarehouseCapacity(id: number, token?: string): Promise<WarehouseCapacityDTO> {
         const res = await axios.get(`${this.baseUrl}/warehouses/${id}/capacity`, {
             headers: token ? { Authorization: `Bearer ${token}` } : {}
         });
@@ -115,7 +117,6 @@ export class StorageGatewayService implements IStorageGatewayService {
     }
 
     // ==================== STORAGE OPERATIONS ====================
-    // Role-based na Storage mikroservisu - samo jedan endpoint!
 
     async sendPackages(data: SendPackagesRequestDTO, token?: string): Promise<SendPackagesResponseDTO> {
         const res = await axios.post(`${this.baseUrl}/storage/send`, data, {
@@ -124,7 +125,7 @@ export class StorageGatewayService implements IStorageGatewayService {
         return res.data;
     }
 
-    async getStorageInfo(token?: string): Promise<{ role: string; packagesPerShipment: number; timePerPackage: number; serviceType: string }> {
+    async getStorageInfo(token?: string): Promise<StorageInfoDTO> {
         const res = await axios.get(`${this.baseUrl}/storage/info`, {
             headers: token ? { Authorization: `Bearer ${token}` } : {}
         });
