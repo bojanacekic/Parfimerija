@@ -172,25 +172,27 @@ export class StorageGatewayController {
 
     // ==================== STORAGE SEND HANDLERS ====================
 
-    private sendPackages = async (req: Request, res: Response) => {
-        try {
-            const token = req.headers.authorization?.split(" ")[1];
-            res.json(await this.service.sendPackages(req.body, token));
-        } catch (error: any) {
-            console.error("Send packages error:", error.message);
-            res.status(error.response?.status || 500).json({ message: error.message });
-        }
-    };
-
     private getStorageInfo = async (req: Request, res: Response) => {
-        try {
-            const token = req.headers.authorization?.split(" ")[1];
-            res.json(await this.service.getStorageInfo(token));
-        } catch (error: any) {
-            console.error("Get storage info error:", error.message);
-            res.status(error.response?.status || 500).json({ message: error.message });
-        }
-    };
+    try {
+        const token = req.headers.authorization?.split(" ")[1];
+        const userRole = req.user?.role; // ← Gateway već ima dekodovan user
+        res.json(await this.service.getStorageInfo(token, userRole));
+    } catch (error: any) {
+        console.error("Get storage info error:", error.message);
+        res.status(error.response?.status || 500).json({ message: error.message });
+    }
+};
+
+private sendPackages = async (req: Request, res: Response) => {
+    try {
+        const token = req.headers.authorization?.split(" ")[1];
+        const userRole = req.user?.role; // ← Gateway već ima dekodovan user
+        res.json(await this.service.sendPackages(req.body, token, userRole));
+    } catch (error: any) {
+        console.error("Send packages error:", error.message);
+        res.status(error.response?.status || 500).json({ message: error.message });
+    }
+};
 
     getRouter() {
         return this.router;

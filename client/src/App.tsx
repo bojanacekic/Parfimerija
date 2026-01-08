@@ -14,11 +14,16 @@ import { IProductionAPI } from "./api/production/IProductionAPI";
 import { IProcessingAPI } from "./api/processing/IProcessingAPI";
 import { ProcessingAPI } from "./api/processing/ProcessingAPI";
 import { ProcessingPage } from "./pages/ProcessingPage";
+import { IStorageAPI } from "./api/storage/IStorageAPI";
+import { StorageAPI } from "./api/storage/StorageAPI";
+import { StoragePage } from "./pages/StoragePage";
 
 const auth_api: IAuthAPI = new AuthAPI();
 const audit_api: IAuditAPI = new AuditAPI();
 const production_api: IProductionAPI = new ProductionAPI();
 const processing_api: IProcessingAPI = new ProcessingAPI();
+const storage_api: IStorageAPI = new StorageAPI();
+
 
 function App() {
   return (
@@ -75,6 +80,15 @@ function App() {
           </ProtectedRoute>
         }
       />
+
+      <Route
+  path="/storage"
+  element={
+    <ProtectedRoute requiredRole="admin,seller,sales_manager">
+      <StoragePage storageAPI={storage_api} />
+    </ProtectedRoute>
+  }
+/>
 
    
     </Routes>

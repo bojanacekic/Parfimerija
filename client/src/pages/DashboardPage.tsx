@@ -74,7 +74,23 @@ export const DashboardPage: React.FC = () => {
             </Link>
           </div>
         )}
-        
+        {/* SKLADIŠTENJE */}
+{canAccessProduction && (
+  <div className="card" style={{ padding: "24px", marginBottom: "20px" }}>
+    <h3>Skladištenje</h3>
+    <p style={{ marginTop: "8px" }}>
+      Upravljanje skladištima, ambalažama i slanje paketa (role-based).
+    </p>
+
+    <Link
+      to="/storage"
+      className="btn btn-accent"
+      style={{ marginTop: "15px", display: "inline-block" }}
+    >
+      Otvori skladištenje
+    </Link>
+  </div>
+)}
 
         {/* ADMIN PANEL */}
         {user?.role === "ADMIN" && (

@@ -118,17 +118,23 @@ export class StorageGatewayService implements IStorageGatewayService {
 
     // ==================== STORAGE OPERATIONS ====================
 
-    async sendPackages(data: SendPackagesRequestDTO, token?: string): Promise<SendPackagesResponseDTO> {
-        const res = await axios.post(`${this.baseUrl}/storage/send`, data, {
-            headers: token ? { Authorization: `Bearer ${token}` } : {}
-        });
-        return res.data;
-    }
+    async sendPackages(data: SendPackagesRequestDTO, token?: string, userRole?: string): Promise<SendPackagesResponseDTO> {
+    const res = await axios.post(`${this.baseUrl}/storage/send`, data, {
+        headers: {
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            ...(userRole ? { 'X-User-Role': userRole } : {})
+        }
+    });
+    return res.data;
+}
 
-    async getStorageInfo(token?: string): Promise<StorageInfoDTO> {
-        const res = await axios.get(`${this.baseUrl}/storage/info`, {
-            headers: token ? { Authorization: `Bearer ${token}` } : {}
-        });
-        return res.data;
-    }
+    async getStorageInfo(token?: string, userRole?: string): Promise<StorageInfoDTO> {
+    const res = await axios.get(`${this.baseUrl}/storage/info`, {
+        headers: {
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            ...(userRole ? { 'X-User-Role': userRole } : {})
+        }
+    });
+    return res.data;
+}
 }

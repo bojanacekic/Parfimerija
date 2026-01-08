@@ -19,38 +19,77 @@ export class DistributionWarehouseService implements IStorageService {
         const sentPackages: PackageDTO[] = [];
         
         try {
-            for (let i = 0; i < brojAmbalaza; i++) {
-                // Uzmi prvu dostupnu ambalažu (spakovan status)
-                const availablePackage = await this.packageRepo.findOne({
+            // ✅ PROVERI koliko ima dostupnih ambalažа PRE nego što počneš
+            const availableCount = await this.packageRepo.count({
+                where: { status: PackageStatus.SPAKOVAN }
+            });
+
+            if (availableCount === 0) {
+                await this.auditHelper.log(
+                    AuditLogType.WARNING,
+                    `Distribucioni centar: Nema dostupnih ambalažа za slanje!`
+                );
+                throw new Error("Nema dostupnih spakovanih ambalažа");
+            }
+
+            if (availableCount < brojAmbalaza) {
+                await this.auditHelper.log(
+                    AuditLogType.WARNING,
+                    `Distribucioni centar: Traženo ${brojAmbalaza} ambalažа, dostupno samo ${availableCount}`
+                );
+                throw new Error(
+                    `Nedovoljno spakovanih ambalažа! Dostupno: ${availableCount}, Traženo: ${brojAmbalaza}`
+                );
+            }
+
+            // Distribucioni centar šalje po 3 ambalaže odjednom
+            const shipmentsNeeded = Math.ceil(brojAmbalaza / this.packagesPerShipment);
+            
+            for (let shipment = 0; shipment < shipmentsNeeded; shipment++) {
+                const packagesInThisShipment = Math.min(
+                    this.packagesPerShipment,
+                    brojAmbalaza - sentPackages.length
+                );
+
+                // Uzmi ambalaže za ovu pošiljku
+                const availablePackages = await this.packageRepo.find({
                     where: { status: PackageStatus.SPAKOVAN },
+                    take: packagesInThisShipment,
                     relations: ["warehouse"]
                 });
 
-                if (!availablePackage) {
+                if (availablePackages.length < packagesInThisShipment) {
                     await this.auditHelper.log(
-                        AuditLogType.WARNING,
-                        `Distribucioni centar: Nema dostupnih ambalaža za slanje. Poslato ${sentPackages.length}/${brojAmbalaza}`
+                        AuditLogType.ERROR,
+                        `Distribucioni centar: Neočekivana greška - nedostaje ambalažа tokom slanja!`
                     );
-                    break;
+                    throw new Error("Greška pri nabavci ambalažа");
                 }
 
-                // Simulacija vremena nabavke
+                // Simulacija vremena nabavke (0.5 sekundi po ambalažи u grupi od 3)
                 await this.delay(this.timePerPackage);
 
-                // Označi kao poslatu
-                availablePackage.status = PackageStatus.POSLAT;
-                const sent = await this.packageRepo.save(availablePackage);
-                sentPackages.push(sent);
+                // Označi sve ambalaže u ovoj pošiljci kao poslate
+                for (const pkg of availablePackages) {
+                    pkg.status = PackageStatus.POSLAT;
+                    const sent = await this.packageRepo.save(pkg);
+                    sentPackages.push(sent);
+
+                    await this.auditHelper.log(
+                        AuditLogType.INFO,
+                        `Distribucioni centar: Poslata ambalaža ${sent.naziv} (ID: ${sent.id})`
+                    );
+                }
 
                 await this.auditHelper.log(
                     AuditLogType.INFO,
-                    `Distribucioni centar: Poslata ambalaža ${sent.naziv} (ID: ${sent.id})`
+                    `Distribucioni centar: Poslata pošiljka ${shipment + 1}/${shipmentsNeeded} (${availablePackages.length} ambalaž${availablePackages.length === 1 ? 'a' : 'e'})`
                 );
             }
 
             await this.auditHelper.log(
                 AuditLogType.INFO,
-                `Distribucioni centar: Uspešno poslato ${sentPackages.length} ambalaža`
+                `Distribucioni centar: Uspešno poslato ${sentPackages.length} ambalaž${sentPackages.length === 1 ? 'a' : 'e'} u ${shipmentsNeeded} pošiljk${shipmentsNeeded === 1 ? 'i' : 'a'}`
             );
 
             return sentPackages;

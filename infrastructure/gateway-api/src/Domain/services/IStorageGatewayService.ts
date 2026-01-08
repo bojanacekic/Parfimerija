@@ -28,6 +28,6 @@ export interface IStorageGatewayService {
     getPackagesByWarehouse(warehouseId: number, token?: string): Promise<PackageDTO[]>;
 
     // Storage Operations
-    sendPackages(data: SendPackagesRequestDTO, token?: string): Promise<SendPackagesResponseDTO>;
-    getStorageInfo(token?: string): Promise<StorageInfoDTO>;
+sendPackages(data: SendPackagesRequestDTO, token?: string, userRole?: string): Promise<SendPackagesResponseDTO>;
+    getStorageInfo(token?: string, userRole?: string): Promise<StorageInfoDTO>;
 }

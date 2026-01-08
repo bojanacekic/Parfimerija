@@ -19,8 +19,29 @@ export class MagazineWarehouseService implements IStorageService {
         const sentPackages: PackageDTO[] = [];
         
         try {
+            const availableCount = await this.packageRepo.count({
+                where: { status: PackageStatus.SPAKOVAN }
+            });
+
+            if (availableCount === 0) {
+                await this.auditHelper.log(
+                    AuditLogType.WARNING,
+                    `Magacinski centar: Nema dostupnih ambalažа za slanje!`
+                );
+                throw new Error("Nema dostupnih spakovanih ambalažа");
+            }
+
+            if (availableCount < brojAmbalaza) {
+                await this.auditHelper.log(
+                    AuditLogType.WARNING,
+                    `Magacinski centar: Traženo ${brojAmbalaza} ambalažа, dostupno samo ${availableCount}`
+                );
+                throw new Error(
+                    `Nedovoljno spakovanih ambalažа! Dostupno: ${availableCount}, Traženo: ${brojAmbalaza}`
+                );
+            }
+
             for (let i = 0; i < brojAmbalaza; i++) {
-                // Uzmi prvu dostupnu ambalažu (spakovan status)
                 const availablePackage = await this.packageRepo.findOne({
                     where: { status: PackageStatus.SPAKOVAN },
                     relations: ["warehouse"]
@@ -28,13 +49,13 @@ export class MagazineWarehouseService implements IStorageService {
 
                 if (!availablePackage) {
                     await this.auditHelper.log(
-                        AuditLogType.WARNING,
-                        `Magacinski centar: Nema dostupnih ambalaža za slanje. Poslato ${sentPackages.length}/${brojAmbalaza}`
+                        AuditLogType.ERROR,
+                        `Magacinski centar: Neočekivana greška - ambalaža nestala tokom slanja!`
                     );
-                    break;
+                    throw new Error("Greška pri nabavci ambalaže");
                 }
 
-                // Simulacija vremena nabavke
+                // Simulacija vremena nabavke (2.5 sekundi po ambalažи)
                 await this.delay(this.timePerPackage);
 
                 // Označi kao poslatu
@@ -50,14 +71,14 @@ export class MagazineWarehouseService implements IStorageService {
 
             await this.auditHelper.log(
                 AuditLogType.INFO,
-                `Magacinski centar: Uspešno poslato ${sentPackages.length} ambalaža`
+                `Magacinski centar: Uspešno poslato ${sentPackages.length} ambalaž${sentPackages.length === 1 ? 'a' : 'e'}`
             );
 
             return sentPackages;
         } catch (error) {
             await this.auditHelper.log(
                 AuditLogType.ERROR,
-                `Magacinski centar: Greška pri slanju ambalaža - ${(error as Error).message}`
+                `Magacinski centar: Greška pri slanju ambalažа - ${(error as Error).message}`
             );
             throw error;
         }

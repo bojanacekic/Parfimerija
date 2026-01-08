@@ -13,6 +13,8 @@ export class StorageServiceFactory {
         switch (role) {
             case "SALES_MANAGER":
                 return new DistributionWarehouseService(this.packageRepo);
+            case "ADMIN":
+                return new DistributionWarehouseService(this.packageRepo);
             case "SELLER":
                 return new MagazineWarehouseService(this.packageRepo);
             default:
