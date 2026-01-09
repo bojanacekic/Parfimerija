@@ -1,49 +1,41 @@
 import { Router, Request, Response } from "express";
-import { validateCheckout } from "../validators/CheckoutValidator";
-import { StorageClient } from "../../Services/StorageClient";
 import { SalesService } from "../../Services/SalesService";
-import { AuditingService } from "../../Services/AuditingService";
+import { CheckoutValidator } from "../validators/CheckoutValidator";
+import { CatalogService } from "../../Services/CatalogService";
 
 export class SalesController {
-  private readonly router = Router();
-  private readonly salesService: SalesService;
+  private router = Router();
+  private readonly catalogService = new CatalogService();
 
-  constructor() {
-    const storageBaseUrl = process.env.STORAGE_SERVICE_URL || "http://localhost:3006/api/v1";
-    const storageClient = new StorageClient(storageBaseUrl);
-    const auditingService = new AuditingService();
-
-    this.salesService = new SalesService(storageClient, auditingService);
-    this.initRoutes();
-  }
-
-  private initRoutes(): void {
-    this.router.get("/sales/info", this.info);
+  constructor(private readonly salesService: SalesService) {
     this.router.post("/sales/checkout", this.checkout);
+    this.router.get("/sales/health", this.health);
+    this.router.get("/sales/catalog", this.catalog);
   }
 
-  private info = async (_: Request, res: Response) => {
-    res.json({ service: "sales-microservice", ok: true });
+  private health = async (_: Request, res: Response) => {
+    return res.status(200).json({ ok: true, service: "sales", time: new Date().toISOString() });
   };
 
   private checkout = async (req: Request, res: Response) => {
-    const validation = validateCheckout(req.body);
-    if (!validation.success) {
-      return res.status(400).json({ message: validation.message });
-    }
+    const userRole = (req.header("x-user-role") ?? "").toString();
 
-    const userRole = (req.headers["x-user-role"] as string) || "";
-    if (!userRole) {
-      return res.status(400).json({ message: "User role is missing" });
+    const v = CheckoutValidator.validate(req.body);
+    if (!v.ok) {
+      return res.status(400).json({ message: v.message });
     }
 
     try {
       const result = await this.salesService.checkout(req.body, userRole);
       return res.status(201).json(result);
-    } catch (e) {
-      return res.status(500).json({ message: (e as Error).message });
+    } catch (e: any) {
+      return res.status(500).json({ message: e?.message ?? "Greška pri checkout-u." });
     }
   };
+
+  private catalog = async (_: Request, res: Response) => {
+    return res.status(200).json(this.catalogService.getCatalog());
+  };  
 
   getRouter(): Router {
     return this.router;

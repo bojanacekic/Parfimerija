@@ -2,21 +2,32 @@ import "reflect-metadata";
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+
 import { SalesController } from "./WebAPI/controllers/SalesController";
+import { SalesService } from "./Services/SalesService";
+import { StorageClient } from "./Services/StorageClient";
+import { AuditingService } from "./Services/AuditingService";
 
 dotenv.config();
 
 const app = express();
 
 const corsOrigin = process.env.CORS_ORIGIN ?? "*";
-const corsMethods = process.env.CORS_METHODS?.split(",").map(m => m.trim()) ?? ["GET"];
-app.use(cors({ origin: corsOrigin, methods: corsMethods }));
+const corsMethods =
+  process.env.CORS_METHODS?.split(",").map((m) => m.trim()) ?? ["GET"];
 
+app.use(cors({ origin: corsOrigin, methods: corsMethods }));
 app.use(express.json());
 
 export async function setupApp() {
   try {
-    const salesController = new SalesController();
+    const storageBaseUrl =
+      process.env.STORAGE_SERVICE_URL ?? "http://localhost:3006/api/v1";
+
+    const storageClient = new StorageClient(storageBaseUrl);
+    const auditing = new AuditingService(); // ✅ bez argumenta
+    const salesService = new SalesService(storageClient, auditing); // ✅ 2 argumenta
+    const salesController = new SalesController(salesService);
 
     app.use("/api/v1", salesController.getRouter());
 

@@ -17,7 +17,7 @@ export class StorageClient {
 
     if (!res.ok) {
       const err = data as StorageErrorResponse;
-      throw new Error(err?.message || "Storage service error");
+      throw new Error((data as any)?.message || "Storage service error");
     }
 
     return data;
