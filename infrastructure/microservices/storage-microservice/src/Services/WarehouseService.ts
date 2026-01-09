@@ -4,15 +4,14 @@ import { IWarehouseService } from "../Domain/services/IWarehouseService";
 import { CreateWarehouseDTO } from "../Domain/DTOs/CreateWarehouseDTO";
 import { UpdateWarehouseDTO } from "../Domain/DTOs/UpdateWarehouseDTO";
 import { WarehouseDTO } from "../Domain/DTOs/WarehouseDTO";
+import { IAuditingService } from "../Domain/services/IAuditingService";
 import { AuditLogType } from "../Domain/enums/AuditLogType";
-import { AuditHelper } from "../Domain/helpers/AuditHelper";
 
 export class WarehouseService implements IWarehouseService {
-    private auditHelper: AuditHelper;
-
-    constructor(private readonly repo: Repository<Warehouse>) {
-        this.auditHelper = new AuditHelper();
-    }
+    constructor(
+        private readonly repo: Repository<Warehouse>,
+        private readonly auditingService: IAuditingService 
+    ) {}
 
     async getAll(): Promise<WarehouseDTO[]> {
         return this.repo.find({ relations: ["ambalaze"] });
@@ -24,7 +23,7 @@ export class WarehouseService implements IWarehouseService {
             relations: ["ambalaze"] 
         });
         if (!warehouse) {
-            await this.auditHelper.log(AuditLogType.ERROR, `Skladište sa ID ${id} nije pronađeno`);
+            await this.auditingService.log(AuditLogType.ERROR, `[STORAGE] Skladište sa ID ${id} nije pronađeno`);
             throw new Error("Warehouse not found");
         }
         return warehouse;
@@ -33,9 +32,9 @@ export class WarehouseService implements IWarehouseService {
     async create(data: CreateWarehouseDTO): Promise<WarehouseDTO> {
         const warehouse = this.repo.create(data);
         const saved = await this.repo.save(warehouse);
-        await this.auditHelper.log(
+        await this.auditingService.log(
             AuditLogType.INFO, 
-            `Kreirano novo skladište: ${saved.naziv} (ID: ${saved.id})`
+            `[STORAGE] Kreirano novo skladište: ${saved.naziv} (ID: ${saved.id})`
         );
         return saved;
     }
@@ -44,9 +43,9 @@ export class WarehouseService implements IWarehouseService {
         const warehouse = await this.getById(id);
         Object.assign(warehouse, data);
         const updated = await this.repo.save(warehouse);
-        await this.auditHelper.log(
+        await this.auditingService.log(
             AuditLogType.INFO, 
-            `Ažurirano skladište: ${updated.naziv} (ID: ${updated.id})`
+            `[STORAGE] Ažurirano skladište: ${updated.naziv} (ID: ${updated.id})`
         );
         return updated;
     }
@@ -55,12 +54,12 @@ export class WarehouseService implements IWarehouseService {
         const warehouse = await this.getById(id);
         const result = await this.repo.delete(id);
         if (!result.affected) {
-            await this.auditHelper.log(AuditLogType.ERROR, `Brisanje skladišta ID ${id} nije uspelo`);
+            await this.auditingService.log(AuditLogType.ERROR, `[STORAGE] Brisanje skladišta ID ${id} nije uspelo`);
             throw new Error("Warehouse not found");
         }
-        await this.auditHelper.log(
+        await this.auditingService.log(
             AuditLogType.INFO, 
-            `Obrisano skladište: ${warehouse.naziv} (ID: ${id})`
+            `[STORAGE] Obrisano skladište: ${warehouse.naziv} (ID: ${id})`
         );
     }
 

@@ -3,17 +3,17 @@ import { Package } from "../Domain/models/Package";
 import { IStorageService } from "../Domain/services/IStorageService";
 import { PackageDTO } from "../Domain/DTOs/PackageDTO";
 import { PackageStatus } from "../Domain/enums/PackageStatus";
-import { AuditHelper } from "../Domain/helpers/AuditHelper";
+import { IAuditingService } from "../Domain/services/IAuditingService";
 import { AuditLogType } from "../Domain/enums/AuditLogType";
 
 export class DistributionWarehouseService implements IStorageService {
-    private auditHelper: AuditHelper;
     private readonly packagesPerShipment = 3;
     private readonly timePerPackage = 0.5; // sekunde
 
-    constructor(private readonly packageRepo: Repository<Package>) {
-        this.auditHelper = new AuditHelper();
-    }
+    constructor(
+        private readonly packageRepo: Repository<Package>,
+        private readonly auditingService: IAuditingService 
+    ) {}
 
     async sendPackages(brojAmbalaza: number): Promise<PackageDTO[]> {
         const sentPackages: PackageDTO[] = [];
@@ -25,17 +25,17 @@ export class DistributionWarehouseService implements IStorageService {
             });
 
             if (availableCount === 0) {
-                await this.auditHelper.log(
+                await this.auditingService.log(
                     AuditLogType.WARNING,
-                    `Distribucioni centar: Nema dostupnih ambalažа za slanje!`
+                    `[STORAGE] Distribucioni centar: Nema dostupnih ambalažа za slanje!`
                 );
                 throw new Error("Nema dostupnih spakovanih ambalažа");
             }
 
             if (availableCount < brojAmbalaza) {
-                await this.auditHelper.log(
+                await this.auditingService.log(
                     AuditLogType.WARNING,
-                    `Distribucioni centar: Traženo ${brojAmbalaza} ambalažа, dostupno samo ${availableCount}`
+                    `[STORAGE] Distribucioni centar: Traženo ${brojAmbalaza} ambalažа, dostupno samo ${availableCount}`
                 );
                 throw new Error(
                     `Nedovoljno spakovanih ambalažа! Dostupno: ${availableCount}, Traženo: ${brojAmbalaza}`
@@ -59,9 +59,9 @@ export class DistributionWarehouseService implements IStorageService {
                 });
 
                 if (availablePackages.length < packagesInThisShipment) {
-                    await this.auditHelper.log(
+                    await this.auditingService.log(
                         AuditLogType.ERROR,
-                        `Distribucioni centar: Neočekivana greška - nedostaje ambalažа tokom slanja!`
+                        `[STORAGE] Distribucioni centar: Neočekivana greška - nedostaje ambalažа tokom slanja!`
                     );
                     throw new Error("Greška pri nabavci ambalažа");
                 }
@@ -75,28 +75,28 @@ export class DistributionWarehouseService implements IStorageService {
                     const sent = await this.packageRepo.save(pkg);
                     sentPackages.push(sent);
 
-                    await this.auditHelper.log(
+                    await this.auditingService.log(
                         AuditLogType.INFO,
-                        `Distribucioni centar: Poslata ambalaža ${sent.naziv} (ID: ${sent.id})`
+                        `[STORAGE] Distribucioni centar: Poslata ambalaža ${sent.naziv} (ID: ${sent.id})`
                     );
                 }
 
-                await this.auditHelper.log(
+                await this.auditingService.log(
                     AuditLogType.INFO,
-                    `Distribucioni centar: Poslata pošiljka ${shipment + 1}/${shipmentsNeeded} (${availablePackages.length} ambalaž${availablePackages.length === 1 ? 'a' : 'e'})`
+                    `[STORAGE] Distribucioni centar: Poslata pošiljka ${shipment + 1}/${shipmentsNeeded} (${availablePackages.length} ambalaž${availablePackages.length === 1 ? 'a' : 'e'})`
                 );
             }
 
-            await this.auditHelper.log(
+            await this.auditingService.log(
                 AuditLogType.INFO,
-                `Distribucioni centar: Uspešno poslato ${sentPackages.length} ambalaž${sentPackages.length === 1 ? 'a' : 'e'} u ${shipmentsNeeded} pošiljk${shipmentsNeeded === 1 ? 'i' : 'a'}`
+                `[STORAGE] Distribucioni centar: Uspešno poslato ${sentPackages.length} ambalaž${sentPackages.length === 1 ? 'a' : 'e'} u ${shipmentsNeeded} pošiljk${shipmentsNeeded === 1 ? 'i' : 'a'}`
             );
 
             return sentPackages;
         } catch (error) {
-            await this.auditHelper.log(
+            await this.auditingService.log(
                 AuditLogType.ERROR,
-                `Distribucioni centar: Greška pri slanju ambalažа - ${(error as Error).message}`
+                `[STORAGE] Distribucioni centar: Greška pri slanju ambalažа - ${(error as Error).message}`
             );
             throw error;
         }

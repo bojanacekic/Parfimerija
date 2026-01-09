@@ -5,15 +5,14 @@ import { CreatePackageDTO } from "../Domain/DTOs/CreatePackageDTO";
 import { UpdatePackageDTO } from "../Domain/DTOs/UpdatePackageDTO";
 import { PackageDTO } from "../Domain/DTOs/PackageDTO";
 import { PackageStatus } from "../Domain/enums/PackageStatus";
-import { AuditHelper } from "../Domain/helpers/AuditHelper";
+import { IAuditingService } from "../Domain/services/IAuditingService";
 import { AuditLogType } from "../Domain/enums/AuditLogType";
 
 export class PackageService implements IPackageService {
-    private auditHelper: AuditHelper;
-
-    constructor(private readonly repo: Repository<Package>) {
-        this.auditHelper = new AuditHelper();
-    }
+    constructor(
+        private readonly repo: Repository<Package>,
+        private readonly auditingService: IAuditingService 
+    ) {}
 
     async getAll(): Promise<PackageDTO[]> {
         return this.repo.find({ relations: ["warehouse"] });
@@ -25,7 +24,7 @@ export class PackageService implements IPackageService {
             relations: ["warehouse"] 
         });
         if (!pkg) {
-            await this.auditHelper.log(AuditLogType.ERROR, `Ambalaža sa ID ${id} nije pronađena`);
+            await this.auditingService.log(AuditLogType.ERROR, `[STORAGE] Ambalaža sa ID ${id} nije pronađena`);
             throw new Error("Package not found");
         }
         return pkg;
@@ -34,9 +33,9 @@ export class PackageService implements IPackageService {
     async create(data: CreatePackageDTO): Promise<PackageDTO> {
         const pkg = this.repo.create(data);
         const saved = await this.repo.save(pkg);
-        await this.auditHelper.log(
+        await this.auditingService.log(
             AuditLogType.INFO, 
-            `Kreirana nova ambalaža: ${saved.naziv} (ID: ${saved.id})`
+            `[STORAGE] Kreirana nova ambalaža: ${saved.naziv} (ID: ${saved.id})`
         );
         return saved;
     }
@@ -45,9 +44,9 @@ export class PackageService implements IPackageService {
         const pkg = await this.getById(id);
         Object.assign(pkg, data);
         const updated = await this.repo.save(pkg);
-        await this.auditHelper.log(
+        await this.auditingService.log(
             AuditLogType.INFO, 
-            `Ažurirana ambalaža: ${updated.naziv} (ID: ${updated.id})`
+            `[STORAGE] Ažurirana ambalaža: ${updated.naziv} (ID: ${updated.id})`
         );
         return updated;
     }
@@ -56,12 +55,12 @@ export class PackageService implements IPackageService {
         const pkg = await this.getById(id);
         const result = await this.repo.delete(id);
         if (!result.affected) {
-            await this.auditHelper.log(AuditLogType.ERROR, `Brisanje ambalaže ID ${id} nije uspelo`);
+            await this.auditingService.log(AuditLogType.ERROR, `[STORAGE] Brisanje ambalaže ID ${id} nije uspelo`);
             throw new Error("Package not found");
         }
-        await this.auditHelper.log(
+        await this.auditingService.log(
             AuditLogType.INFO, 
-            `Obrisana ambalaža: ${pkg.naziv} (ID: ${id})`
+            `[STORAGE] Obrisana ambalaža: ${pkg.naziv} (ID: ${id})`
         );
     }
 

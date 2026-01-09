@@ -1,5 +1,5 @@
-import { LogLevel } from "../enums/AuditLogType";
+import { AuditLogType } from "../enums/AuditLogType";
 
 export interface IAuditingService {
-    log(level: LogLevel, message: string): Promise<boolean>;
+    log(level: AuditLogType, message: string): Promise<boolean>;
 }

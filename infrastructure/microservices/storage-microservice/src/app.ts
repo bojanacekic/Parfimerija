@@ -12,6 +12,7 @@ import { StorageServiceFactory } from "./Services/StorageServiceFactory";
 import { WarehouseController } from "./WebAPI/controllers/WarehouseController";
 import { PackageController } from "./WebAPI/controllers/PackageController";
 import { StorageController } from "./WebAPI/controllers/StorageController";
+import { AuditingService } from "./Services/AuditingService";
 
 dotenv.config();
 
@@ -34,11 +35,12 @@ export async function setupApp() {
         const packageRepo = Db.getRepository(Package);
 
         // Services
-        const warehouseService = new WarehouseService(warehouseRepo);
-        const packageService = new PackageService(packageRepo);
+        const auditingService = new AuditingService();
+        const warehouseService = new WarehouseService( warehouseRepo, auditingService);
+        const packageService = new PackageService( packageRepo, auditingService);
         
         // Factory za Storage servise (Dependency Injection)
-        const storageServiceFactory = new StorageServiceFactory(packageRepo);
+        const storageServiceFactory = new StorageServiceFactory( packageRepo, auditingService);
 
         // Controllers
         const warehouseController = new WarehouseController(warehouseService);
