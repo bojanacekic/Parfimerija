@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { IProcessingAPI } from "../api/processing/IProcessingAPI";
 import { IAuditAPI } from "../api/audit/IAuditAPI";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../hooks/useAuthHook"; 
 
 type Props = {
   processingAPI: IProcessingAPI;
@@ -13,6 +14,7 @@ export const ProcessingPage: React.FC<Props> = ({
   auditAPI,
 }) => {
   const navigate = useNavigate();
+  const { token, user } = useAuth(); 
 
   const [perfumeType, setPerfumeType] = useState("Lavender");
   const [bottleCount, setBottleCount] = useState(1);
@@ -23,21 +25,26 @@ export const ProcessingPage: React.FC<Props> = ({
   const [error, setError] = useState<string | null>(null);
 
   const refresh = async () => {
-    const token = localStorage.getItem("authToken");
     if (!token) return;
 
-    const [b, l] = await Promise.all([
-      processingAPI.getProcessingBatches(),
-      auditAPI.getAll(token),
-    ]);
+    try {
+      const [b, l] = await Promise.all([
+        processingAPI.getBatches(token),
+        auditAPI.getAll(token),
+      ]);
 
-    setBatches(b);
-    setLogs(l);
+      setBatches(b);
+      setLogs(l);
+    } catch (err: any) {
+      console.error("Error refreshing data:", err);
+    }
   };
 
   useEffect(() => {
-    refresh();
-  }, []);
+    if (token) {
+      refresh();
+    }
+  }, [token]);
 
   const processingLogs = useMemo(() => {
     return logs.filter((l: any) =>
@@ -46,21 +53,32 @@ export const ProcessingPage: React.FC<Props> = ({
   }, [logs]);
 
   const onStartProcessing = async () => {
+    if (!token) {
+      setError("Niste ulogovani!");
+      return;
+    }
+
     setError(null);
     try {
-      await processingAPI.startProcessing({
+      await processingAPI.startProcessing(token, {
         perfumeType,
         bottleCount,
         bottleVolumeMl,
       });
       await refresh();
     } catch (e: any) {
-      setError(e.message ?? "Processing failed");
+      setError(e.response?.data?.message || e.message || "Processing failed");
     }
   };
 
   return (
     <div style={{ padding: 24, position: "relative" }}>
+      {/* DEBUG INFO - obriši kasnije */}
+      <div style={{ position: "absolute", top: 50, right: 16, fontSize: 12, color: "#666" }}>
+        Token: {token ? "✅ Učitan" : "❌ Nedostaje"}
+        {user && ` | User: ${user.username}`}
+      </div>
+
       {/* NAZAD */}
       <button
         onClick={() => navigate(-1)}
@@ -83,17 +101,17 @@ export const ProcessingPage: React.FC<Props> = ({
 
         <div className="flex gap-2" style={{ marginTop: 12 }}>
           <input
-  value={perfumeType}
-  onChange={e => setPerfumeType(e.target.value)}
-  placeholder="Tip parfema (npr Lavender)"
-  style={{
-    padding: "10px 12px",
-    fontSize: 15,
-    borderRadius: 10,
-    border: "1px solid var(--win11-divider)",
-    width: "100%",
-  }}
-/>
+            value={perfumeType}
+            onChange={e => setPerfumeType(e.target.value)}
+            placeholder="Tip parfema (npr Lavender)"
+            style={{
+              padding: "10px 12px",
+              fontSize: 15,
+              borderRadius: 10,
+              border: "1px solid var(--win11-divider)",
+              width: "100%",
+            }}
+          />
         </div>
 
         <div className="flex gap-2" style={{ marginTop: 12 }}>
@@ -118,7 +136,8 @@ export const ProcessingPage: React.FC<Props> = ({
           <button
             className="btn btn-accent"
             onClick={onStartProcessing}
-            disabled={!perfumeType.trim() || bottleCount <= 0}
+            disabled={!token || !perfumeType.trim() || bottleCount <= 0}
+            title={!token ? "Token nije učitan" : ""}
           >
             Započni
           </button>
@@ -134,6 +153,7 @@ export const ProcessingPage: React.FC<Props> = ({
           className="btn btn-ghost"
           style={{ marginTop: 12 }}
           onClick={refresh}
+          disabled={!token}
         >
           Osveži
         </button>
@@ -144,28 +164,34 @@ export const ProcessingPage: React.FC<Props> = ({
         <h3>Batch-evi prerade</h3>
 
         <div style={{ marginTop: 12, overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse" }}>
-            <thead>
-              <tr>
-                <th style={{ textAlign: "left", padding: 8 }}>ID</th>
-                <th style={{ textAlign: "left", padding: 8 }}>Parfem</th>
-                <th style={{ textAlign: "left", padding: 8 }}>Bočice</th>
-                <th style={{ textAlign: "left", padding: 8 }}>Zapremina</th>
-                <th style={{ textAlign: "left", padding: 8 }}>Biljke</th>
-              </tr>
-            </thead>
-            <tbody>
-              {batches.map(b => (
-                <tr key={b.id}>
-                  <td style={{ padding: 8 }}>{b.id}</td>
-                  <td style={{ padding: 8 }}>{b.perfumeType}</td>
-                  <td style={{ padding: 8 }}>{b.bottleCount}</td>
-                  <td style={{ padding: 8 }}>{b.bottleVolumeMl} ml</td>
-                  <td style={{ padding: 8 }}>{b.plantsNeeded}</td>
+          {batches.length === 0 ? (
+            <div style={{ padding: 20, textAlign: "center", color: "#666" }}>
+              Nema batch-eva prerade. Pokrenite preradu da biste videli rezultate.
+            </div>
+          ) : (
+            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+              <thead>
+                <tr>
+                  <th style={{ textAlign: "left", padding: 8 }}>ID</th>
+                  <th style={{ textAlign: "left", padding: 8 }}>Parfem</th>
+                  <th style={{ textAlign: "left", padding: 8 }}>Bočice</th>
+                  <th style={{ textAlign: "left", padding: 8 }}>Zapremina</th>
+                  <th style={{ textAlign: "left", padding: 8 }}>Biljke</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {batches.map(b => (
+                  <tr key={b.id}>
+                    <td style={{ padding: 8 }}>{b.id}</td>
+                    <td style={{ padding: 8 }}>{b.perfumeType}</td>
+                    <td style={{ padding: 8 }}>{b.bottleCount}</td>
+                    <td style={{ padding: 8 }}>{b.bottleVolumeMl} ml</td>
+                    <td style={{ padding: 8 }}>{b.plantsNeeded}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
       </div>
 
@@ -174,22 +200,28 @@ export const ProcessingPage: React.FC<Props> = ({
         <h3>Dnevnik prerade</h3>
 
         <div style={{ marginTop: 12 }}>
-          {processingLogs.map(l => (
-            <div
-              key={l.id}
-              style={{
-                padding: 8,
-                borderBottom: "1px solid var(--win11-divider)",
-              }}
-            >
-              <div style={{ fontSize: 12, opacity: 0.8 }}>
-                {String(l.createdAt)} • {l.type}
-              </div>
-              <div style={{ whiteSpace: "pre-line" }}>
-                {l.description}
-              </div>
+          {processingLogs.length === 0 ? (
+            <div style={{ padding: 20, textAlign: "center", color: "#666" }}>
+              Nema logova prerade.
             </div>
-          ))}
+          ) : (
+            processingLogs.map(l => (
+              <div
+                key={l.id}
+                style={{
+                  padding: 8,
+                  borderBottom: "1px solid var(--win11-divider)",
+                }}
+              >
+                <div style={{ fontSize: 12, opacity: 0.8 }}>
+                  {String(l.createdAt)} • {l.type}
+                </div>
+                <div style={{ whiteSpace: "pre-line" }}>
+                  {l.description}
+                </div>
+              </div>
+            ))
+          )}
         </div>
       </div>
     </div>

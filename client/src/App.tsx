@@ -8,7 +8,7 @@ import { AuthAPI } from "./api/auth/AuthAPI";
 import { AuditAPI } from "./api/audit/AuditAPI";
 import { IAuditAPI } from "./api/audit/IAuditAPI";
 import { ProtectedRoute } from "./components/protected_route/ProtectedRoute";
-import {ProductionPage} from "./pages/ProductionPage";
+import { ProductionPage } from "./pages/ProductionPage";
 import { ProductionAPI } from "./api/production/ProductionAPI";
 import { IProductionAPI } from "./api/production/IProductionAPI";
 import { IProcessingAPI } from "./api/processing/IProcessingAPI";
@@ -24,38 +24,26 @@ const production_api: IProductionAPI = new ProductionAPI();
 const processing_api: IProcessingAPI = new ProcessingAPI();
 const storage_api: IStorageAPI = new StorageAPI();
 
-
 function App() {
   return (
     <Routes>
       <Route path="/" element={<AuthPage authAPI={auth_api} />} />
       <Route path="/oauth/callback" element={<OAuthCallbackPage />} />
-      
-      <Route 
-        path="/dashboard" 
-        element={
-          <ProtectedRoute requiredRole="admin,user,seller">
-            <DashboardPage />
-          </ProtectedRoute>
-        } 
-      />
-
-      <Route 
-        path="/audit-logs" 
-        element={
-          <ProtectedRoute requiredRole="admin">
-            <AuditLogsPage auditAPI={audit_api} />
-          </ProtectedRoute>
-        } 
-      />
-
-      <Route path="/" element={<AuthPage authAPI={auth_api} />} />
 
       <Route
         path="/dashboard"
         element={
           <ProtectedRoute requiredRole="admin,user,seller">
             <DashboardPage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/audit-logs"
+        element={
+          <ProtectedRoute requiredRole="admin">
+            <AuditLogsPage auditAPI={audit_api} />
           </ProtectedRoute>
         }
       />
@@ -82,15 +70,16 @@ function App() {
       />
 
       <Route
-  path="/storage"
-  element={
-    <ProtectedRoute requiredRole="admin,seller,sales_manager">
-      <StoragePage storageAPI={storage_api} />
-    </ProtectedRoute>
-  }
-/>
-
-   
+        path="/storage"
+        element={
+          <ProtectedRoute requiredRole="admin,seller,sales_manager">
+            <StoragePage 
+              storageAPI={storage_api} 
+              processing_api={processing_api}
+            />
+          </ProtectedRoute>
+        }
+      />
     </Routes>
   );
 }

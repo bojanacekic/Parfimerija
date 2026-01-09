@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { IStorageAPI } from "../api/storage/IStorageAPI";
+import { IProcessingAPI } from "../api/processing/IProcessingAPI";
 import { useAuth } from "../hooks/useAuthHook";
 import { PackageDTO } from "../models/storage/PackageDTO";
 import { WarehouseDTO } from "../models/storage/WarehouseDTO";
@@ -10,6 +11,7 @@ import { CreatePackageDTO } from "../models/storage/CreatePackageDTO";
 import { UpdatePackageDTO } from "../models/storage/UpdatePackageDTO";
 import { StorageInfoDTO } from "../models/storage/StorageInfoDTO";
 import { WarehouseCapacityDTO } from "../models/storage/WarehouseCapacityDTO";
+import { ProcessedBatchDTO } from "../models/processing/ProcessedBatchDTO";
 import { WarehouseList } from "../components/storage/WarehouseList";
 import { PackageList } from "../components/storage/PackageList";
 import { StorageSendPanel } from "../components/storage/StorageSendPanel";
@@ -17,11 +19,12 @@ import { PackageStatus } from "../enums/PackageStatus";
 
 interface StoragePageProps {
   storageAPI: IStorageAPI;
+  processing_api: IProcessingAPI;
 }
 
 type TabType = "warehouses" | "packages" | "send";
 
-export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI }) => {
+export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing_api }) => {
   const { token, user } = useAuth();
   const navigate = useNavigate();
 
@@ -30,6 +33,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI }) => {
   const [warehouses, setWarehouses] = useState<WarehouseDTO[]>([]);
   const [packages, setPackages] = useState<PackageDTO[]>([]);
   const [storageInfo, setStorageInfo] = useState<StorageInfoDTO | null>(null);
+  const [processingBatches, setProcessingBatches] = useState<ProcessedBatchDTO[]>([]);
 
   const [isLoadingWarehouses, setIsLoadingWarehouses] = useState(false);
   const [isLoadingPackages, setIsLoadingPackages] = useState(false);
@@ -62,6 +66,16 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI }) => {
   });
 
   // Fetch functions
+  const fetchProcessingBatches = async () => {
+    if (!token) return;
+    try {
+      const data = await processing_api.getBatches(token);
+      setProcessingBatches(data);
+    } catch (err: any) {
+      console.error("Error fetching processing batches:", err);
+    }
+  };
+
   const fetchWarehouses = async () => {
     if (!token) return;
     try {
@@ -105,6 +119,12 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI }) => {
   };
 
   // Initial load
+  useEffect(() => {
+    if (token) {
+      fetchProcessingBatches();
+    }
+  }, [token]);
+
   useEffect(() => {
     if (activeTab === "warehouses") {
       fetchWarehouses();
@@ -251,41 +271,41 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI }) => {
 
   return (
     <div style={{ minHeight: "100vh", background: "#f5f5f5", padding: "20px" }}>
-      {/* Header */}
-      <div
+    {/* Header */}
+    <div
+      style={{
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        marginBottom: "20px",
+        padding: "20px",
+        background: "white",
+        borderRadius: "8px",
+        boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
+      }}
+    >
+      <div>
+        <h1 style={{ margin: 0, color: "#1976d2" }}>📦 Skladištenje</h1>
+        <p style={{ margin: "5px 0 0 0", color: "#333", fontSize: "14px" }}> {/* ← PROMENJENO: #666 → #333 */}
+          Korisnik: <strong style={{ color: "#000" }}>{user?.username}</strong> | Uloga: <strong style={{ color: "#000" }}>{user?.role}</strong>
+        </p>
+      </div>
+      <button
+        onClick={handleBack}
         style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: "20px",
-          padding: "20px",
-          background: "white",
-          borderRadius: "8px",
-          boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
+          padding: "10px 20px",
+          fontSize: "14px",
+          background: "#e0e0e0",
+          color: "#222",
+          border: "none",
+          borderRadius: "6px",
+          cursor: "pointer",
+          fontWeight: 600,
         }}
       >
-        <div>
-          <h1 style={{ margin: 0, color: "#1976d2" }}>📦 Skladištenje</h1>
-          <p style={{ margin: "5px 0 0 0", color: "#666" }}>
-            Korisnik: <strong>{user?.username}</strong> | Uloga: <strong>{user?.role}</strong>
-          </p>
-        </div>
-        <button
-          onClick={handleBack}
-          style={{
-            padding: "10px 20px",
-            fontSize: "14px",
-            background: "#e0e0e0",
-            color: "#222",
-            border: "none",
-            borderRadius: "6px",
-            cursor: "pointer",
-            fontWeight: 600,
-          }}
-        >
-          ← Nazad na Dashboard
-        </button>
-      </div>
+        ← Nazad na Dashboard
+      </button>
+    </div>
 
       {/* Notifications */}
       {error && (
@@ -399,30 +419,32 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI }) => {
         {/* WAREHOUSES TAB */}
         {activeTab === "warehouses" && (
           <div>
-            <div style={{ padding: "20px", borderBottom: "2px solid #e0e0e0" }}>
-              <button
-                onClick={() => setShowCreateWarehouse(true)}
-                style={{
-                  padding: "10px 20px",
-                  fontSize: "14px",
-                  background: "#4caf50",
-                  color: "white",
-                  border: "none",
-                  borderRadius: "6px",
-                  cursor: "pointer",
-                  fontWeight: 600,
-                }}
-              >
-                ➕ Kreiraj novo skladište
-              </button>
-            </div>
+            {(user?.role === "SALES_MANAGER" || user?.role === "ADMIN") && (
+              <div style={{ padding: "20px", borderBottom: "2px solid #e0e0e0" }}>
+                <button
+                  onClick={() => setShowCreateWarehouse(true)}
+                  style={{
+                    padding: "10px 20px",
+                    fontSize: "14px",
+                    background: "#4caf50",
+                    color: "white",
+                    border: "none",
+                    borderRadius: "6px",
+                    cursor: "pointer",
+                    fontWeight: 600,
+                  }}
+                >
+                  ➕ Kreiraj novo skladište
+                </button>
+              </div>
+            )}
 
             <WarehouseList
               warehouses={warehouses}
               isLoading={isLoadingWarehouses}
               onView={setSelectedWarehouse}
-              onEdit={setEditingWarehouse}
-              onDelete={handleDeleteWarehouse}
+              onEdit={(user?.role === "SALES_MANAGER" || user?.role === "ADMIN") ? setEditingWarehouse : undefined}
+              onDelete={user?.role === "ADMIN" ? handleDeleteWarehouse : undefined}
               onCheckCapacity={handleCheckCapacity}
             />
           </div>
@@ -431,67 +453,70 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI }) => {
         {/* PACKAGES TAB */}
         {activeTab === "packages" && (
           <div>
-            <div style={{ padding: "20px", borderBottom: "2px solid #e0e0e0" }}>
-              <button
-                onClick={() => setShowCreatePackage(true)}
-                style={{
-                  padding: "10px 20px",
-                  fontSize: "14px",
-                  background: "#4caf50",
-                  color: "white",
-                  border: "none",
-                  borderRadius: "6px",
-                  cursor: "pointer",
-                  fontWeight: 600,
-                }}
-              >
-                ➕ Kreiraj novu ambalažu
-              </button>
-            </div>
+            {(user?.role === "SALES_MANAGER" || user?.role === "ADMIN") && (
+              <div style={{ padding: "20px", borderBottom: "2px solid #e0e0e0" }}>
+                <button
+                  onClick={() => setShowCreatePackage(true)}
+                  style={{
+                    padding: "10px 20px",
+                    fontSize: "14px",
+                    background: "#4caf50",
+                    color: "white",
+                    border: "none",
+                    borderRadius: "6px",
+                    cursor: "pointer",
+                    fontWeight: 600,
+                  }}
+                >
+                  ➕ Kreiraj novu ambalažu
+                </button>
+              </div>
+            )}
 
             <PackageList
               packages={packages}
               isLoading={isLoadingPackages}
               onView={setSelectedPackage}
-              onEdit={setEditingPackage}
-              onDelete={handleDeletePackage}
+              onEdit={(user?.role === "SALES_MANAGER" || user?.role === "ADMIN") ? setEditingPackage : undefined}
+              onDelete={user?.role === "ADMIN" ? handleDeletePackage : undefined}
             />
           </div>
         )}
 
-{/* SEND TAB */}
-{activeTab === "send" && (
-  <div style={{ padding: "20px" }}>
-    <div
-      style={{
-        display: "grid",
-        gridTemplateColumns: "1fr 2fr",
-        gap: "20px",
-      }}
-    >
-      <StorageSendPanel
-        storageInfo={storageInfo}
-        isLoading={isLoadingInfo}
-        onSend={handleSendPackages}
-        availablePackagesCount={
-          packages.filter((p) => p.status === PackageStatus.SPAKOVAN).length
-        } 
-      />
+        {/* SEND TAB */}
+        {activeTab === "send" && (
+          <div style={{ padding: "20px" }}>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "1fr 2fr",
+                gap: "20px",
+              }}
+            >
+              <StorageSendPanel
+                storageInfo={storageInfo}
+                isLoading={isLoadingInfo}
+                onSend={handleSendPackages}
+                availablePackagesCount={
+                  packages.filter((p) => p.status === PackageStatus.SPAKOVAN).length
+                }
+              />
 
-      <div>
-        <h3 style={{ marginTop: 0, color: "#222" }}>
-          Dostupne ambalaže (SPAKOVAN status)
-        </h3>
-        <PackageList
-          packages={packages.filter((p) => p.status === PackageStatus.SPAKOVAN)}
-          isLoading={isLoadingPackages}
-          onView={setSelectedPackage}
-        />
+              <div>
+                <h3 style={{ marginTop: 0, color: "#222" }}>
+                  Dostupne ambalaže (SPAKOVAN status)
+                </h3>
+                <PackageList
+                  packages={packages.filter((p) => p.status === PackageStatus.SPAKOVAN)}
+                  isLoading={isLoadingPackages}
+                  onView={setSelectedPackage}
+                />
+              </div>
+            </div>
+          </div>
+        )}
       </div>
-    </div>
-  </div>
-)}
-      </div>
+
       {/* MODALS - View Warehouse Details */}
       {selectedWarehouse && (
         <div
@@ -660,7 +685,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI }) => {
               </div>
 
               <div style={{ marginBottom: "15px" }}>
-                <strong style={{ color: "#222" }}>Parfemi (ID liste):</strong>
+                <strong style={{ color: "#222" }}>Batch-evi prerade:</strong>
                 <div
                   style={{
                     marginTop: "5px",
@@ -668,10 +693,22 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI }) => {
                     background: "#f5f5f5",
                     borderRadius: "4px",
                     color: "#444",
-                    fontFamily: "monospace",
                   }}
                 >
-                  {selectedPackage.parfemiIds}
+                  {(() => {
+                    try {
+                      const batchIds = JSON.parse(selectedPackage.parfemiIds || "[]");
+                      if (batchIds.length === 0) return "Nema dodeljenih batch-eva";
+                      return batchIds.map((id: number) => {
+                        const batch = processingBatches.find(b => b.id === id);
+                        return batch 
+                          ? `${batch.perfumeType} (${batch.bottleCount}×${batch.bottleVolumeMl}ml)`
+                          : `Batch ID: ${id}`;
+                      }).join(", ");
+                    } catch {
+                      return selectedPackage.parfemiIds;
+                    }
+                  })()}
                 </div>
               </div>
 
@@ -1212,6 +1249,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI }) => {
           </div>
         </div>
       )}
+
       {/* CREATE PACKAGE MODAL */}
       {showCreatePackage && (
         <div
@@ -1226,13 +1264,16 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI }) => {
             alignItems: "center",
             justifyContent: "center",
             zIndex: 1000,
+            overflow: "auto",
           }}
           onClick={() => setShowCreatePackage(false)}
         >
           <div
             style={{
-              width: "600px",
+              width: "700px",
               maxWidth: "90%",
+              maxHeight: "90vh",
+              overflowY: "auto",
               background: "white",
               borderRadius: "8px",
               boxShadow: "0 4px 20px rgba(0, 0, 0, 0.3)",
@@ -1357,12 +1398,13 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI }) => {
                   <option value={0}>Izaberite skladište...</option>
                   {warehouses.map((w) => (
                     <option key={w.id} value={w.id}>
-                      {w.naziv} (ID: {w.id})
+                      {w.naziv} (ID: {w.id}) - {w.lokacija}
                     </option>
                   ))}
                 </select>
               </div>
 
+              {/* BATCH-EVI PRERADE */}
               <div style={{ marginBottom: "15px" }}>
                 <label
                   style={{
@@ -1372,57 +1414,93 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI }) => {
                     color: "#222",
                   }}
                 >
-                  ID-evi parfema (JSON format):
+                  Izaberite batch-eve prerade:
                 </label>
-                <textarea
-                  value={newPackageData.parfemiIds}
-                  onChange={(e) =>
-                    setNewPackageData({ ...newPackageData, parfemiIds: e.target.value })
-                  }
-                  placeholder='npr. [1, 2, 3]'
-                  style={{
-                    width: "100%",
-                    minHeight: "80px",
-                    padding: "10px",
-                    fontSize: "14px",
-                    border: "2px solid #ccc",
-                    borderRadius: "4px",
-                    fontFamily: "monospace",
-                    resize: "vertical",
-                  }}
-                />
+
+                {processingBatches.length === 0 ? (
+                  <div
+                    style={{
+                      padding: "20px",
+                      background: "#fff3e0",
+                      borderRadius: "4px",
+                      textAlign: "center",
+                      color: "#f57c00",
+                      fontSize: "14px",
+                    }}
+                  >
+                    ⚠️ Nema dostupnih batch-eva prerade.
+                    <br />
+                    Prvo pokrenite preradu na stranici Production.
+                  </div>
+                ) : (
+                  <>
+                    <select
+                      multiple
+                      size={8}
+                      value={JSON.parse(newPackageData.parfemiIds || "[]")}
+                      onChange={(e) => {
+                        const selected = Array.from(
+                          e.target.selectedOptions,
+                          (option) => Number(option.value)
+                        );
+                        setNewPackageData({
+                          ...newPackageData,
+                          parfemiIds: JSON.stringify(selected),
+                        });
+                      }}
+                      style={{
+                        width: "100%",
+                        padding: "10px",
+                        fontSize: "14px",
+                        border: "2px solid #ccc",
+                        borderRadius: "4px",
+                      }}
+                    >
+                      {processingBatches.map((batch) => (
+                        <option key={batch.id} value={batch.id}>
+                          {batch.perfumeType} - {batch.bottleCount} bočica ×{" "}
+                          {batch.bottleVolumeMl}ml (ID: {batch.id})
+                        </option>
+                      ))}
+                    </select>
+                    <div
+                      style={{
+                        marginTop: "8px",
+                        fontSize: "12px",
+                        color: "#666",
+                      }}
+                    >
+                      💡 Drži CTRL (ili CMD) i klikni da izabereš više batch-eva
+                    </div>
+                    <div
+                      style={{
+                        marginTop: "8px",
+                        fontSize: "13px",
+                        color: "#1565c0",
+                      }}
+                    >
+                      Izabrano batch-eva:{" "}
+                      <strong>
+                        {JSON.parse(newPackageData.parfemiIds || "[]").length}
+                      </strong>
+                    </div>
+                  </>
+                )}
               </div>
 
-              <div style={{ marginBottom: "15px" }}>
-                <label
-                  style={{
-                    display: "block",
-                    marginBottom: "8px",
-                    fontWeight: 700,
-                    color: "#222",
-                  }}
-                >
-                  Status:
-                </label>
-                <select
-                  value={newPackageData.status}
-                  onChange={(e) =>
-                    setNewPackageData({
-                      ...newPackageData,
-                      status: e.target.value as PackageStatus,
-                    })
-                  }
-                  style={{
-                    width: "100%",
-                    padding: "10px",
-                    fontSize: "14px",
-                    border: "2px solid #ccc",
-                    borderRadius: "4px",
-                  }}
-                >
-                  <option value={PackageStatus.SPAKOVAN}>SPAKOVAN</option>
-                  <option value={PackageStatus.POSLAT}>POSLAT</option>
-                </select>
+              {/* INFO - Automatski status */}
+              <div
+                style={{
+                  padding: "12px",
+                  background: "#e3f2fd",
+                  borderRadius: "4px",
+                  fontSize: "13px",
+                  color: "#1565c0",
+                  marginBottom: "15px",
+                }}
+              >
+                💡 <strong>Status:</strong> Nova ambalaža će automatski biti kreirana sa statusom{" "}
+                <strong>SPAKOVAN</strong>. Status se menja u <strong>POSLAT</strong> kada pošaljete ambalažu na tab "Slanje".
               </div>
 
               <div
@@ -1453,14 +1531,14 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI }) => {
                     !newPackageData.naziv.trim() ||
                     !newPackageData.adresaPosiljaoca.trim() ||
                     newPackageData.skladisteId <= 0 ||
-                    !newPackageData.parfemiIds.trim()
+                    JSON.parse(newPackageData.parfemiIds || "[]").length === 0
                   }
                   style={{
                     background:
                       !newPackageData.naziv.trim() ||
                       !newPackageData.adresaPosiljaoca.trim() ||
                       newPackageData.skladisteId <= 0 ||
-                      !newPackageData.parfemiIds.trim()
+                      JSON.parse(newPackageData.parfemiIds || "[]").length === 0
                         ? "#ccc"
                         : "#4caf50",
                     color: "white",
@@ -1471,7 +1549,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI }) => {
                       !newPackageData.naziv.trim() ||
                       !newPackageData.adresaPosiljaoca.trim() ||
                       newPackageData.skladisteId <= 0 ||
-                      !newPackageData.parfemiIds.trim()
+                      JSON.parse(newPackageData.parfemiIds || "[]").length === 0
                         ? "not-allowed"
                         : "pointer",
                     fontWeight: 600,
@@ -1499,13 +1577,16 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI }) => {
             alignItems: "center",
             justifyContent: "center",
             zIndex: 1000,
+            overflow: "auto",
           }}
           onClick={() => setEditingPackage(null)}
         >
           <div
             style={{
-              width: "600px",
+              width: "700px",
               maxWidth: "90%",
+              maxHeight: "90vh",
+              overflowY: "auto",
               background: "white",
               borderRadius: "8px",
               boxShadow: "0 4px 20px rgba(0, 0, 0, 0.3)",
@@ -1627,12 +1708,13 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI }) => {
                 >
                   {warehouses.map((w) => (
                     <option key={w.id} value={w.id}>
-                      {w.naziv} (ID: {w.id})
+                      {w.naziv} (ID: {w.id}) - {w.lokacija}
                     </option>
                   ))}
                 </select>
               </div>
 
+              {/* BATCH-EVI PRERADE */}
               <div style={{ marginBottom: "15px" }}>
                 <label
                   style={{
@@ -1642,24 +1724,76 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI }) => {
                     color: "#222",
                   }}
                 >
-                  ID-evi parfema (JSON format):
+                  Izaberite batch-eve prerade:
                 </label>
-                <textarea
-                  value={editingPackage.parfemiIds}
-                  onChange={(e) =>
-                    setEditingPackage({ ...editingPackage, parfemiIds: e.target.value })
-                  }
-                  style={{
-                    width: "100%",
-                    minHeight: "80px",
-                    padding: "10px",
-                    fontSize: "14px",
-                    border: "2px solid #ccc",
-                    borderRadius: "4px",
-                    fontFamily: "monospace",
-                    resize: "vertical",
-                  }}
-                />
+
+                {processingBatches.length === 0 ? (
+                  <div
+                    style={{
+                      padding: "20px",
+                      background: "#fff3e0",
+                      borderRadius: "4px",
+                      textAlign: "center",
+                      color: "#f57c00",
+                      fontSize: "14px",
+                    }}
+                  >
+                    ⚠️ Nema dostupnih batch-eva prerade.
+                  </div>
+                ) : (
+                  <>
+                    <select
+                      multiple
+                      size={8}
+                      value={JSON.parse(editingPackage.parfemiIds || "[]")}
+                      onChange={(e) => {
+                        const selected = Array.from(
+                          e.target.selectedOptions,
+                          (option) => Number(option.value)
+                        );
+                        setEditingPackage({
+                          ...editingPackage,
+                          parfemiIds: JSON.stringify(selected),
+                        });
+                      }}
+                      style={{
+                        width: "100%",
+                        padding: "10px",
+                        fontSize: "14px",
+                        border: "2px solid #ccc",
+                        borderRadius: "4px",
+                      }}
+                    >
+                      {processingBatches.map((batch) => (
+                        <option key={batch.id} value={batch.id}>
+                          {batch.perfumeType} - {batch.bottleCount} bočica ×{" "}
+                          {batch.bottleVolumeMl}ml (ID: {batch.id})
+                        </option>
+                      ))}
+                    </select>
+                    <div
+                      style={{
+                        marginTop: "8px",
+                        fontSize: "12px",
+                        color: "#666",
+                      }}
+                    >
+                      💡 Drži CTRL (ili CMD) i klikni da izabereš više batch-eva
+                    </div>
+                    <div
+                      style={{
+                        marginTop: "8px",
+                        fontSize: "13px",
+                        color: "#1565c0",
+                      }}
+                    >
+                      Izabrano batch-eva:{" "}
+                      <strong>
+                        {JSON.parse(editingPackage.parfemiIds || "[]").length}
+                      </strong>
+                    </div>
+                  </>
+                )}
               </div>
 
               <div style={{ marginBottom: "15px" }}>
@@ -1722,14 +1856,14 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI }) => {
                     !editingPackage.naziv.trim() ||
                     !editingPackage.adresaPosiljaoca.trim() ||
                     editingPackage.skladisteId <= 0 ||
-                    !editingPackage.parfemiIds.trim()
+                    JSON.parse(editingPackage.parfemiIds || "[]").length === 0
                   }
                   style={{
                     background:
                       !editingPackage.naziv.trim() ||
                       !editingPackage.adresaPosiljaoca.trim() ||
                       editingPackage.skladisteId <= 0 ||
-                      !editingPackage.parfemiIds.trim()
+                      JSON.parse(editingPackage.parfemiIds || "[]").length === 0
                         ? "#ccc"
                         : "#4caf50",
                     color: "white",
@@ -1740,7 +1874,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI }) => {
                       !editingPackage.naziv.trim() ||
                       !editingPackage.adresaPosiljaoca.trim() ||
                       editingPackage.skladisteId <= 0 ||
-                      !editingPackage.parfemiIds.trim()
+                      JSON.parse(editingPackage.parfemiIds || "[]").length === 0
                         ? "not-allowed"
                         : "pointer",
                     fontWeight: 600,

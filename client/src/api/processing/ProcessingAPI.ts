@@ -1,40 +1,29 @@
-import { IProcessingAPI, StartProcessingDTO } from "./IProcessingAPI";
+import axios, { AxiosInstance } from "axios";
+import { IProcessingAPI } from "./IProcessingAPI";
+import { ProcessedBatchDTO } from "../../models/processing/ProcessedBatchDTO";
+import { StartProcessingDTO } from "../../models/processing/StartProcessingDTO";
 
 export class ProcessingAPI implements IProcessingAPI {
-  private readonly baseUrl =
-    import.meta.env.VITE_GATEWAY_URL + "/processing";
+  private readonly axiosInstance: AxiosInstance;
 
-  private authHeaders(): Record<string, string> {
-    const token = localStorage.getItem("authToken");
-    return token ? { Authorization: `Bearer ${token}` } : {};
+  constructor() {
+    this.axiosInstance = axios.create({
+      baseURL: import.meta.env.VITE_GATEWAY_URL,
+      headers: { "Content-Type": "application/json" },
+    });
   }
 
-  async startProcessing(data: StartProcessingDTO) {
-    const res = await fetch(`${this.baseUrl}/start`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...this.authHeaders(),
-      },
-      body: JSON.stringify(data),
+  async getBatches(token: string): Promise<ProcessedBatchDTO[]> {
+    const response = await this.axiosInstance.get("/processing/batches", {
+      headers: { Authorization: `Bearer ${token}` },
     });
-
-    if (!res.ok) {
-      throw new Error(await res.text());
-    }
-
-    return res.json();
+    return response.data;
   }
 
-  async getProcessingBatches() {
-    const res = await fetch(`${this.baseUrl}/batches`, {
-      headers: this.authHeaders(),
+  async startProcessing(token: string, data: StartProcessingDTO): Promise<ProcessedBatchDTO> {
+    const response = await this.axiosInstance.post("/processing/start", data, {
+      headers: { Authorization: `Bearer ${token}` },
     });
-
-    if (!res.ok) {
-      throw new Error(await res.text());
-    }
-
-    return res.json();
+    return response.data;
   }
 }

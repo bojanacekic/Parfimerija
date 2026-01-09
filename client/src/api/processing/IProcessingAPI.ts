@@ -1,10 +1,7 @@
-export type StartProcessingDTO = {
-  perfumeType: string;
-  bottleCount: number;
-  bottleVolumeMl: 150 | 250;
-};
+import { ProcessedBatchDTO } from "../../models/processing/ProcessedBatchDTO";
+import { StartProcessingDTO } from "../../models/processing/StartProcessingDTO";
 
 export interface IProcessingAPI {
-  startProcessing(data: StartProcessingDTO): Promise<any>;
-  getProcessingBatches(): Promise<any[]>;
+  startProcessing(token: string, data: StartProcessingDTO): Promise<ProcessedBatchDTO>;
+  getBatches(token: string): Promise<ProcessedBatchDTO[]>;
 }
