@@ -2,6 +2,7 @@ import { IAuditingService } from "../Domain/services/IAuditingService";
 import { AuditLogType } from "../Domain/enums/AuditLogType";
 import { StorageClient } from "./StorageClient";
 import { CheckoutRequestDTO } from "../Domain/DTOs/CheckoutRequestDTO";
+import { ISalesService } from "../Domain/services/ISalesService";
 
 export interface FiscalReceiptDTO {
   brojRacuna: string;
@@ -13,7 +14,7 @@ export interface FiscalReceiptDTO {
   createdAt: string;
 }
 
-export class SalesService {
+export class SalesService implements ISalesService{
   constructor(
     private readonly storageClient: StorageClient,
     private readonly auditing: IAuditingService
@@ -30,6 +31,16 @@ export class SalesService {
 
     // 1) Traži ambalaže od storage servisa
     const storageRes = await this.storageClient.sendPackages(brojAmbalaza, userRole);
+
+if (!storageRes.success) {
+  await this.auditing.log(AuditLogType.ERROR, `[Sales] Storage error: ${storageRes.message}`);
+  return {
+    success: false,
+    message: storageRes.message
+  };
+}
+
+const received = Array.isArray(storageRes.data) ? storageRes.data.length : 0;
 
     // 2) “Raspakivanje” (trenutno samo audit + log)
     await this.auditing.log(AuditLogType.INFO, `[Sales] Ambalaža raspakovana (simulacija).`);
@@ -50,7 +61,7 @@ export class SalesService {
     return {
       success: true,
       requestedPackages: brojAmbalaza,
-      receivedPackages: storageRes?.receivedPackages ?? storageRes?.received ?? brojAmbalaza,
+      receivedPackages: storageRes.data?.length ?? brojAmbalaza,
       receipt
     };
   }

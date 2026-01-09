@@ -16,7 +16,7 @@ export class Package {
     @Column({ type: "int" })
     skladisteId!: number;
 
-    @ManyToOne(() => Warehouse, (warehouse) => warehouse.ambalaze)
+    @ManyToOne(() => Warehouse, (warehouse) => warehouse.ambalaze,{onDelete:"CASCADE"})
     @JoinColumn({ name: "skladisteId" })
     warehouse!: Warehouse;
 

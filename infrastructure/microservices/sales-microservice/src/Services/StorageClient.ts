@@ -1,9 +1,12 @@
-type StorageErrorResponse = { message?: string };
+import { StorageClientResponse } from "../Domain/types/StorageClientResponse";
 
 export class StorageClient {
   constructor(private readonly baseUrl: string) {}
 
-  async sendPackages(brojAmbalaza: number, userRole: string): Promise<any> {
+  async sendPackages(
+    brojAmbalaza: number,
+    userRole: string
+  ): Promise<StorageClientResponse<any>> {
     const res = await fetch(`${this.baseUrl}/storage/send`, {
       method: "POST",
       headers: {
@@ -13,13 +16,27 @@ export class StorageClient {
       body: JSON.stringify({ brojAmbalaza })
     });
 
-    const data: any = await res.json();
+    let data: any = null;
 
-    if (!res.ok) {
-      const err = data as StorageErrorResponse;
-      throw new Error((data as any)?.message || "Storage service error");
+    try {
+      data = await res.json();
+    } catch {
+      return {
+        success: false,
+        message: "Invalid response from storage service"
+      };
     }
 
-    return data;
+    if (!res.ok) {
+      return {
+        success: false,
+        message: data?.message || "Storage service error"
+      };
+    }
+
+    return {
+      success: true,
+      data
+    };
   }
 }

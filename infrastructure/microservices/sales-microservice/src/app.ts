@@ -25,8 +25,9 @@ export async function setupApp() {
       process.env.STORAGE_SERVICE_URL ?? "http://localhost:3006/api/v1";
 
     const storageClient = new StorageClient(storageBaseUrl);
-    const auditing = new AuditingService(); // ✅ bez argumenta
-    const salesService = new SalesService(storageClient, auditing); // ✅ 2 argumenta
+    const auditing = new AuditingService();
+
+    const salesService = new SalesService(storageClient, auditing);
     const salesController = new SalesController(salesService);
 
     app.use("/api/v1", salesController.getRouter());
