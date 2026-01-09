@@ -76,15 +76,22 @@ export class PackageController {
     };
 
     private getByStatus = async (req: Request, res: Response) => {
-        try {
-            const status = req.params.status.toUpperCase() as PackageStatus;
-            if (!Object.values(PackageStatus).includes(status)) {
-                return res.status(400).json({ message: "Nevažeći status ambalaže" });
-            }
-            res.json(await this.service.getByStatus(status));
-        } catch (e) {
-            res.status(500).json({ message: (e as Error).message });
+    try {
+        const raw = (req.params.status ?? "").toString().trim().toLowerCase();
+
+        const allowed = Object.values(PackageStatus); 
+
+        if (!allowed.includes(raw as PackageStatus)) {
+        return res.status(400).json({
+            message: "Nevažeći status ambalaže",
+            allowedStatuses: allowed,
+        });
         }
+
+        res.json(await this.service.getByStatus(raw as PackageStatus));
+    } catch (e) {
+        res.status(500).json({ message: (e as Error).message });
+    }
     };
 
     private getByWarehouse = async (req: Request, res: Response) => {
