@@ -1,4 +1,11 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, CreateDateColumn } from "typeorm";
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  OneToMany
+} from "typeorm";
+import { FiscalReceiptItem } from "./FiscalReceiptItem";
 
 @Entity("fiscal_receipts")
 export class FiscalReceipt {
@@ -22,6 +29,9 @@ export class FiscalReceipt {
 
   @Column({ type: "decimal", precision: 10, scale: 2 })
   iznosZaNaplatu!: number;
+
+  @OneToMany(() => FiscalReceiptItem, (i) => i.receipt, { cascade: true })
+  items!: FiscalReceiptItem[];
 
   @CreateDateColumn()
   createdAt!: Date;

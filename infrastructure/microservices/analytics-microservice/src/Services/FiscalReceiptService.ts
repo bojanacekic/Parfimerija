@@ -1,5 +1,6 @@
 import { Repository } from "typeorm";
 import { FiscalReceipt } from "../Domain/models/FiscalReceipt";
+import { FiscalReceiptItem } from "../Domain/models/FiscalReceiptItem";
 import { IFiscalReceiptService } from "../Domain/services/IFiscalReceiptService";
 import { CreateFiscalReceiptDTO } from "../Domain/DTOs/CreateFiscalReceiptDTO";
 import { FiscalReceiptDTO } from "../Domain/DTOs/FiscalReceiptDTO";
@@ -7,35 +8,80 @@ import { IAuditingService } from "../Domain/services/IAuditingService";
 import { AuditLogType } from "../Domain/enums/AuditLogType";
 
 export class FiscalReceiptService implements IFiscalReceiptService {
-
   constructor(
     private readonly repo: Repository<FiscalReceipt>,
     private readonly auditing: IAuditingService
   ) {}
 
   async create(data: CreateFiscalReceiptDTO): Promise<FiscalReceiptDTO> {
-    const receipt = this.repo.create({
-      ...data,
-      createdAt: new Date()
-    });
+    try {
+      if (!data.items || !Array.isArray(data.items) || data.items.length === 0) {
+        throw new Error("Items su obavezni za fiskalni račun.");
+      }
 
-    const saved = await this.repo.save(receipt);
+      const items: FiscalReceiptItem[] = data.items.map((i) => {
+        const unit = Number(i.unitPrice);
+        const qty = Number(i.quantity);
 
-    await this.auditing.log(
-      AuditLogType.INFO,
-      `[ANALYTICS] Kreiran fiskalni račun ${saved.brojRacuna}`
-    );
+        if (!i.perfumeId || qty <= 0 || unit <= 0) {
+          throw new Error("Nevalidna stavka računa.");
+        }
 
-    return this.toDTO(saved);
+        return Object.assign(new FiscalReceiptItem(), {
+          perfumeId: i.perfumeId,
+          perfumeName: i.perfumeName,
+          quantity: qty,
+          unitPrice: unit,
+          lineTotal: Number((unit * qty).toFixed(2)),
+        });
+      });
+
+      const ukupnoStavki = items.length;
+      const ukupnaKolicina = items.reduce((s: number, x: FiscalReceiptItem) => s + x.quantity, 0);
+      const iznosZaNaplatu = Number(
+        items.reduce((s: number, x: FiscalReceiptItem) => s + Number(x.lineTotal), 0).toFixed(2)
+      );
+
+      const receipt: FiscalReceipt = this.repo.create({
+        brojRacuna: data.brojRacuna,
+        tipProdaje: data.tipProdaje,
+        nacinPlacanja: data.nacinPlacanja,
+        ukupnoStavki,
+        ukupnaKolicina,
+        iznosZaNaplatu,
+        items,
+      });
+
+      const saved = await this.repo.save(receipt);
+
+      await this.auditing.log(
+        AuditLogType.INFO,
+        `[ANALYTICS] Kreiran fiskalni račun ${saved.brojRacuna}`
+      );
+
+      return this.toDTO(saved);
+    } catch (err: any) {
+      await this.auditing.log(
+        AuditLogType.ERROR,
+        `[ANALYTICS] Greška pri kreiranju fiskalnog računa: ${err?.message ?? "unknown"}`
+      );
+      throw err;
+    }
   }
 
   async getAll(): Promise<FiscalReceiptDTO[]> {
-    const list = await this.repo.find({ order: { createdAt: "DESC" } });
-    return list.map(x => this.toDTO(x));
+    const list = await this.repo.find({
+      order: { createdAt: "DESC" },
+      relations: ["items"],
+    });
+    return list.map((x) => this.toDTO(x));
   }
 
   async getById(id: number): Promise<FiscalReceiptDTO> {
-    const receipt = await this.repo.findOne({ where: { id } });
+    const receipt = await this.repo.findOne({
+      where: { id },
+      relations: ["items"],
+    });
     if (!receipt) {
       throw new Error("Fiscal receipt not found");
     }
@@ -51,7 +97,14 @@ export class FiscalReceiptService implements IFiscalReceiptService {
       ukupnoStavki: r.ukupnoStavki,
       ukupnaKolicina: r.ukupnaKolicina,
       iznosZaNaplatu: Number(r.iznosZaNaplatu),
-      createdAt: r.createdAt.toISOString()
+      items: (r.items ?? []).map((it: FiscalReceiptItem) => ({
+        perfumeId: it.perfumeId,
+        perfumeName: it.perfumeName,
+        quantity: it.quantity,
+        unitPrice: Number(it.unitPrice),
+        lineTotal: Number(it.lineTotal),
+      })),
+      createdAt: r.createdAt.toISOString(),
     };
   }
 }

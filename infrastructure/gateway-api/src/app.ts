@@ -21,6 +21,9 @@ import { StorageGatewayController } from "./WebAPI/StorageGatewayController";
 import { SalesGatewayService } from "./Services/SalesGatewayService";
 import { SalesGatewayController } from "./WebAPI/SalesGatewayController";
 
+import { AnalyticsGatewayService } from "./Services/AnalyticsGatewayService";
+import { AnalyticsGatewayController } from "./WebAPI/AnalyticsGatewayController";
+
 dotenv.config({ quiet: true });
 
 const app = express();
@@ -51,6 +54,7 @@ const productionGatewayService = new ProductionGatewayService();
 const processingGatewayService = new ProcessingGatewayService();
 const storageGatewayService = new StorageGatewayService();
 const salesGatewayService = new SalesGatewayService();
+const analyticsGatewayService = new AnalyticsGatewayService();
 
 // Controllers
 const gatewayController = new GatewayController(gatewayService);
@@ -59,6 +63,7 @@ const productionController = new ProductionGateWayController(productionGatewaySe
 const processingController = new ProcessingGatewayController(processingGatewayService);
 const storageController = new StorageGatewayController(storageGatewayService);
 const salesController = new SalesGatewayController(salesGatewayService);
+const analyticsController = new AnalyticsGatewayController(analyticsGatewayService);
 
 // Registering routes
 app.use("/api/v1/processing", processingController.getRouter());
@@ -66,7 +71,8 @@ app.use("/api/v1", gatewayController.getRouter());
 app.use("/api/v1", auditController.getRouter());
 app.use("/api/v1", productionController.getRouter());
 app.use("/api/v1", storageController.getRouter());
-
 app.use("/api/v1/sales", salesController.getRouter());
+app.use("/api/v1/analytics", analyticsController.getRouter());
+
 
 export default app;

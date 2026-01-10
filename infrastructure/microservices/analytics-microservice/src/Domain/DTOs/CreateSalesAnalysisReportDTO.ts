@@ -1,7 +1,7 @@
-export interface CreateSalesAnalysisReportDTO {
-  nazivIzvestaja: string;
-  opis: string;
-  period: "MESEC" | "NEDELJA" | "GODINA" | "UKUPNO";
-  ukupnaProdaja: number;
-  ukupnaZarada: number;
+export class CreateSalesAnalysisReportDTO {
+  nazivIzvestaja!: string;
+  opis!: string;
+  period!: string; // MESEC/GODINA/NEDELJA/UKUPNO
+  ukupnaProdaja!: number;
+  ukupnaZarada!: number;
 }

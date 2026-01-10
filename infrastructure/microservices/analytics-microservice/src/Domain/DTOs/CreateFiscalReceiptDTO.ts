@@ -1,8 +1,14 @@
-export interface CreateFiscalReceiptDTO {
-  brojRacuna: string;
-  tipProdaje: string;
-  nacinPlacanja: string;
-  ukupnoStavki: number;
-  ukupnaKolicina: number;
-  iznosZaNaplatu: number;
+export type CreateFiscalReceiptItemDTO = {
+  perfumeId: number;
+  perfumeName: string;
+  quantity: number;
+  unitPrice: number;
+};
+
+export class CreateFiscalReceiptDTO {
+  brojRacuna!: string;
+  tipProdaje!: string;
+  nacinPlacanja!: string;
+
+  items!: CreateFiscalReceiptItemDTO[];
 }

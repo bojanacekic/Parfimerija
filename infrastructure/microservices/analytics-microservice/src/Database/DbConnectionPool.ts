@@ -3,6 +3,7 @@ import { DataSource } from "typeorm";
 import dotenv from "dotenv";
 import { FiscalReceipt } from "../Domain/models/FiscalReceipt";
 import { SalesAnalysisReport } from "../Domain/models/SalesAnalysisReport";
+import { FiscalReceiptItem } from "../Domain/models/FiscalReceiptItem";
 
 dotenv.config();
 
@@ -16,5 +17,5 @@ export const Db = new DataSource({
   ssl: { rejectUnauthorized: false },
   synchronize: true,
   logging: false,
-  entities: [FiscalReceipt,SalesAnalysisReport],
+  entities: [FiscalReceipt, FiscalReceiptItem, SalesAnalysisReport],
 });

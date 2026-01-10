@@ -10,9 +10,19 @@ export class SalesAnalysisController {
   }
 
   private initRoutes(): void {
+    // CRUD
     this.router.post("/analytics/reports", this.create);
     this.router.get("/analytics/reports", this.getAll);
     this.router.get("/analytics/reports/:id", this.getById);
+
+    // ANALYTICS
+    this.router.get("/analytics/reports/summary/:period", this.summary);
+    this.router.get("/analytics/reports/trend", this.trend);
+    this.router.get("/analytics/reports/top10", this.top10);
+    this.router.get("/analytics/reports/top10/revenue", this.top10Revenue);
+
+    // PDF
+    this.router.get("/analytics/reports/:id/pdf", this.pdf);
   }
 
   private create = async (req: Request, res: Response) => {
@@ -39,6 +49,57 @@ export class SalesAnalysisController {
       const id = Number(req.params.id);
       const result = await this.service.getReportById(id);
       res.json(result);
+    } catch (e) {
+      res.status(404).json({ message: (e as Error).message });
+    }
+  };
+
+  private summary = async (req: Request, res: Response) => {
+    try {
+      const period = String(req.params.period ?? "total");
+      const result = await this.service.getSummary(period);
+      res.json(result);
+    } catch (e) {
+      res.status(500).json({ message: (e as Error).message });
+    }
+  };
+
+  private trend = async (req: Request, res: Response) => {
+    try {
+      const period = (req.query.period as string | undefined) ?? "month";
+      const result = await this.service.getTrend(period);
+      res.json(result);
+    } catch (e) {
+      res.status(500).json({ message: (e as Error).message });
+    }
+  };
+
+  private top10 = async (_: Request, res: Response) => {
+    try {
+      const result = await this.service.getTop10();
+      res.json(result);
+    } catch (e) {
+      res.status(500).json({ message: (e as Error).message });
+    }
+  };
+
+  private top10Revenue = async (_: Request, res: Response) => {
+    try {
+      const result = await this.service.getTop10Revenue();
+      res.json(result);
+    } catch (e) {
+      res.status(500).json({ message: (e as Error).message });
+    }
+  };
+
+  private pdf = async (req: Request, res: Response) => {
+    try {
+      const id = Number(req.params.id);
+      const buffer = await this.service.exportPdf(id);
+
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", `attachment; filename="report-${id}.pdf"`);
+      res.status(200).send(buffer);
     } catch (e) {
       res.status(404).json({ message: (e as Error).message });
     }
