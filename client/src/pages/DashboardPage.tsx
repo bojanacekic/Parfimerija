@@ -75,22 +75,40 @@ export const DashboardPage: React.FC = () => {
           </div>
         )}
         {/* SKLADIŠTENJE */}
-{canAccessProduction && (
-  <div className="card" style={{ padding: "24px", marginBottom: "20px" }}>
-    <h3>Skladištenje</h3>
-    <p style={{ marginTop: "8px" }}>
-      Upravljanje skladištima, ambalažama i slanje paketa (role-based).
-    </p>
+        {canAccessProduction && (
+          <div className="card" style={{ padding: "24px", marginBottom: "20px" }}>
+            <h3>Skladištenje</h3>
+            <p style={{ marginTop: "8px" }}>
+              Upravljanje skladištima, ambalažama i slanje paketa (role-based).
+            </p>
 
-    <Link
-      to="/storage"
-      className="btn btn-accent"
-      style={{ marginTop: "15px", display: "inline-block" }}
-    >
-      Otvori skladištenje
-    </Link>
-  </div>
-)}
+            <Link
+              to="/storage"
+              className="btn btn-accent"
+              style={{ marginTop: "15px", display: "inline-block" }}
+            >
+              Otvori skladištenje
+            </Link>
+          </div>
+        )}
+
+        {/* PRODAJA */}
+        {(user?.role === "SELLER" || user?.role === "SALES_MANAGER") && (
+          <div className="card" style={{ padding: "24px", marginBottom: "20px" }}>
+            <h3>Prodaja</h3>
+            <p style={{ marginTop: "8px" }}>
+              Pregled kataloga, dodavanje u korpu i izvršavanje prodaje.
+            </p>
+
+            <Link
+              to="/sales"
+              className="btn btn-accent"
+              style={{ marginTop: "15px", display: "inline-block" }}
+            >
+              Otvori prodaju
+            </Link>
+          </div>
+        )}
 
         {/* ADMIN PANEL */}
         {user?.role === "ADMIN" && (

@@ -17,12 +17,16 @@ import { ProcessingPage } from "./pages/ProcessingPage";
 import { IStorageAPI } from "./api/storage/IStorageAPI";
 import { StorageAPI } from "./api/storage/StorageAPI";
 import { StoragePage } from "./pages/StoragePage";
+import { SalesPage } from "./pages/SalesPage";
+import { ISalesAPI } from "./api/sales/ISalesAPI";
+import { SalesAPI } from "./api/sales/SalesAPI";
 
 const auth_api: IAuthAPI = new AuthAPI();
 const audit_api: IAuditAPI = new AuditAPI();
 const production_api: IProductionAPI = new ProductionAPI();
 const processing_api: IProcessingAPI = new ProcessingAPI();
 const storage_api: IStorageAPI = new StorageAPI();
+const sales_api: ISalesAPI = new SalesAPI();
 
 function App() {
   return (
@@ -77,6 +81,15 @@ function App() {
               storageAPI={storage_api} 
               processing_api={processing_api}
             />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/sales"
+        element={
+          <ProtectedRoute requiredRole="seller,sales_manager">
+            <SalesPage salesAPI={sales_api} auditAPI={audit_api} />
           </ProtectedRoute>
         }
       />

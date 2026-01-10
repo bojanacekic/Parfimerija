@@ -39,9 +39,7 @@ export class SalesGatewayController {
     try {
       const token = req.headers.authorization?.split(" ")[1];
 
-      const userRole =
-        (req.headers["x-user-role"] as string) ||
-        (req.headers["x-user-role".toLowerCase()] as string);
+      const userRole = (req.user?.role ?? "").toString();
 
       const result = await this.service.checkout(req.body, token, userRole);
       return res.status(201).json(result);
