@@ -10,21 +10,28 @@ export class SalesAnalysisController {
   }
 
   private initRoutes(): void {
-    // CRUD
-    this.router.post("/analytics/reports", this.create);
-    this.router.get("/analytics/reports", this.getAll);
-    this.router.get("/analytics/reports/:id", this.getById);
-
-    // ANALYTICS
+    // =========================
+    // ANALYTICS – SPECIFIČNE RUTE PRVO
+    // =========================
     this.router.get("/analytics/reports/summary/:period", this.summary);
     this.router.get("/analytics/reports/trend", this.trend);
-    this.router.get("/analytics/reports/top10", this.top10);
     this.router.get("/analytics/reports/top10/revenue", this.top10Revenue);
+    this.router.get("/analytics/reports/top10", this.top10);
 
     // PDF
     this.router.get("/analytics/reports/:id/pdf", this.pdf);
+
+    // =========================
+    // CRUD – GENERIČKE RUTE NA KRAJU
+    // =========================
+    this.router.post("/analytics/reports", this.create);
+    this.router.get("/analytics/reports", this.getAll);
+    this.router.get("/analytics/reports/:id", this.getById);
   }
 
+  // =========================
+  // CRUD
+  // =========================
   private create = async (req: Request, res: Response) => {
     try {
       const dto: CreateSalesAnalysisReportDTO = req.body;
@@ -47,6 +54,10 @@ export class SalesAnalysisController {
   private getById = async (req: Request, res: Response) => {
     try {
       const id = Number(req.params.id);
+      if (Number.isNaN(id)) {
+        return res.status(400).json({ message: "Neispravan ID izveštaja" });
+      }
+
       const result = await this.service.getReportById(id);
       res.json(result);
     } catch (e) {
@@ -54,9 +65,12 @@ export class SalesAnalysisController {
     }
   };
 
+  // =========================
+  // ANALYTICS
+  // =========================
   private summary = async (req: Request, res: Response) => {
     try {
-      const period = String(req.params.period ?? "total");
+      const period = String(req.params.period);
       const result = await this.service.getSummary(period);
       res.json(result);
     } catch (e) {
@@ -64,10 +78,9 @@ export class SalesAnalysisController {
     }
   };
 
-  private trend = async (req: Request, res: Response) => {
+  private trend = async (_: Request, res: Response) => {
     try {
-      const period = (req.query.period as string | undefined) ?? "month";
-      const result = await this.service.getTrend(period);
+      const result = await this.service.getTrend();
       res.json(result);
     } catch (e) {
       res.status(500).json({ message: (e as Error).message });
@@ -92,13 +105,23 @@ export class SalesAnalysisController {
     }
   };
 
+  // =========================
+  // PDF
+  // =========================
   private pdf = async (req: Request, res: Response) => {
     try {
       const id = Number(req.params.id);
+      if (Number.isNaN(id)) {
+        return res.status(400).json({ message: "Neispravan ID izveštaja" });
+      }
+
       const buffer = await this.service.exportPdf(id);
 
       res.setHeader("Content-Type", "application/pdf");
-      res.setHeader("Content-Disposition", `attachment; filename="report-${id}.pdf"`);
+      res.setHeader(
+        "Content-Disposition",
+        `attachment; filename="report-${id}.pdf"`
+      );
       res.status(200).send(buffer);
     } catch (e) {
       res.status(404).json({ message: (e as Error).message });

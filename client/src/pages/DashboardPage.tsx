@@ -110,6 +110,23 @@ export const DashboardPage: React.FC = () => {
           </div>
         )}
 
+        {user?.role === "ADMIN" && (
+        <div className="card" style={{ padding: "24px", marginBottom: "20px" }}>
+          <h3>Analiza prodaje</h3>
+          <p style={{ marginTop: "8px" }}>
+            Pregled summary statistika, trend prodaje, top 10 parfema i izvoz izveštaja u PDF.
+          </p>
+
+          <Link
+            to="/analytics"
+            className="btn btn-accent"
+            style={{ marginTop: "15px", display: "inline-block" }}
+          >
+            Otvori analitiku
+          </Link>
+        </div>
+      )}
+
         {/* ADMIN PANEL */}
         {user?.role === "ADMIN" && (
           <div className="card" style={{ padding: "24px" }}>
