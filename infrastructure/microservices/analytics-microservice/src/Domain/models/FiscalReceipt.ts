@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from "typeorm";
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, CreateDateColumn } from "typeorm";
 
 @Entity("fiscal_receipts")
 export class FiscalReceipt {
@@ -23,6 +23,6 @@ export class FiscalReceipt {
   @Column({ type: "decimal", precision: 10, scale: 2 })
   iznosZaNaplatu!: number;
 
-  @Column({ type: "datetime" })
+  @CreateDateColumn()
   createdAt!: Date;
 }

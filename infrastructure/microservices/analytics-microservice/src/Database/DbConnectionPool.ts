@@ -2,6 +2,7 @@ import "reflect-metadata";
 import { DataSource } from "typeorm";
 import dotenv from "dotenv";
 import { FiscalReceipt } from "../Domain/models/FiscalReceipt";
+import { SalesAnalysisReport } from "../Domain/models/SalesAnalysisReport";
 
 dotenv.config();
 
@@ -15,5 +16,5 @@ export const Db = new DataSource({
   ssl: { rejectUnauthorized: false },
   synchronize: true,
   logging: false,
-  entities: [FiscalReceipt],
+  entities: [FiscalReceipt,SalesAnalysisReport],
 });

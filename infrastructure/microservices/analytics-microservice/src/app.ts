@@ -4,19 +4,17 @@ import cors from "cors";
 import dotenv from "dotenv";
 
 import { Db } from "./Database/DbConnectionPool";
-import { FiscalReceipt } from "./Domain/models/FiscalReceipt";
-import { FiscalReceiptService } from "./Services/FiscalReceiptService";
-import { FiscalReceiptController } from "./WebAPI/controllers/FiscalReceiptController";
-import { AuditingService } from "./Services/AuditingService";
+import { SalesAnalysisReport } from "./Domain/models/SalesAnalysisReport";
+import { SalesAnalysisService } from "./Services/SalesAnalysisService";
+import { SalesAnalysisController } from "./WebAPI/controllers/SalesAnalysisController";
 
 dotenv.config();
 
 const app = express();
 
-// CORS
 const corsOrigin = process.env.CORS_ORIGIN ?? "*";
 const corsMethods =
-  process.env.CORS_METHODS?.split(",").map(m => m.trim()) ?? ["GET"];
+  process.env.CORS_METHODS?.split(",").map(m => m.trim()) ?? ["GET","POST"];
 
 app.use(cors({
   origin: corsOrigin,
@@ -25,22 +23,17 @@ app.use(cors({
 
 app.use(express.json());
 
-// Database init
-Db.initialize()
-  .then(() => console.log("\x1b[32m[AnalyticsDB]\x1b[0m Connected"))
-  .catch(err => console.error("\x1b[31m[AnalyticsDB]\x1b[0m Error:", err));
+export async function setupApp() {
+  await Db.initialize();
 
-// Services
-const auditingService = new AuditingService();
-const receiptService = new FiscalReceiptService(
-  Db.getRepository(FiscalReceipt),
-  auditingService
-);
+  const reportRepo = Db.getRepository(SalesAnalysisReport);
+  const service = new SalesAnalysisService(reportRepo);
+  const controller = new SalesAnalysisController(service);
 
-// Controllers
-const receiptController = new FiscalReceiptController(receiptService);
+  app.use("/api/v1", controller.getRouter());
 
-// Routes
-app.use("/api/v1", receiptController.getRouter());
+  console.log("\x1b[32m[AnalyticsService]\x1b[0m App setup complete");
+  return app;
+}
 
 export default app;
