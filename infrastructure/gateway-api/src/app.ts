@@ -24,15 +24,19 @@ import { SalesGatewayController } from "./WebAPI/SalesGatewayController";
 import { AnalyticsGatewayService } from "./Services/AnalyticsGatewayService";
 import { AnalyticsGatewayController } from "./WebAPI/AnalyticsGatewayController";
 
+import { PerformanceGatewayService } from "./Services/PerformanceGatewayService";
+import { PerformanceGatewayController } from "./WebAPI/PerformanceGatewayController";
+
 dotenv.config({ quiet: true });
 
 // ✅ Validacija obaveznih environment varijabli
 const requiredEnvVars = [
-  'JWT_SECRET',
-  'GATEWAY_SECRET',
-  'AUTH_SERVICE_API',
-  'USER_SERVICE_API',
-  'CLIENT_REDIRECT_URL'
+  "JWT_SECRET",
+  "GATEWAY_SECRET",
+  "AUTH_SERVICE_API",
+  "USER_SERVICE_API",
+  "CLIENT_REDIRECT_URL",
+  "PERFORMANCE_SERVICE_API",
 ];
 
 for (const envVar of requiredEnvVars) {
@@ -79,6 +83,7 @@ const processingGatewayService = new ProcessingGatewayService();
 const storageGatewayService = new StorageGatewayService();
 const salesGatewayService = new SalesGatewayService();
 const analyticsGatewayService = new AnalyticsGatewayService();
+const performanceGatewayService = new PerformanceGatewayService();
 
 // Controllers
 const gatewayController = new GatewayController(gatewayService);
@@ -88,6 +93,7 @@ const processingController = new ProcessingGatewayController(processingGatewaySe
 const storageController = new StorageGatewayController(storageGatewayService);
 const salesController = new SalesGatewayController(salesGatewayService);
 const analyticsController = new AnalyticsGatewayController(analyticsGatewayService);
+const performanceController = new PerformanceGatewayController(performanceGatewayService);
 
 // Registering routes
 app.use("/api/v1/processing", processingController.getRouter());
@@ -97,6 +103,7 @@ app.use("/api/v1", productionController.getRouter());
 app.use("/api/v1", storageController.getRouter());
 app.use("/api/v1/sales", salesController.getRouter());
 app.use("/api/v1/analytics", analyticsController.getRouter());
+app.use("/api/v1/performance", performanceController.getRouter());
 
 // ✅ 404 handler
 app.use((_req, res) => {
