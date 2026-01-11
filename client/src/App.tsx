@@ -46,7 +46,7 @@ function App() {
           </ProtectedRoute>
         }
       />
-
+    
       <Route
         path="/audit-logs"
         element={

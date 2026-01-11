@@ -9,6 +9,7 @@ import { AuthResponseType } from "../Domain/types/AuthResponse";
 import { AuthProvider } from "../Domain/enums/AuthProvider";
 import { IAuditingService } from "../Domain/services/IAuditingService";
 import { AuditLogType } from "../Domain/enums/AuditLogType";
+import { UserRole } from "../Domain/enums/UserRole";
 
 export class AuthService implements IAuthService {
   private readonly saltRounds: number = parseInt(
@@ -132,9 +133,22 @@ export class AuthService implements IAuthService {
         user = await this.userRepository.save(user);
         await this.auditingService.log(AuditLogType.INFO, `OAuth linked to existing user: ${user.username}`);
       } else {
-        // Create new OAuth user
-        user = this.userRepository.create({
-          username: data.username,
+
+        let safeUsername = data.username || data.email.split("@")[0];
+safeUsername = safeUsername + "_" + data.provider.toLowerCase();
+
+// Proveri jedinstvenost
+let finalUsername = safeUsername;
+const exists = await this.userRepository.findOne({ where: { username: finalUsername } });
+if (exists) {
+  finalUsername = safeUsername + "_" + Date.now();
+}
+ // Create new OAuth user
+user = this.userRepository.create({
+  username: finalUsername, // ✅ Koristi jedinstveni username
+       
+        
+          
           email: data.email,
           password: null,
           profileImage: data.profileImage ?? null,
@@ -142,6 +156,7 @@ export class AuthService implements IAuthService {
           lastName: data.lastName ?? null,
           authProvider: data.provider,
           providerId: data.providerId,
+          role: UserRole.SELLER
         });
 
         user = await this.userRepository.save(user);

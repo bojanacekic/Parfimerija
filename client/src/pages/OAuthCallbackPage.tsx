@@ -10,7 +10,7 @@ export function OAuthCallbackPage() {
 
     if (token) {
       localStorage.setItem("token", token);
-      navigate("/", { replace: true }); // ili /dashboard kasnije
+      navigate("/dashboard", { replace: true }); // ili /dashboard kasnije
     } else {
       navigate("/", { replace: true });
     }

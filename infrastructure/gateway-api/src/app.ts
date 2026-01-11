@@ -26,25 +26,49 @@ import { AnalyticsGatewayController } from "./WebAPI/AnalyticsGatewayController"
 
 dotenv.config({ quiet: true });
 
+// ✅ Validacija obaveznih environment varijabli
+const requiredEnvVars = [
+  'JWT_SECRET',
+  'GATEWAY_SECRET',
+  'AUTH_SERVICE_API',
+  'USER_SERVICE_API',
+  'CLIENT_REDIRECT_URL'
+];
+
+for (const envVar of requiredEnvVars) {
+  if (!process.env[envVar]) {
+    console.error(`❌ Missing required environment variable: ${envVar}`);
+    process.exit(1);
+  }
+}
+
 const app = express();
 
 // Read CORS settings from environment
 const corsOrigin = process.env.CORS_ORIGIN ?? "*";
 const corsMethods =
-  process.env.CORS_METHODS?.split(",").map((m) => m.trim()) ?? ["POST"];
+  process.env.CORS_METHODS?.split(",").map((m) => m.trim()) ?? ["GET", "POST", "PUT", "DELETE"];
 
-// Protected microservice from unauthorized access
+// ✅ CORS sa credentials za OAuth
 app.use(
   cors({
-    origin: corsOrigin,
+    origin: corsOrigin.split(",").map(o => o.trim()),
     methods: corsMethods,
+    credentials: true,
+    allowedHeaders: ['Content-Type', 'Authorization', 'x-gateway-secret']
   })
 );
 
 app.use(express.json());
 
+// ✅ Health check endpoint
 app.get("/__debug", (_req, res) => {
-  res.json({ ok: true, msg: "gateway app.ts is running", time: new Date().toISOString() });
+  res.json({ 
+    ok: true, 
+    msg: "Gateway is running", 
+    time: new Date().toISOString(),
+    version: "1.0.0"
+  });
 });
 
 // Services
@@ -74,5 +98,22 @@ app.use("/api/v1", storageController.getRouter());
 app.use("/api/v1/sales", salesController.getRouter());
 app.use("/api/v1/analytics", analyticsController.getRouter());
 
+// ✅ 404 handler
+app.use((_req, res) => {
+  res.status(404).json({ 
+    success: false, 
+    message: "Route not found" 
+  });
+});
+
+// ✅ Global error handler
+app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  console.error("Global error handler:", err);
+  res.status(500).json({ 
+    success: false, 
+    message: "Internal server error",
+    error: process.env.NODE_ENV === 'development' ? err.message : undefined
+  });
+});
 
 export default app;
