@@ -9,6 +9,9 @@ export class ProcessingController {
     this.router.get("/batches", this.getAll);
     this.router.get("/batches/:id", this.getById);
     this.router.post("/start", this.start);
+    
+    // 👇 DODAJ OVO
+    this.router.get("/perfumes", this.getCatalog);
   }
 
   private getAll = async (_: Request, res: Response) => {
@@ -32,6 +35,16 @@ export class ProcessingController {
       res.status(201).json(result);
     } catch (e: any) {
       res.status(400).json({ message: e.message });
+    }
+  };
+
+  // 👇 DODAJ OVO
+  private getCatalog = async (_: Request, res: Response) => {
+    try {
+      const catalog = await this.service.getCatalog();
+      res.json(catalog);
+    } catch (e: any) {
+      res.status(500).json({ message: e.message });
     }
   };
 
