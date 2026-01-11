@@ -23,6 +23,10 @@ import { SalesAPI } from "./api/sales/SalesAPI";
 import { AnalyticsPage } from "./pages/AnalyticsPage";
 import { IAnalyticsAPI } from "./api/analytics/IAnalyticsAPI";
 import { AnalyticsAPI } from "./api/analytics/AnalyticsAPI";
+import { IPerformanceAPI } from "./api/performance/IPerformanceAPI";
+import { PerformanceAPI } from "./api/performance/PerformanceAPI";
+import { PerformancePage } from "./pages/PerformancePage";
+import { PerformanceReportPage } from "./pages/PerformanceReportPage";
 
 const auth_api: IAuthAPI = new AuthAPI();
 const audit_api: IAuditAPI = new AuditAPI();
@@ -31,6 +35,8 @@ const processing_api: IProcessingAPI = new ProcessingAPI();
 const storage_api: IStorageAPI = new StorageAPI();
 const sales_api: ISalesAPI = new SalesAPI();
 const analytics_api: IAnalyticsAPI = new AnalyticsAPI();
+const performance_api: IPerformanceAPI = new PerformanceAPI();
+
 
 function App() {
   return (
@@ -46,7 +52,7 @@ function App() {
           </ProtectedRoute>
         }
       />
-    
+
       <Route
         path="/audit-logs"
         element={
@@ -90,8 +96,8 @@ function App() {
         path="/storage"
         element={
           <ProtectedRoute requiredRole="admin,seller,sales_manager">
-            <StoragePage 
-              storageAPI={storage_api} 
+            <StoragePage
+              storageAPI={storage_api}
               processing_api={processing_api}
             />
           </ProtectedRoute>
@@ -106,7 +112,29 @@ function App() {
           </ProtectedRoute>
         }
       />
+
+      <Route
+        path="/performance"
+        element={
+          <ProtectedRoute requiredRole="admin">
+            <PerformancePage performanceAPI={performance_api} />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/performance/:id"
+        element={
+          <ProtectedRoute requiredRole="admin">
+            <PerformanceReportPage performanceAPI={performance_api} />
+          </ProtectedRoute>
+        }
+      />
+
+
     </Routes>
+
+
   );
 }
 
