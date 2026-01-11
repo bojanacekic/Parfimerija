@@ -1,4 +1,6 @@
+
 import { CheckoutRequestDTO } from "../DTOs/CheckoutRequestDTO";
+import { FiscalReceiptDTO } from "../../Services/AnalyticsClient";
 
 export interface ISalesService {
   checkout(dto: CheckoutRequestDTO, userRole: string): Promise<{
@@ -6,6 +8,10 @@ export interface ISalesService {
     message?: string;
     requestedPackages?: number;
     receivedPackages?: number;
-    receipt?: any;
+    unpackedPerfumes?: number;
+    receipt?: FiscalReceiptDTO;
   }>;
+
+  getAllReceipts(): Promise<FiscalReceiptDTO[]>;
+  getReceiptById(id: number): Promise<FiscalReceiptDTO | null>;
 }

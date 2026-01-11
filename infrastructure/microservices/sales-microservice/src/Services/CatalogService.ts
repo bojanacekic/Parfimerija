@@ -1,11 +1,43 @@
+import { ProcessingClient } from "./ProccessingClient";
 import { PerfumeDTO } from "../Domain/DTOs/PerfumeDTO";
 
 export class CatalogService {
-  getCatalog(): PerfumeDTO[] {
-    return [
-      { id: 1, naziv: "Rose Noir", tip: "PARFEM", netoMl: 150, serijskiBroj: "PP-2025-1", cena: 55, dostupno: 20 },
-      { id: 2, naziv: "Citrus Veil", tip: "KOLONJSKA_VODA", netoMl: 250, serijskiBroj: "PP-2025-2", cena: 35, dostupno: 15 },
-      { id: 3, naziv: "Amber Atelier", tip: "PARFEM", netoMl: 150, serijskiBroj: "PP-2025-3", cena: 65, dostupno: 10 },
-    ];
+  private cache: PerfumeDTO[] = [];
+  private lastFetchTime = 0;
+  private readonly CACHE_TTL = 60000;
+
+  constructor(private readonly processingClient: ProcessingClient) {}
+
+  async getCatalog(): Promise<PerfumeDTO[]> {
+    const now = Date.now();
+
+    if (this.cache.length > 0 && now - this.lastFetchTime < this.CACHE_TTL) {
+      console.log("[CatalogService] Returning cached catalog");
+      return this.cache;
+    }
+
+    console.log("[CatalogService] Fetching fresh catalog from Processing service");
+    const result = await this.processingClient.getCatalog();
+
+    if (!result.success || !result.data) {
+      console.error("[CatalogService] Failed to fetch catalog:", result.message);
+      return this.cache.length > 0 ? this.cache : [];
+    }
+
+    this.cache = result.data;
+    this.lastFetchTime = now;
+
+    return this.cache;
+  }
+
+  async refreshCatalog(): Promise<PerfumeDTO[]> {
+    this.cache = [];
+    this.lastFetchTime = 0;
+    return this.getCatalog();
+  }
+
+  async getPerfumeById(id: number): Promise<PerfumeDTO | null> {
+    const catalog = await this.getCatalog();
+    return catalog.find(p => p.id === id) || null;
   }
 }

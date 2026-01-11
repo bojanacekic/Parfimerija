@@ -14,18 +14,36 @@ export class SalesAPI implements ISalesAPI {
   }
 
   async getCatalog(token: string): Promise<PerfumeDTO[]> {
-    return (
-      await this.axiosInstance.get("/sales/catalog", {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-    ).data;
+    try {
+      const response = await this.axiosInstance.get("/sales/catalog", {
+        headers: { 
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json"
+        },
+      });
+      
+      console.log("[SalesAPI] Catalog response:", response.data);
+      return response.data;
+    } catch (error: any) {
+      console.error("[SalesAPI] Error fetching catalog:", error.response?.data || error.message);
+      throw error;
+    }
   }
 
   async checkout(token: string, data: CheckoutRequestDTO): Promise<any> {
-    return (
-      await this.axiosInstance.post("/sales/checkout", data, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-    ).data;
+    try {
+      const response = await this.axiosInstance.post("/sales/checkout", data, {
+        headers: { 
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json"
+        },
+      });
+      
+      console.log("[SalesAPI] Checkout response:", response.data);
+      return response.data;
+    } catch (error: any) {
+      console.error("[SalesAPI] Checkout error:", error.response?.data || error.message);
+      throw error;
+    }
   }
 }

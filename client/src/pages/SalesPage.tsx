@@ -18,11 +18,33 @@ export const SalesPage: React.FC<Props> = ({ salesAPI }) => {
 
   const [catalog, setCatalog] = useState<PerfumeDTO[]>([]);
   const [cart, setCart] = useState<CartItemDTO[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string>("");
 
-useEffect(() => {
-  if (!token) return;
-  salesAPI.getCatalog(token).then(setCatalog);
-}, [token]);
+  // Učitaj katalog
+  useEffect(() => {
+    if (!token) return;
+
+    const loadCatalog = async () => {
+      try {
+        setLoading(true);
+        setError("");
+        console.log("[SalesPage] Loading catalog...");
+        
+        const data = await salesAPI.getCatalog(token);
+        console.log("[SalesPage] Catalog loaded:", data);
+        
+        setCatalog(data);
+      } catch (err: any) {
+        console.error("[SalesPage] Error loading catalog:", err);
+        setError(err?.response?.data?.message || "Greška pri učitavanju kataloga");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadCatalog();
+  }, [token, salesAPI]);
 
   const addToCart = (parfemId: number) => {
     setCart(prev => {
@@ -42,28 +64,47 @@ useEffect(() => {
     setCart(prev => prev.filter(i => i.parfemId !== parfemId));
   };
 
+  const updateQuantity = (parfemId: number, kolicina: number) => {
+    if (kolicina <= 0) {
+      removeFromCart(parfemId);
+      return;
+    }
+    
+    setCart(prev =>
+      prev.map(i =>
+        i.parfemId === parfemId ? { ...i, kolicina } : i
+      )
+    );
+  };
+
   const totalPrice = cart.reduce((sum, item) => {
     const perfume = catalog.find(p => p.id === item.parfemId);
     if (!perfume) return sum;
     return sum + perfume.cena * item.kolicina;
   }, 0);
 
-  const handleCheckout = async () => {
+  const handleCheckout = async (tipProdaje: "MALOPRODAJA" | "VELEPRODAJA", nacinPlacanja: "GOTOVINA" | "UPLATA" | "KARTICA") => {
     if (!token) return;
 
     const payload = {
       items: cart,
-      tipProdaje: "MALOPRODAJA",
-      nacinPlacanja: "GOTOVINA",
+      tipProdaje,
+      nacinPlacanja,
     };
 
     try {
+      console.log("[SalesPage] Checkout payload:", payload);
       const result = await salesAPI.checkout(token, payload as any);
-      console.log("Checkout OK:", result);
+      console.log("[SalesPage] Checkout result:", result);
+      
       setCart([]); // isprazni korpu nakon uspjeha
-      alert("Kupovina uspešna!");
+      alert(`Kupovina uspešna!\nRačun: ${result.receipt?.brojRacuna || 'N/A'}\nIznos: ${result.receipt?.iznosZaNaplatu || totalPrice} RSD`);
+      
+      // Refresh katalog nakon kupovine
+      const data = await salesAPI.getCatalog(token);
+      setCatalog(data);
     } catch (e: any) {
-      console.error("Checkout error:", e);
+      console.error("[SalesPage] Checkout error:", e);
       alert(e?.response?.data?.message ?? "Greška pri checkout-u");
     }
   };
@@ -88,16 +129,43 @@ useEffect(() => {
         </button>
       </div>
 
-      <div style={{ display: "flex", gap: 20, marginTop: 20 }}>
-        <CatalogPanel catalog={catalog} onAdd={addToCart} />
-        <CartPanel
-          cart={cart}
-          catalog={catalog}
-          totalPrice={totalPrice}
-          onRemove={removeFromCart}
-          onCheckout={handleCheckout}
-        />
-      </div>
+      {loading && (
+        <div style={{ textAlign: "center", padding: 40 }}>
+          <div className="spinner"></div>
+          <p style={{ marginTop: 10 }}>Učitavanje kataloga...</p>
+        </div>
+      )}
+
+      {error && (
+        <div className="card" style={{ 
+          padding: 20, 
+          backgroundColor: "rgba(196, 43, 28, 0.15)",
+          borderColor: "var(--win11-close-hover)"
+        }}>
+          <p style={{ color: "var(--win11-text-primary)" }}>{error}</p>
+          <button 
+            className="btn btn-accent" 
+            style={{ marginTop: 10 }}
+            onClick={() => window.location.reload()}
+          >
+            Pokušaj ponovo
+          </button>
+        </div>
+      )}
+
+      {!loading && !error && (
+        <div style={{ display: "flex", gap: 20, marginTop: 20 }}>
+          <CatalogPanel catalog={catalog} onAdd={addToCart} />
+          <CartPanel
+            cart={cart}
+            catalog={catalog}
+            totalPrice={totalPrice}
+            onRemove={removeFromCart}
+            onUpdateQuantity={updateQuantity}
+            onCheckout={handleCheckout}
+          />
+        </div>
+      )}
     </div>
   );
 };
