@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { IAuthAPI } from "../../api/auth/IAuthAPI";
 import { LoginUserDTO } from "../../models/auth/LoginUserDTO";
 import { useAuth } from "../../hooks/useAuthHook";
@@ -15,7 +15,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ authAPI }) => {
   });
   const [error, setError] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
-  const { login, isAuthenticated } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -46,11 +46,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({ authAPI }) => {
       setIsLoading(false);
     }
   };
-
-  useEffect(() => {
-    if(isAuthenticated)
-        navigate("/dashboard");
-  })
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -119,36 +114,37 @@ export const LoginForm: React.FC<LoginFormProps> = ({ authAPI }) => {
           "Login"
         )}
       </button>
+      
       <div
-  style={{
-    marginTop: "16px",
-    display: "flex",
-    flexDirection: "column",
-    gap: "8px",
-  }}
->
-  <button
-    type="button"
-    className="btn btn-ghost oauth-btn oauth-google"
-    onClick={() =>
-      window.location.href =
-        `${import.meta.env.VITE_GATEWAY_URL}/auth/oauth/google`
-    }
-  >
-    Continue with Google
-  </button>
+        style={{
+          marginTop: "16px",
+          display: "flex",
+          flexDirection: "column",
+          gap: "8px",
+        }}
+      >
+        <button
+          type="button"
+          className="btn btn-ghost oauth-btn oauth-google"
+          onClick={() =>
+            window.location.href =
+              `${import.meta.env.VITE_GATEWAY_URL}/auth/oauth/google`
+          }
+        >
+          Continue with Google
+        </button>
 
-  <button
-    type="button"
-    className="btn btn-ghost oauth-btn oauth-github"
-    onClick={() =>
-      window.location.href =
-        `${import.meta.env.VITE_GATEWAY_URL}/auth/oauth/github`
-    }
-  >
-    Continue with GitHub
-  </button>
-</div>
+        <button
+          type="button"
+          className="btn btn-ghost oauth-btn oauth-github"
+          onClick={() =>
+            window.location.href =
+              `${import.meta.env.VITE_GATEWAY_URL}/auth/oauth/github`
+          }
+        >
+          Continue with GitHub
+        </button>
+      </div>
     </form>
   );
 };
