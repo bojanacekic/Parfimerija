@@ -18,11 +18,20 @@ export interface FiscalReceiptDTO {
   createdAt: string;
 }
 
+// 👇 NOVI TIP ZA SLANJE ANALYTICS MIKROSERVISU
+export interface AnalyticsReceiptItemDTO {
+  perfumeId: number;
+  perfumeName: string;
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
+}
 
 export interface CreateReceiptRequestDTO {
+  brojRacuna: string;
   tipProdaje: SaleType;
   nacinPlacanja: PaymentMethod;
-  items: CheckoutItemDTO[];
+  items: AnalyticsReceiptItemDTO[];  // 👈 KORISTI NOVI TIP
   prodavac?: string;
 }
 
