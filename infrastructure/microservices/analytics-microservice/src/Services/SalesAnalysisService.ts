@@ -46,10 +46,36 @@ export class SalesAnalysisService implements ISalesAnalysisService {
     }
   }
 
-  async getAllReports(): Promise<SalesAnalysisReportDTO[]> {
-    const reports = await this.reportRepo.find({ order: { createdAt: "DESC" } });
-    return reports.map((r) => this.toDTO(r));
+ async getAllReports(): Promise<SalesAnalysisReportDTO[]> {
+  const existing = await this.reportRepo.find({
+    order: { createdAt: "DESC" },
+  });
+
+  // ako nema NI JEDNOG izveštaja – napravi UKUPNI
+  if (existing.length === 0) {
+    const summary = await this.getSummary("total");
+
+    const report = this.reportRepo.create({
+      nazivIzvestaja: "Ukupni izveštaj prodaje",
+      opis: "Automatski generisan izveštaj analize prodaje",
+      period: "UKUPNO",
+      ukupnaProdaja: summary.totalQuantity,
+      ukupnaZarada: summary.totalRevenue,
+    });
+
+    const saved = await this.reportRepo.save(report);
+
+    await this.auditing.log(
+      AuditLogType.INFO,
+      `[ANALYTICS] Automatski kreiran izveštaj ID=${saved.id}`
+    );
+
+    return [this.toDTO(saved)];
   }
+
+  return existing.map((r) => this.toDTO(r));
+}
+
 
   async getReportById(id: number): Promise<SalesAnalysisReportDTO> {
     const report = await this.reportRepo.findOne({ where: { id } });
@@ -173,4 +199,38 @@ export class SalesAnalysisService implements ISalesAnalysisService {
       createdAt: entity.createdAt.toISOString(),
     };
   }
+
+  async getOrCreateReport(period: string): Promise<SalesAnalysisReportDTO> {
+  // 1. proveri da li već postoji izveštaj za period
+  const existing = await this.reportRepo.findOne({
+    where: { period },
+    order: { createdAt: "DESC" },
+  });
+
+  if (existing) {
+    return this.toDTO(existing);
+  }
+
+  // 2. izračunaj podatke za taj period
+  const summary = await this.getSummary(period);
+
+  // 3. kreiraj novi izveštaj
+  const report = this.reportRepo.create({
+    nazivIzvestaja: `Izveštaj prodaje - ${period}`,
+    opis: `Izveštaj analize prodaje za period ${period}`,
+    period,
+    ukupnaProdaja: summary.totalQuantity,
+    ukupnaZarada: summary.totalRevenue,
+  });
+
+  const saved = await this.reportRepo.save(report);
+
+  await this.auditing.log(
+    AuditLogType.INFO,
+    `[ANALYTICS] Kreiran izveštaj za period=${period}, id=${saved.id}`
+  );
+
+  return this.toDTO(saved);
+}
+
 }

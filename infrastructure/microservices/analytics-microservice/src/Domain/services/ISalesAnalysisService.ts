@@ -9,6 +9,8 @@ export interface ISalesAnalysisService {
   getAllReports(): Promise<SalesAnalysisReportDTO[]>;
   getReportById(id: number): Promise<SalesAnalysisReportDTO>;
 
+getOrCreateReport(period: string): Promise<SalesAnalysisReportDTO>;
+  
   getSummary(period: string): Promise<SalesSummaryDTO>;
   getTrend(period?: string): Promise<SalesTrendDTO[]>;
   getTop10(): Promise<TopPerfumeDTO[]>;

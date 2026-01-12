@@ -10,9 +10,7 @@ export class SalesAnalysisController {
   }
 
   private initRoutes(): void {
-    // =========================
-    // ANALYTICS – SPECIFIČNE RUTE PRVO
-    // =========================
+  
     this.router.get("/analytics/reports/summary/:period", this.summary);
     this.router.get("/analytics/reports/trend", this.trend);
     this.router.get("/analytics/reports/top10/revenue", this.top10Revenue);
@@ -21,17 +19,13 @@ export class SalesAnalysisController {
     // PDF
     this.router.get("/analytics/reports/:id/pdf", this.pdf);
 
-    // =========================
-    // CRUD – GENERIČKE RUTE NA KRAJU
-    // =========================
+   
     this.router.post("/analytics/reports", this.create);
     this.router.get("/analytics/reports", this.getAll);
     this.router.get("/analytics/reports/:id", this.getById);
   }
 
-  // =========================
-  // CRUD
-  // =========================
+
   private create = async (req: Request, res: Response) => {
     try {
       const dto: CreateSalesAnalysisReportDTO = req.body;
@@ -65,18 +59,19 @@ export class SalesAnalysisController {
     }
   };
 
-  // =========================
-  // ANALYTICS
-  // =========================
   private summary = async (req: Request, res: Response) => {
-    try {
-      const period = String(req.params.period);
-      const result = await this.service.getSummary(period);
-      res.json(result);
-    } catch (e) {
-      res.status(500).json({ message: (e as Error).message });
-    }
-  };
+  try {
+    const period = String(req.params.period);
+
+    await this.service.getOrCreateReport(period);
+
+    const result = await this.service.getSummary(period);
+    res.json(result);
+  } catch (e) {
+    res.status(500).json({ message: (e as Error).message });
+  }
+};
+
 
   private trend = async (_: Request, res: Response) => {
     try {
@@ -105,9 +100,7 @@ export class SalesAnalysisController {
     }
   };
 
-  // =========================
-  // PDF
-  // =========================
+
   private pdf = async (req: Request, res: Response) => {
     try {
       const id = Number(req.params.id);

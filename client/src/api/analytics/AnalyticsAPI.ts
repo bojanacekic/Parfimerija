@@ -1,13 +1,11 @@
 import axios from "axios";
 import { IAnalyticsAPI } from "./IAnalyticsAPI";
-import {
-  SalesAnalysisReportDTO,
-  FiscalReceiptDTO,
-  SalesSummaryDTO,
-  SalesTrendDTO,
-  TopPerfumeDTO,
-  SalesPeriod,
-} from "../../models/analytics/AnalyticsDTOs";
+import { FiscalReceiptDTO } from "../../models/analytics/FiscalReceiptDTO";
+import { SalesAnalysisReportDTO } from "../../models/analytics/SalesAnalysisReportDTO";
+import { SalesPeriod, SalesSummaryDTO } from "../../models/analytics/SalesSummaryDTO";
+import { SalesTrendDTO } from "../../models/analytics/SalesTrendDTO";
+import { TopPerfumeDTO } from "../../models/analytics/TopPerfumeDTO";
+
 
 export class AnalyticsAPI implements IAnalyticsAPI {
   private readonly baseUrl =
@@ -23,6 +21,7 @@ export class AnalyticsAPI implements IAnalyticsAPI {
     });
     return res.data;
   }
+
 
   async getReportById(token: string, id: number): Promise<SalesAnalysisReportDTO> {
     const res = await axios.get(`${this.baseUrl}/analytics/reports/${id}`, {

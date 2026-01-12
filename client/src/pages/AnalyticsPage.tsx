@@ -1,18 +1,16 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useAuth } from "../hooks/useAuthHook";
 import { IAnalyticsAPI } from "../api/analytics/IAnalyticsAPI";
-import {
-  SalesAnalysisReportDTO,
-  SalesTrendDTO,
-  TopPerfumeDTO,
-  SalesSummaryDTO,
-  SalesPeriod,
-} from "../models/analytics/AnalyticsDTOs";
+
 import { AnalyticsSummaryCards } from "../components/analytics/AnalyticsSummaryCards";
 import { TrendChart } from "../components/analytics/TrendChart";
 import { Top10Table } from "../components/analytics/Top10Table";
 import { ReportsPanel } from "../components/analytics/ReportsPanel";
 import { useNavigate } from "react-router-dom";
+import { SalesAnalysisReportDTO } from "../models/analytics/SalesAnalysisReportDTO";
+import { SalesPeriod, SalesSummaryDTO } from "../models/analytics/SalesSummaryDTO";
+import { SalesTrendDTO } from "../models/analytics/SalesTrendDTO";
+import { TopPerfumeDTO } from "../models/analytics/TopPerfumeDTO";
 
 type Props = {
   analyticsAPI: IAnalyticsAPI;
@@ -35,10 +33,10 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
       period === "NEDELJA"
         ? "Nedelja"
         : period === "MESEC"
-        ? "Mesec"
-        : period === "GODINA"
-        ? "Godina"
-        : "Ukupno";
+          ? "Mesec"
+          : period === "GODINA"
+            ? "Godina"
+            : "Ukupno";
     return `Pregled prodaje - ${label}`;
   }, [period]);
 
@@ -57,36 +55,33 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
       // SUMMARY: backend vraća totalReceipts/totalQuantity/totalRevenue
       const mappedSummary: any = s
         ? {
-            period: (s as any).period,
-            totalReceipts: (s as any).totalReceipts,
-            totalQuantity: (s as any).totalQuantity,
-            totalRevenue: (s as any).totalRevenue,
-          }
+          period: (s as any).period,
+          totalReceipts: (s as any).totalReceipts,
+          totalQuantity: (s as any).totalQuantity,
+          totalRevenue: (s as any).totalRevenue,
+        }
         : null;
 
-      // TREND: backend vraća revenue/quantity -> UI očekuje zarada/prodato
       const mappedTrend: any[] = Array.isArray(t)
         ? t.map((x: any) => ({
-            label: x.label,
-            prodato: Number(x.quantity) || 0,
-            zarada: Number(x.revenue) || 0,
-          }))
+          label: x.label,
+          prodato: Number(x.quantity) || 0,
+          zarada: Number(x.revenue) || 0,
+        }))
         : [];
 
-      // TOP10: backend vraća perfumeName/totalQuantity/totalRevenue -> UI očekuje naziv/kolicina/zarada
       const mappedTop10: any[] = Array.isArray(top)
         ? top.map((x: any) => ({
-            naziv: x.perfumeName,
-            kolicina: Number(x.totalQuantity) || 0,
-            zarada: Number(x.totalRevenue) || 0,
-          }))
+          naziv: x.perfumeName,
+          kolicina: Number(x.totalQuantity) || 0,
+          zarada: Number(x.totalRevenue) || 0,
+        }))
         : [];
 
       setSummary(mappedSummary);
       setTrend(mappedTrend as any);
       setTop10(mappedTop10 as any);
 
-      // revenue endpoint vraća { revenue: number }
       setTop10Revenue(Number((rev as any)?.revenue) || null);
 
       setReports(reps);
@@ -97,7 +92,6 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
 
   useEffect(() => {
     refreshAll();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, period]);
 
   const exportPdf = async (id: number) => {
@@ -120,7 +114,6 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
 
   return (
     <div style={{ padding: 30 }}>
-      {/* HEADER */}
       <div
         style={{
           display: "flex",
@@ -138,9 +131,10 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
           <button
             className="btn btn-ghost"
-            onClick={() => navigate("/dashboard")}
+            onClick={refreshAll}
+            disabled={loading}
           >
-            ← Nazad na dashboard
+            {loading ? "Učitavanje..." : "Osveži"}
           </button>
 
           <select
@@ -156,12 +150,12 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
 
           <button
             className="btn btn-ghost"
-            onClick={refreshAll}
-            disabled={loading}
+            onClick={() => navigate("/dashboard")}
           >
-            {loading ? "Učitavanje..." : "Osveži"}
+            ← Nazad na dashboard
           </button>
         </div>
+
       </div>
 
       <AnalyticsSummaryCards summary={summary} top10Revenue={top10Revenue} />
@@ -195,7 +189,6 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
           </div>
         </div>
 
-        {/* FIX: Top10Table traži title + data (ne items) */}
         <Top10Table title="Top10 prihod" data={top10 as any} />
       </div>
 

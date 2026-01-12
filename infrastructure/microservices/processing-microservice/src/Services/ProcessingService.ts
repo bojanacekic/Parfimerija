@@ -3,7 +3,7 @@ import { ProcessedBatch } from "../Domain/models/ProcessedBatch";
 import { IProcessingService } from "../Domain/services/IProcessingService";
 import { StartProcessingDTO } from "../Domain/DTOs/StartProcessingDTO";
 import { ProcessedBatchDTO } from "../Domain/DTOs/ProcessedBatchDTO";
-import { PerfumeDTO } from "../Domain/DTOs/PerfumeDTO"; // 👈 DODAJ
+import { PerfumeDTO } from "../Domain/DTOs/PerfumeDTO";
 import { IAuditingService } from "../Domain/services/IAuditingService";
 import { AuditLogType } from "../Domain/enums/AuditLogType";
 import { IProductionClient } from "../Domain/services/IProductionClient";
@@ -15,7 +15,7 @@ export class ProcessingService implements IProcessingService {
     private readonly production: IProductionClient
   ) {}
 
-  // mapiranje: koji parfem traži koju biljku (minimalno da radi)
+  // mapiranje: koji parfem traži koju biljku
   private plantForPerfume(perfumeType: string): string {
     const key = perfumeType.trim().toLowerCase();
     const map: Record<string, string> = {
@@ -27,42 +27,44 @@ export class ProcessingService implements IProcessingService {
   }
 
   async start(data: StartProcessingDTO): Promise<ProcessedBatchDTO> {
-    try {
-      const totalMl = data.bottleCount * data.bottleVolumeMl;
-      const plantsNeeded = Math.ceil(totalMl / 50);
-      const plantType = this.plantForPerfume(data.perfumeType);
+    const totalMl = data.bottleCount * data.bottleVolumeMl;
+    const plantsNeeded = Math.ceil(totalMl / 50);
+    const plantType = this.plantForPerfume(data.perfumeType);
 
+    await this.audit.log(
+      AuditLogType.INFO,
+      `start: perfume=${data.perfumeType}, bottles=${data.bottleCount}x${data.bottleVolumeMl}ml => total=${totalMl}ml, plantsNeeded=${plantsNeeded} (${plantType})`
+    );
+
+    const harvestRes = await this.production.harvest(
+      plantType,
+      plantsNeeded
+    );
+
+    if (!harvestRes || typeof harvestRes.harvested !== "number") {
       await this.audit.log(
-        AuditLogType.INFO,
-        `start: perfume=${data.perfumeType}, bottles=${data.bottleCount}x${data.bottleVolumeMl}ml => total=${totalMl}ml, plantsNeeded=${plantsNeeded} (${plantType})`
+        AuditLogType.ERROR,
+        "Invalid harvest response from production"
       );
-
-      const harvestRes = await this.production.harvest(plantType, plantsNeeded);
-
-      if (!harvestRes || typeof harvestRes.harvested !== "number") {
-        throw new Error("Invalid harvest response from production");
-      }
-
-      const batch = this.repo.create({
-        perfumeType: data.perfumeType.trim(),
-        bottleCount: data.bottleCount,
-        bottleVolumeMl: data.bottleVolumeMl,
-        totalMl,
-        plantsNeeded,
-      });
-
-      const saved = await this.repo.save(batch);
-
-      await this.audit.log(
-        AuditLogType.INFO,
-        `success: batchId=${saved.id}, harvested=${harvestRes.harvested}/${plantsNeeded}`
-      );
-
-      return saved;
-    } catch (e: any) {
-      await this.audit.log(AuditLogType.ERROR, `error: ${e.message}`);
-      throw e;
+      throw new Error("Invalid harvest response from production");
     }
+
+    const batch = this.repo.create({
+      perfumeType: data.perfumeType.trim(),
+      bottleCount: data.bottleCount,
+      bottleVolumeMl: data.bottleVolumeMl,
+      totalMl,
+      plantsNeeded,
+    });
+
+    const saved = await this.repo.save(batch);
+
+    await this.audit.log(
+      AuditLogType.INFO,
+      `success: batchId=${saved.id}, harvested=${harvestRes.harvested}/${plantsNeeded}`
+    );
+
+    return saved;
   }
 
   async getAll(): Promise<ProcessedBatchDTO[]> {
@@ -75,53 +77,60 @@ export class ProcessingService implements IProcessingService {
     return batch;
   }
 
-  // 👇 POPRAVI - zameni this.repository sa this.repo
   async getCatalog(): Promise<PerfumeDTO[]> {
-    try {
-      console.log("[ProcessingService] Fetching catalog from database...");
+    const batches = await this.repo.find({
+      order: { createdAt: "DESC" },
+    });
 
-      // Dohvati sve processed batches - KORISTI this.repo umesto this.repository
-      const batches = await this.repo.find({
-        order: { createdAt: "DESC" },
-      });
+    // 👉 pravilo za cene
+    const minPrice = 1500;
+    const maxPrice = 2500;
+    const step = 100;
 
-      console.log(`[ProcessingService] Found ${batches.length} batches`);
+    // isti parfem (isti perfumeType) → ista cena
+    const priceByType: Record<string, number> = {};
 
-      // Transformiši u PerfumeDTO format
-      const perfumes: PerfumeDTO[] = batches.map((batch: ProcessedBatch) => ({
-        id: batch.id,
-        naziv: this.formatPerfumeName(batch.perfumeType),
-        tip: this.determinePerfumeType(batch.perfumeType),
-        netoMl: batch.bottleVolumeMl,
-        serijskiBroj: `PP-2025-${batch.id}`,
-        cena: this.calculatePrice(batch.bottleVolumeMl),
-        dostupno: batch.bottleCount,
-      }));
+    const perfumes: PerfumeDTO[] = batches.map(
+      (batch: ProcessedBatch) => {
+        let price = priceByType[batch.perfumeType];
 
-      console.log(`[ProcessingService] Returning ${perfumes.length} perfumes`);
+        if (!price) {
+          const possibleSteps =
+            Math.floor((maxPrice - minPrice) / step) + 1;
+          const randomStep = Math.floor(
+            Math.random() * possibleSteps
+          );
 
-      return perfumes;
-    } catch (error) {
-      console.error("[ProcessingService] Error fetching catalog:", error);
-      throw new Error("Failed to fetch perfume catalog");
-    }
+          price = minPrice + randomStep * step;
+          priceByType[batch.perfumeType] = price;
+        }
+
+        return {
+          id: batch.id,
+          naziv: this.formatPerfumeName(batch.perfumeType),
+          tip: this.determinePerfumeType(batch.perfumeType),
+          netoMl: batch.bottleVolumeMl,
+          serijskiBroj: `PP-2025-${batch.id}`,
+          cena: price,
+          dostupno: batch.bottleCount,
+        };
+      }
+    );
+
+    return perfumes;
   }
 
-  // Pomoćne metode
+  // pomoćne metode
   private formatPerfumeName(type: string): string {
     return type.charAt(0).toUpperCase() + type.slice(1);
   }
 
-  private determinePerfumeType(type: string): "PARFEM" | "KOLONJSKA_VODA" {
+  private determinePerfumeType(
+    type: string
+  ): "PARFEM" | "KOLONJSKA_VODA" {
     const parfemTypes = ["ruza", "rose", "jasmine"];
     return parfemTypes.includes(type.toLowerCase())
       ? "PARFEM"
       : "KOLONJSKA_VODA";
-  }
-
-  private calculatePrice(volumeMl: number): number {
-    const basePrice = 1000; // RSD
-    const pricePerMl = 10; // RSD po ml
-    return basePrice + volumeMl * pricePerMl;
   }
 }
