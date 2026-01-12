@@ -1,4 +1,4 @@
-import { AuditLogType } from "../enums/AuditLogType";
+import { AuditLogType } from "../../enums/AuditLogType";
 
 export interface AuditLogDTO {
     id: number;

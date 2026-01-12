@@ -1,8 +1,8 @@
 import axios from "axios";
-import { IAuditGatewayService } from "../Domain/services/IAuditGatewayService";
-import { CreateAuditLogDTO } from "../Domain/DTOs/CreateAuditLogDTO";
-import { UpdateAuditLogDTO } from "../Domain/DTOs/UpdateAuditLogDTO";
-import { AuditLogDTO } from "../Domain/DTOs/AuditDTO";
+import { IAuditGatewayService } from "../../Domain/services/IAuditGatewayService";
+import { AuditLogDTO } from "../../Domain/DTOs/AuditDTOs/AuditDTO";
+import { CreateAuditLogDTO } from "../../Domain/DTOs/AuditDTOs/CreateAuditLogDTO";
+import { UpdateAuditLogDTO } from "../../Domain/DTOs/AuditDTOs/UpdateAuditLogDTO";
 
 export class AuditGatewayService implements IAuditGatewayService {
   private readonly baseUrl: string;

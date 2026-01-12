@@ -6,8 +6,8 @@ import { IGatewayService } from "./Domain/services/IGatewayService";
 import { GatewayService } from "./Services/GatewayService";
 import { GatewayController } from "./WebAPI/GatewayController";
 
-import { AuditGatewayService } from "./Services/AuditGatewayService";
-import { AuditController } from "./WebAPI/AuditController";
+import { AuditGatewayService } from "./Services/AuditServices/AuditGatewayService";
+import { AuditController } from "./WebAPI/AuditControllers/AuditController";
 
 import { ProductionGateWayController } from "./WebAPI/ProductionGateWayController";
 import { ProductionGatewayService } from "./Services/ProductionGatewayService";
@@ -29,7 +29,6 @@ import { PerformanceGatewayController } from "./WebAPI/PerformanceGatewayControl
 
 dotenv.config({ quiet: true });
 
-// ✅ Validacija obaveznih environment varijabli
 const requiredEnvVars = [
   "JWT_SECRET",
   "GATEWAY_SECRET",
@@ -48,12 +47,10 @@ for (const envVar of requiredEnvVars) {
 
 const app = express();
 
-// Read CORS settings from environment
 const corsOrigin = process.env.CORS_ORIGIN ?? "*";
 const corsMethods =
   process.env.CORS_METHODS?.split(",").map((m) => m.trim()) ?? ["GET", "POST", "PUT", "DELETE"];
 
-// ✅ CORS sa credentials za OAuth
 app.use(
   cors({
     origin: corsOrigin.split(",").map(o => o.trim()),
@@ -65,7 +62,6 @@ app.use(
 
 app.use(express.json());
 
-// ✅ Health check endpoint
 app.get("/__debug", (_req, res) => {
   res.json({ 
     ok: true, 
@@ -75,7 +71,6 @@ app.get("/__debug", (_req, res) => {
   });
 });
 
-// Services
 const gatewayService: IGatewayService = new GatewayService();
 const auditGatewayService = new AuditGatewayService();
 const productionGatewayService = new ProductionGatewayService();
@@ -85,7 +80,6 @@ const salesGatewayService = new SalesGatewayService();
 const analyticsGatewayService = new AnalyticsGatewayService();
 const performanceGatewayService = new PerformanceGatewayService();
 
-// Controllers
 const gatewayController = new GatewayController(gatewayService);
 const auditController = new AuditController(auditGatewayService);
 const productionController = new ProductionGateWayController(productionGatewayService);
@@ -95,7 +89,6 @@ const salesController = new SalesGatewayController(salesGatewayService);
 const analyticsController = new AnalyticsGatewayController(analyticsGatewayService);
 const performanceController = new PerformanceGatewayController(performanceGatewayService);
 
-// Registering routes
 app.use("/api/v1/processing", processingController.getRouter());
 app.use("/api/v1", gatewayController.getRouter());
 app.use("/api/v1", auditController.getRouter());
@@ -105,7 +98,6 @@ app.use("/api/v1/sales", salesController.getRouter());
 app.use("/api/v1/analytics", analyticsController.getRouter());
 app.use("/api/v1/performance", performanceController.getRouter());
 
-// ✅ 404 handler
 app.use((_req, res) => {
   res.status(404).json({ 
     success: false, 
@@ -113,7 +105,6 @@ app.use((_req, res) => {
   });
 });
 
-// ✅ Global error handler
 app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   console.error("Global error handler:", err);
   res.status(500).json({ 
