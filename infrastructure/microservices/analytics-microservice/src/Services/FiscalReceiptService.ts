@@ -15,6 +15,13 @@ export class FiscalReceiptService implements IFiscalReceiptService {
 
   async create(data: CreateFiscalReceiptDTO): Promise<FiscalReceiptDTO> {
     try {
+      console.log("[FiscalReceiptService] Received data:", JSON.stringify(data, null, 2));
+
+      // Validacija
+      if (!data.brojRacuna || data.brojRacuna.trim() === "") {
+        throw new Error("Broj računa je obavezan.");
+      }
+
       if (!data.items || !Array.isArray(data.items) || data.items.length === 0) {
         throw new Error("Items su obavezni za fiskalni račun.");
       }
@@ -22,9 +29,10 @@ export class FiscalReceiptService implements IFiscalReceiptService {
       const items: FiscalReceiptItem[] = data.items.map((i) => {
         const unit = Number(i.unitPrice);
         const qty = Number(i.quantity);
+        const lineTotal = Number(i.lineTotal || (unit * qty)); // 👈 KORISTI lineTotal AKO POSTOJI
 
         if (!i.perfumeId || qty <= 0 || unit <= 0) {
-          throw new Error("Nevalidna stavka računa.");
+          throw new Error(`Nevalidna stavka računa: ${JSON.stringify(i)}`);
         }
 
         return Object.assign(new FiscalReceiptItem(), {
@@ -32,15 +40,22 @@ export class FiscalReceiptService implements IFiscalReceiptService {
           perfumeName: i.perfumeName,
           quantity: qty,
           unitPrice: unit,
-          lineTotal: Number((unit * qty).toFixed(2)),
+          lineTotal: Number(lineTotal.toFixed(2)),
         });
       });
 
       const ukupnoStavki = items.length;
-      const ukupnaKolicina = items.reduce((s: number, x: FiscalReceiptItem) => s + x.quantity, 0);
+      const ukupnaKolicina = items.reduce((s, x) => s + x.quantity, 0);
       const iznosZaNaplatu = Number(
-        items.reduce((s: number, x: FiscalReceiptItem) => s + Number(x.lineTotal), 0).toFixed(2)
+        items.reduce((s, x) => s + Number(x.lineTotal), 0).toFixed(2)
       );
+
+      console.log("[FiscalReceiptService] Creating receipt with:", {
+        brojRacuna: data.brojRacuna,
+        ukupnoStavki,
+        ukupnaKolicina,
+        iznosZaNaplatu
+      });
 
       const receipt: FiscalReceipt = this.repo.create({
         brojRacuna: data.brojRacuna,
@@ -54,6 +69,8 @@ export class FiscalReceiptService implements IFiscalReceiptService {
 
       const saved = await this.repo.save(receipt);
 
+      console.log("[FiscalReceiptService] Receipt saved successfully:", saved.brojRacuna);
+
       await this.auditing.log(
         AuditLogType.INFO,
         `[ANALYTICS] Kreiran fiskalni račun ${saved.brojRacuna}`
@@ -61,6 +78,8 @@ export class FiscalReceiptService implements IFiscalReceiptService {
 
       return this.toDTO(saved);
     } catch (err: any) {
+      console.error("[FiscalReceiptService] Error:", err);
+      
       await this.auditing.log(
         AuditLogType.ERROR,
         `[ANALYTICS] Greška pri kreiranju fiskalnog računa: ${err?.message ?? "unknown"}`

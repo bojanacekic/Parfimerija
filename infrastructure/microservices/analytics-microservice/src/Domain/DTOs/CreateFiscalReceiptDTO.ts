@@ -3,12 +3,12 @@ export type CreateFiscalReceiptItemDTO = {
   perfumeName: string;
   quantity: number;
   unitPrice: number;
+  lineTotal: number;
 };
 
 export class CreateFiscalReceiptDTO {
   brojRacuna!: string;
   tipProdaje!: string;
   nacinPlacanja!: string;
-
   items!: CreateFiscalReceiptItemDTO[];
 }
