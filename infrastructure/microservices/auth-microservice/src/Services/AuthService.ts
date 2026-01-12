@@ -10,6 +10,7 @@ import { AuthProvider } from "../Domain/enums/AuthProvider";
 import { IAuditingService } from "../Domain/services/IAuditingService";
 import { AuditLogType } from "../Domain/enums/AuditLogType";
 import { UserRole } from "../Domain/enums/UserRole";
+import { UsernameHelper } from "../Domain/helpers/UsernameHelper"; // ← DODATO
 
 export class AuthService implements IAuthService {
   private readonly saltRounds: number = parseInt(
@@ -19,7 +20,8 @@ export class AuthService implements IAuthService {
 
   constructor(
     private userRepository: Repository<User>,
-    private auditingService: IAuditingService) {}
+    private auditingService: IAuditingService
+  ) {}
 
   /**
    * LOCAL login (username + password)
@@ -29,23 +31,29 @@ export class AuthService implements IAuthService {
       where: { username: data.username },
     });
 
-
-       if (!user || !user.password) {
-      await this.auditingService.log(AuditLogType.WARNING, `Failed login attempt for username: ${data.username}`);
-      return { authenificated: false }; 
-    }
-
-    const passwordMatches = await bcrypt.compare(
-      data.password,
-      user.password
-    );
-
-    if (!passwordMatches) {
-      await this.auditingService.log(AuditLogType.WARNING, `Failed login attempt for username: ${data.username}`);
+    if (!user || !user.password) {
+      await this.auditingService.log(
+        AuditLogType.WARNING,
+        `Failed login attempt for username: ${data.username}`
+      );
       return { authenificated: false };
     }
 
-    await this.auditingService.log(AuditLogType.INFO, `User logged in: ${user.username}`);
+    const passwordMatches = await bcrypt.compare(data.password, user.password);
+
+    if (!passwordMatches) {
+      await this.auditingService.log(
+        AuditLogType.WARNING,
+        `Failed login attempt for username: ${data.username}`
+      );
+      return { authenificated: false };
+    }
+
+    await this.auditingService.log(
+      AuditLogType.INFO,
+      `User logged in: ${user.username}`
+    );
+    
     return {
       authenificated: true,
       userData: {
@@ -61,7 +69,10 @@ export class AuthService implements IAuthService {
    */
   async register(data: RegistrationUserDTO): Promise<AuthResponseType> {
     if (!data.password) {
-       await this.auditingService.log(AuditLogType.ERROR,  `Registration failed: No password provided for username: ${data.username}`);
+      await this.auditingService.log(
+        AuditLogType.ERROR,
+        `Registration failed: No password provided for username: ${data.username}`
+      );
       return { authenificated: false };
     }
 
@@ -70,14 +81,14 @@ export class AuthService implements IAuthService {
     });
 
     if (existingUser) {
-       await this.auditingService.log(AuditLogType.ERROR, `Registration failed: Username or email already exists: ${data.username}`);
+      await this.auditingService.log(
+        AuditLogType.ERROR,
+        `Registration failed: Username or email already exists: ${data.username}`
+      );
       return { authenificated: false };
     }
 
-    const hashedPassword = await bcrypt.hash(
-      data.password,
-      this.saltRounds
-    );
+    const hashedPassword = await bcrypt.hash(data.password, this.saltRounds);
 
     const newUser = this.userRepository.create({
       username: data.username,
@@ -93,7 +104,10 @@ export class AuthService implements IAuthService {
 
     const savedUser = await this.userRepository.save(newUser);
 
-    await this.auditingService.log(AuditLogType.INFO, `New user registered: ${savedUser.username}`);
+    await this.auditingService.log(
+      AuditLogType.INFO,
+      `New user registered: ${savedUser.username}`
+    );
 
     return {
       authenificated: true,
@@ -109,7 +123,6 @@ export class AuthService implements IAuthService {
    * OAuth login/register (Google / GitHub)
    */
   async oauthLogin(data: OAuthUserDTO): Promise<AuthResponseType> {
-    // 1) Try to find user by provider + providerId
     let user = await this.userRepository.findOne({
       where: {
         authProvider: data.provider,
@@ -117,7 +130,6 @@ export class AuthService implements IAuthService {
       },
     });
 
-    // 2) If not found, try to link by email
     if (!user) {
       user = await this.userRepository.findOne({
         where: { email: data.email },
@@ -131,24 +143,20 @@ export class AuthService implements IAuthService {
           user.profileImage = data.profileImage;
         }
         user = await this.userRepository.save(user);
-        await this.auditingService.log(AuditLogType.INFO, `OAuth linked to existing user: ${user.username}`);
+        await this.auditingService.log(
+          AuditLogType.INFO,
+          `OAuth linked to existing user: ${user.username}`
+        );
       } else {
+        const baseUsername = data.username || data.email.split("@")[0];
+        const finalUsername = await UsernameHelper.generateUniqueUsername(
+          this.userRepository,
+          baseUsername,
+          data.provider
+        );
 
-        let safeUsername = data.username || data.email.split("@")[0];
-safeUsername = safeUsername + "_" + data.provider.toLowerCase();
-
-// Proveri jedinstvenost
-let finalUsername = safeUsername;
-const exists = await this.userRepository.findOne({ where: { username: finalUsername } });
-if (exists) {
-  finalUsername = safeUsername + "_" + Date.now();
-}
- // Create new OAuth user
-user = this.userRepository.create({
-  username: finalUsername, // ✅ Koristi jedinstveni username
-       
-        
-          
+        user = this.userRepository.create({
+          username: finalUsername,
           email: data.email,
           password: null,
           profileImage: data.profileImage ?? null,
@@ -156,16 +164,21 @@ user = this.userRepository.create({
           lastName: data.lastName ?? null,
           authProvider: data.provider,
           providerId: data.providerId,
-          role: UserRole.SELLER
+          role: UserRole.SELLER,
         });
 
         user = await this.userRepository.save(user);
 
-        await this.auditingService.log(AuditLogType.INFO, `New OAuth user created: ${user.username}`);
+        await this.auditingService.log(
+          AuditLogType.INFO,
+          `New OAuth user created: ${user.username}`
+        );
       }
-    }
-    else {
-      await this.auditingService.log(AuditLogType.INFO, `OAuth login for user: ${user.username}`);
+    } else {
+      await this.auditingService.log(
+        AuditLogType.INFO,
+        `OAuth login for user: ${user.username}`
+      );
     }
 
     return {
