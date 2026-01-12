@@ -47,7 +47,7 @@ function App() {
       <Route
         path="/dashboard"
         element={
-          <ProtectedRoute requiredRole="admin,user,seller">
+          <ProtectedRoute requiredRole="admin,sales_manager,seller">
             <DashboardPage />
           </ProtectedRoute>
         }
