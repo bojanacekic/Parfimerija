@@ -46,7 +46,7 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
     if (!token) return;
     setLoading(true);
     try {
-      const [s, tRaw, top, rev, reps] = await Promise.all([
+      const [s, t, top, rev, reps] = await Promise.all([
         analyticsAPI.getSummary(token, period),
         analyticsAPI.getTrend(token),
         analyticsAPI.getTop10(token),
@@ -54,36 +54,41 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
         analyticsAPI.getReports(token),
       ]);
 
-      // ✅ Normalizacija trend-a:
-      // backend često vraća { label, quantity, revenue }
-      // a UI očekuje { label, prodato, zarada }
-      const normalizedTrend: SalesTrendDTO[] = (Array.isArray(tRaw) ? tRaw : []).map(
-        (x: any) => ({
-          label: x?.label ?? "",
-          prodato: Number.isFinite(x?.prodato)
-            ? Number(x.prodato)
-            : Number.isFinite(x?.quantity)
-            ? Number(x.quantity)
-            : 0,
-          zarada: Number.isFinite(x?.zarada)
-            ? Number(x.zarada)
-            : Number.isFinite(x?.revenue)
-            ? Number(x.revenue)
-            : 0,
-        })
-      );
+      // SUMMARY: backend vraća totalReceipts/totalQuantity/totalRevenue
+      const mappedSummary: any = s
+        ? {
+            period: (s as any).period,
+            totalReceipts: (s as any).totalReceipts,
+            totalQuantity: (s as any).totalQuantity,
+            totalRevenue: (s as any).totalRevenue,
+          }
+        : null;
 
-      // ✅ Top10 revenue:
-      // backend često vraća { revenue: number } umjesto { ukupno: number }
-      const revenueValue =
-        (rev as any)?.ukupno ??
-        (rev as any)?.revenue ??
-        (typeof rev === "number" ? rev : null);
+      // TREND: backend vraća revenue/quantity -> UI očekuje zarada/prodato
+      const mappedTrend: any[] = Array.isArray(t)
+        ? t.map((x: any) => ({
+            label: x.label,
+            prodato: Number(x.quantity) || 0,
+            zarada: Number(x.revenue) || 0,
+          }))
+        : [];
 
-      setSummary(s);
-      setTrend(normalizedTrend);
-      setTop10(top);
-      setTop10Revenue(revenueValue ?? null);
+      // TOP10: backend vraća perfumeName/totalQuantity/totalRevenue -> UI očekuje naziv/kolicina/zarada
+      const mappedTop10: any[] = Array.isArray(top)
+        ? top.map((x: any) => ({
+            naziv: x.perfumeName,
+            kolicina: Number(x.totalQuantity) || 0,
+            zarada: Number(x.totalRevenue) || 0,
+          }))
+        : [];
+
+      setSummary(mappedSummary);
+      setTrend(mappedTrend as any);
+      setTop10(mappedTop10 as any);
+
+      // revenue endpoint vraća { revenue: number }
+      setTop10Revenue(Number((rev as any)?.revenue) || null);
+
       setReports(reps);
     } finally {
       setLoading(false);
@@ -190,14 +195,8 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
           </div>
         </div>
 
-        <Top10Table
-          title="Top10 prihod"
-          data={top10.map((x: any) => ({
-            naziv: x?.naziv ?? x?.perfumeName ?? x?.name ?? "—",
-            kolicina: Number.isFinite(x?.kolicina) ? x.kolicina : Number.isFinite(x?.quantity) ? x.quantity : 0,
-            zarada: Number.isFinite(x?.zarada) ? x.zarada : Number.isFinite(x?.revenue) ? x.revenue : 0,
-          }))}
-        />
+        {/* FIX: Top10Table traži title + data (ne items) */}
+        <Top10Table title="Top10 prihod" data={top10 as any} />
       </div>
 
       <div style={{ marginTop: 12 }}>
