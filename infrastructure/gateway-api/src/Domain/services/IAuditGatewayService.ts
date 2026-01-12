@@ -1,6 +1,7 @@
-import { CreateAuditLogDTO } from "../DTOs/CreateAuditLogDTO";
-import { UpdateAuditLogDTO } from "../DTOs/UpdateAuditLogDTO";
-import { AuditLogDTO } from "../DTOs/AuditDTO";
+
+import { AuditLogDTO } from "../DTOs/AuditDTOs/AuditDTO";
+import { CreateAuditLogDTO } from "../DTOs/AuditDTOs/CreateAuditLogDTO";
+import { UpdateAuditLogDTO } from "../DTOs/AuditDTOs/UpdateAuditLogDTO";
 
 export interface IAuditGatewayService {
   getAll(token?: string): Promise<AuditLogDTO[]>;
