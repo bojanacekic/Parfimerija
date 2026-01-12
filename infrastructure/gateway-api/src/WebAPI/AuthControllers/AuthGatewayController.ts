@@ -1,15 +1,13 @@
 import { Request, Response, Router } from "express";
 import axios from "axios";
-import { IGatewayService } from "../Domain/services/IGatewayService";
-import { LoginUserDTO } from "../Domain/DTOs/LoginUserDTO";
-import { RegistrationUserDTO } from "../Domain/DTOs/RegistrationUserDTO";
-import { authenticate } from "../Middlewares/authentification/AuthMiddleware";
-import { authorize } from "../Middlewares/authorization/AuthorizeMiddleware";
+import { LoginUserDTO } from "../../Domain/DTOs/AuthDTOs/LoginUserDTO";
+import { IAuthGatewayService } from "../../Domain/services/IAuthGatewayService";
+import { RegistrationUserDTO } from "../../Domain/DTOs/AuthDTOs/RegistrationUserDTO";
 
-export class GatewayController {
+export class AuthGatewayController {
   private readonly router: Router;
 
-  constructor(private readonly gatewayService: IGatewayService) {
+  constructor(private readonly authService: IAuthGatewayService) {
     this.router = Router();
     this.initializeRoutes();
   }
@@ -28,23 +26,6 @@ export class GatewayController {
     // OAuth callback (from provider)
     this.router.get("/auth/oauth/google/callback", this.oauthGoogleCallback.bind(this));
     this.router.get("/auth/oauth/github/callback", this.oauthGithubCallback.bind(this));
-
-    // ==================
-    // USER ROUTES
-    // ==================
-    this.router.get(
-      "/users", 
-      authenticate, 
-      authorize("ADMIN"), 
-      this.getAllUsers.bind(this)
-    );
-    
-    this.router.get(
-      "/users/:id", 
-      authenticate, 
-      authorize("ADMIN", "SELLER", "SALES_MANAGER"), 
-      this.getUserById.bind(this)
-    );
   }
 
   // ==========================================
@@ -54,7 +35,7 @@ export class GatewayController {
   private async login(req: Request, res: Response): Promise<void> {
     try {
       const data: LoginUserDTO = req.body;
-      const result = await this.gatewayService.login(data);
+      const result = await this.authService.login(data);
       res.status(200).json(result);
     } catch (err) {
       console.error("Login error:", err);
@@ -68,7 +49,7 @@ export class GatewayController {
   private async register(req: Request, res: Response): Promise<void> {
     try {
       const data: RegistrationUserDTO = req.body;
-      const result = await this.gatewayService.register(data);
+      const result = await this.authService.register(data);
       res.status(200).json(result);
     } catch (err) {
       console.error("Register error:", err);
@@ -85,7 +66,7 @@ export class GatewayController {
 
   private async oauthGoogleStart(_req: Request, res: Response): Promise<void> {
     try {
-      const url = this.gatewayService.getGoogleOAuthStartUrl();
+      const url = this.authService.getGoogleOAuthStartUrl();
       console.log("Gateway: Redirecting to Google OAuth:", url);
       res.redirect(url);
     } catch (err) {
@@ -99,7 +80,7 @@ export class GatewayController {
 
   private async oauthGithubStart(_req: Request, res: Response): Promise<void> {
     try {
-      const url = this.gatewayService.getGithubOAuthStartUrl();
+      const url = this.authService.getGithubOAuthStartUrl();
       console.log("Gateway: Redirecting to GitHub OAuth:", url);
       res.redirect(url);
     } catch (err) {
@@ -130,7 +111,6 @@ export class GatewayController {
 
       console.log("Gateway: Google OAuth callback received, code:", code.substring(0, 10) + "...");
 
-      // ✅ Forward code to Auth microservice
       const response = await axios.get(
         `${process.env.AUTH_SERVICE_API}/auth/oauth/google/callback`,
         {
@@ -145,7 +125,6 @@ export class GatewayController {
 
       console.log("Gateway: Auth service response status:", response.status);
 
-      // ✅ If Auth service returns JSON with token
       if (response.data && response.data.token) {
         const clientRedirect = process.env.CLIENT_REDIRECT_URL!;
         const url = new URL(clientRedirect);
@@ -156,7 +135,6 @@ export class GatewayController {
         return;
       }
 
-      // ✅ If Auth service returns a redirect (302)
       if (response.status === 302 && response.headers.location) {
         console.log("Gateway: Forwarding Auth service redirect");
         res.redirect(response.headers.location);
@@ -195,7 +173,6 @@ export class GatewayController {
 
       console.log("Gateway: GitHub OAuth callback received, code:", code.substring(0, 10) + "...");
 
-      // ✅ Forward code to Auth microservice
       const response = await axios.get(
         `${process.env.AUTH_SERVICE_API}/auth/oauth/github/callback`,
         {
@@ -210,7 +187,6 @@ export class GatewayController {
 
       console.log("Gateway: Auth service response status:", response.status);
 
-      // ✅ If Auth service returns JSON with token
       if (response.data && response.data.token) {
         const clientRedirect = process.env.CLIENT_REDIRECT_URL!;
         const url = new URL(clientRedirect);
@@ -221,7 +197,6 @@ export class GatewayController {
         return;
       }
 
-      // ✅ If Auth service returns a redirect (302)
       if (response.status === 302 && response.headers.location) {
         console.log("Gateway: Forwarding Auth service redirect");
         res.redirect(response.headers.location);
@@ -240,49 +215,6 @@ export class GatewayController {
         success: false, 
         message: "OAuth callback failed",
         error: process.env.NODE_ENV === 'development' ? error.message : undefined
-      });
-    }
-  }
-
-  // ==========================================
-  // USERS
-  // ==========================================
-
-  private async getAllUsers(req: Request, res: Response): Promise<void> {
-    try {
-      const users = await this.gatewayService.getAllUsers();
-      res.status(200).json(users);
-    } catch (err) {
-      console.error("Get all users error:", err);
-      res.status(500).json({ 
-        message: (err as Error).message 
-      });
-    }
-  }
-
-  private async getUserById(req: Request, res: Response): Promise<void> {
-    try {
-      const id = parseInt(req.params.id, 10);
-      
-      if (isNaN(id)) {
-        res.status(400).json({ message: "Invalid user ID" });
-        return;
-      }
-      
-      // ✅ Admin can see any user, others can only see themselves
-      if (req.user?.role !== "ADMIN" && req.user?.id !== id) {
-        res.status(403).json({ 
-          message: "Forbidden: You can only access your own data" 
-        });
-        return;
-      }
-
-      const user = await this.gatewayService.getUserById(id);
-      res.status(200).json(user);
-    } catch (err) {
-      console.error("Get user by ID error:", err);
-      res.status(404).json({ 
-        message: (err as Error).message 
       });
     }
   }

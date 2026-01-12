@@ -2,10 +2,6 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 
-import { IGatewayService } from "./Domain/services/IGatewayService";
-import { GatewayService } from "./Services/GatewayService";
-import { GatewayController } from "./WebAPI/GatewayController";
-
 import { AuditGatewayService } from "./Services/AuditServices/AuditGatewayService";
 import { AuditController } from "./WebAPI/AuditControllers/AuditController";
 
@@ -26,6 +22,10 @@ import { AnalyticsGatewayController } from "./WebAPI/AnalyticsGatewayController"
 
 import { PerformanceGatewayService } from "./Services/PerformanceGatewayService";
 import { PerformanceGatewayController } from "./WebAPI/PerformanceGatewayController";
+import { AuthGatewayService } from "./Services/AuthServices/AuthGatewayService";
+import { UserGatewayService } from "./Services/UserServices/UserGatewayService";
+import { AuthGatewayController } from "./WebAPI/AuthControllers/AuthGatewayController";
+import { UserGatewayController } from "./WebAPI/UserControllers/UserGatewayController";
 
 dotenv.config({ quiet: true });
 
@@ -71,7 +71,8 @@ app.get("/__debug", (_req, res) => {
   });
 });
 
-const gatewayService: IGatewayService = new GatewayService();
+const authGatewayService = new AuthGatewayService();
+const userGatewayService = new UserGatewayService();
 const auditGatewayService = new AuditGatewayService();
 const productionGatewayService = new ProductionGatewayService();
 const processingGatewayService = new ProcessingGatewayService();
@@ -80,7 +81,8 @@ const salesGatewayService = new SalesGatewayService();
 const analyticsGatewayService = new AnalyticsGatewayService();
 const performanceGatewayService = new PerformanceGatewayService();
 
-const gatewayController = new GatewayController(gatewayService);
+const authController = new AuthGatewayController(authGatewayService);
+const userController = new UserGatewayController(userGatewayService);
 const auditController = new AuditController(auditGatewayService);
 const productionController = new ProductionGateWayController(productionGatewayService);
 const processingController = new ProcessingGatewayController(processingGatewayService);
@@ -90,7 +92,8 @@ const analyticsController = new AnalyticsGatewayController(analyticsGatewayServi
 const performanceController = new PerformanceGatewayController(performanceGatewayService);
 
 app.use("/api/v1/processing", processingController.getRouter());
-app.use("/api/v1", gatewayController.getRouter());
+app.use('/api/v1', authController.getRouter());
+app.use('/api/v1', userController.getRouter());
 app.use("/api/v1", auditController.getRouter());
 app.use("/api/v1", productionController.getRouter());
 app.use("/api/v1", storageController.getRouter());
