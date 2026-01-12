@@ -46,7 +46,7 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
     if (!token) return;
     setLoading(true);
     try {
-      const [s, t, top, rev, reps] = await Promise.all([
+      const [s, tRaw, top, rev, reps] = await Promise.all([
         analyticsAPI.getSummary(token, period),
         analyticsAPI.getTrend(token),
         analyticsAPI.getTop10(token),
@@ -54,10 +54,36 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
         analyticsAPI.getReports(token),
       ]);
 
+      // ✅ Normalizacija trend-a:
+      // backend često vraća { label, quantity, revenue }
+      // a UI očekuje { label, prodato, zarada }
+      const normalizedTrend: SalesTrendDTO[] = (Array.isArray(tRaw) ? tRaw : []).map(
+        (x: any) => ({
+          label: x?.label ?? "",
+          prodato: Number.isFinite(x?.prodato)
+            ? Number(x.prodato)
+            : Number.isFinite(x?.quantity)
+            ? Number(x.quantity)
+            : 0,
+          zarada: Number.isFinite(x?.zarada)
+            ? Number(x.zarada)
+            : Number.isFinite(x?.revenue)
+            ? Number(x.revenue)
+            : 0,
+        })
+      );
+
+      // ✅ Top10 revenue:
+      // backend često vraća { revenue: number } umjesto { ukupno: number }
+      const revenueValue =
+        (rev as any)?.ukupno ??
+        (rev as any)?.revenue ??
+        (typeof rev === "number" ? rev : null);
+
       setSummary(s);
-      setTrend(t);
+      setTrend(normalizedTrend);
       setTop10(top);
-      setTop10Revenue(rev?.ukupno ?? null);
+      setTop10Revenue(revenueValue ?? null);
       setReports(reps);
     } finally {
       setLoading(false);
@@ -164,7 +190,14 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
           </div>
         </div>
 
-        <Top10Table items={top10} />
+        <Top10Table
+          title="Top10 prihod"
+          data={top10.map((x: any) => ({
+            naziv: x?.naziv ?? x?.perfumeName ?? x?.name ?? "—",
+            kolicina: Number.isFinite(x?.kolicina) ? x.kolicina : Number.isFinite(x?.quantity) ? x.quantity : 0,
+            zarada: Number.isFinite(x?.zarada) ? x.zarada : Number.isFinite(x?.revenue) ? x.revenue : 0,
+          }))}
+        />
       </div>
 
       <div style={{ marginTop: 12 }}>
