@@ -5,19 +5,19 @@ export interface FiscalReceiptDTO {
   brojRacuna: string;
   tipProdaje: SaleType;
   nacinPlacanja: PaymentMethod;
-  stavke: Array<{
-    parfemId: number;
-    nazivParfema: string;
-    kolicina: number;
-    cenaPoKomadu: number;
-    ukupno: number;
+  items: Array<{
+    perfumeId: number;
+    perfumeName: string;
+    quantity: number;
+    unitPrice: number;
+    lineTotal: number;
   }>;
   ukupnoStavki: number;
   ukupnaKolicina: number;
   iznosZaNaplatu: number;
-  prodavac?: string;
   createdAt: string;
 }
+
 
 export interface CreateReceiptRequestDTO {
   tipProdaje: SaleType;

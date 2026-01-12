@@ -1,7 +1,11 @@
 import { IAuditingService } from "../Domain/services/IAuditingService";
 import { AuditLogType } from "../Domain/enums/AuditLogType";
 import { StorageClient } from "./StorageClient";
-import { AnalyticsClient, CreateReceiptRequestDTO, FiscalReceiptDTO } from "./AnalyticsClient";
+import {
+  AnalyticsClient,
+  CreateReceiptRequestDTO,
+  FiscalReceiptDTO,
+} from "./AnalyticsClient";
 import { CheckoutRequestDTO } from "../Domain/DTOs/CheckoutRequestDTO";
 import { ISalesService } from "../Domain/services/ISalesService";
 import { CatalogService } from "./CatalogService";
@@ -24,174 +28,114 @@ export class SalesService implements ISalesService {
   ) {}
 
   async checkout(
-    dto: CheckoutRequestDTO, 
+    dto: CheckoutRequestDTO,
     userRole: string
   ): Promise<CheckoutResponseDTO> {
-    const startTime = Date.now();
-    
     await this.auditing.log(
-      AuditLogType.INFO, 
-      `[Sales] Checkout initiated by ${userRole} with ${dto.items.length} items`
+      AuditLogType.INFO,
+      `[Sales] Checkout initiated by ${userRole}`
     );
 
-    try {
-      const catalog = await this.catalogService.getCatalog();
-      
-      for (const item of dto.items) {
-        const perfume = catalog.find(p => p.id === item.parfemId);
-        
-        if (!perfume) {
-          await this.auditing.log(
-            AuditLogType.ERROR, 
-            `[Sales] Perfume not found in catalog: ID ${item.parfemId}`
-          );
-          return {
-            success: false,
-            message: `Parfem sa ID ${item.parfemId} nije pronađen u katalogu`
-          };
-        }
+    const catalog = await this.catalogService.getCatalog();
 
-        if (perfume.dostupno < item.kolicina) {
-          await this.auditing.log(
-            AuditLogType.WARNING, 
-            `[Sales] Insufficient stock for ${perfume.naziv}: requested ${item.kolicina}, available ${perfume.dostupno}`
-          );
-          return {
-            success: false,
-            message: `Nedovoljna količina parfema ${perfume.naziv}. Dostupno: ${perfume.dostupno}, traženo: ${item.kolicina}`
-          };
-        }
-      }
+    for (const item of dto.items) {
+      const perfume = catalog.find((p) => p.id === item.parfemId);
 
-      const ukupnaKolicina = dto.items.reduce((sum, item) => sum + item.kolicina, 0);
-      const PARFEMA_PO_AMBALAZI = 10;
-      const brojAmbalaza = Math.ceil(ukupnaKolicina / PARFEMA_PO_AMBALAZI);
-
-      await this.auditing.log(
-        AuditLogType.INFO, 
-        `[Sales] Calculated: ${ukupnaKolicina} perfumes, ${brojAmbalaza} packages needed`
-      );
-
-      const storageRes = await this.storageClient.sendPackages(brojAmbalaza, userRole);
-
-      if (!storageRes.success) {
-        await this.auditing.log(
-          AuditLogType.ERROR, 
-          `[Sales] Storage request failed: ${storageRes.message}`
-        );
+      if (!perfume) {
         return {
           success: false,
-          message: storageRes.message || "Greška pri slanju ambalаža iz skladišta"
+          message: `Parfem sa ID ${item.parfemId} nije pronađen`,
         };
       }
 
-      const receivedPackages = Array.isArray(storageRes.data) ? storageRes.data : [];
-      
-      await this.auditing.log(
-        AuditLogType.INFO, 
-        `[Sales] Received ${receivedPackages.length} packages from warehouse`
-      );
-
-      const parfemiIds: number[] = [];
-      
-      for (const pkg of receivedPackages) {
-        try {
-          const ids = JSON.parse(pkg.parfemiIds || "[]");
-          parfemiIds.push(...ids);
-        } catch (error) {
-          await this.auditing.log(
-            AuditLogType.WARNING, 
-            `[Sales] Failed to parse perfume IDs from package ${pkg.id}`
-          );
-        }
-      }
-
-      await this.auditing.log(
-        AuditLogType.INFO, 
-        `[Sales] Unpacked ${parfemiIds.length} perfumes from ${receivedPackages.length} packages`
-      );
-
-      if (parfemiIds.length < ukupnaKolicina) {
-        await this.auditing.log(
-          AuditLogType.WARNING, 
-          `[Sales] Insufficient perfumes: needed ${ukupnaKolicina}, got ${parfemiIds.length}`
-        );
+      if (perfume.dostupno < item.kolicina) {
         return {
           success: false,
-          message: `Nedovoljno parfema u ambalаžama. Potrebno: ${ukupnaKolicina}, dobijeno: ${parfemiIds.length}`
+          message: `Nedovoljna količina parfema ${perfume.naziv}`,
         };
       }
+    }
 
-      const receiptRequest: CreateReceiptRequestDTO = {
-        tipProdaje: dto.tipProdaje,
-        nacinPlacanja: dto.nacinPlacanja,
-        items: dto.items,
-        prodavac: userRole
-      };
+    const ukupnaKolicina = dto.items.reduce(
+      (sum, item) => sum + item.kolicina,
+      0
+    );
 
-      const analyticsRes = await this.analyticsClient.createFiscalReceipt(receiptRequest);
+    const PARFEMA_PO_AMBALAZI = 10;
+    const brojAmbalaza = Math.ceil(
+      ukupnaKolicina / PARFEMA_PO_AMBALAZI
+    );
 
-      if (!analyticsRes.success || !analyticsRes.data) {
-        await this.auditing.log(
-          AuditLogType.ERROR, 
-          `[Sales] Analytics service failed: ${analyticsRes.message}`
-        );
-        return {
-          success: false,
-          message: analyticsRes.message || "Greška pri kreiranju fiskalnog računa"
-        };
-      }
+    const storageRes = await this.storageClient.sendPackages(
+      brojAmbalaza,
+      userRole
+    );
 
-      const duration = Date.now() - startTime;
-      await this.auditing.log(
-        AuditLogType.INFO, 
-        `[Sales] Checkout completed successfully in ${duration}ms. Receipt: ${analyticsRes.data.brojRacuna}`
-      );
-
-      return {
-        success: true,
-        requestedPackages: brojAmbalaza,
-        receivedPackages: receivedPackages.length,
-        unpackedPerfumes: parfemiIds.length,
-        receipt: analyticsRes.data
-      };
-
-    } catch (error) {
-      const errorMsg = error instanceof Error ? error.message : "Unknown error";
-      
-      await this.auditing.log(
-        AuditLogType.ERROR, 
-        `[Sales] Checkout failed with exception: ${errorMsg}`
-      );
-
+    if (!storageRes.success) {
       return {
         success: false,
-        message: `Greška tokom checkout procesa: ${errorMsg}`
+        message:
+          storageRes.message ||
+          "Greška pri slanju ambalaža iz skladišta",
       };
     }
+
+    const receivedPackages = Array.isArray(storageRes.data)
+      ? storageRes.data
+      : [];
+
+    const unpackedPerfumes =
+      receivedPackages.length * PARFEMA_PO_AMBALAZI;
+
+    const receiptRequest: CreateReceiptRequestDTO = {
+      tipProdaje: dto.tipProdaje,
+      nacinPlacanja: dto.nacinPlacanja,
+      items: dto.items,
+      prodavac: userRole,
+    };
+
+    const analyticsRes =
+      await this.analyticsClient.createFiscalReceipt(
+        receiptRequest
+      );
+
+    const receipt: FiscalReceiptDTO | undefined =
+      analyticsRes.success && analyticsRes.data
+        ? analyticsRes.data
+        : undefined;
+
+    if (!receipt) {
+      await this.auditing.log(
+        AuditLogType.WARNING,
+        `[Sales] Analytics unavailable – checkout completed without receipt`
+      );
+    }
+
+    await this.auditing.log(
+      AuditLogType.INFO,
+      `[Sales] Checkout completed successfully`
+    );
+
+    return {
+      success: true,
+      requestedPackages: brojAmbalaza,
+      receivedPackages: receivedPackages.length,
+      unpackedPerfumes,
+      receipt,
+    };
   }
 
   async getAllReceipts(): Promise<FiscalReceiptDTO[]> {
     const result = await this.analyticsClient.getAllReceipts();
-    
-    if (!result.success || !result.data) {
-      await this.auditing.log(
-        AuditLogType.ERROR, 
-        `[Sales] Failed to fetch receipts: ${result.message}`
-      );
-      return [];
-    }
-
+    if (!result.success || !result.data) return [];
     return result.data;
   }
 
-  async getReceiptById(id: number): Promise<FiscalReceiptDTO | null> {
+  async getReceiptById(
+    id: number
+  ): Promise<FiscalReceiptDTO | null> {
     const result = await this.analyticsClient.getReceiptById(id);
-    
-    if (!result.success || !result.data) {
-      return null;
-    }
-
+    if (!result.success || !result.data) return null;
     return result.data;
   }
 }
