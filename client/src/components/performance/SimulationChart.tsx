@@ -14,17 +14,22 @@ export const SimulationChart: React.FC<Props> = ({ details }) => {
   const height = 200;
   const padding = 20;
 
-  const maxValue = Math.max(...details.map((d) => d.vreme));
+  const maxValue = Math.max(
+    ...details.map((d) => Number(d.vreme) || 0),
+    1
+  );
 
   const points = details.map((d, i) => {
     const x =
       padding +
-      (i / (details.length - 1)) * (width - padding * 2);
+      (details.length === 1
+        ? 0
+        : (i / (details.length - 1)) * (width - padding * 2));
 
     const y =
       height -
       padding -
-      (d.vreme / maxValue) * (height - padding * 2);
+      (Number(d.vreme) / maxValue) * (height - padding * 2);
 
     return `${x},${y}`;
   });
@@ -37,6 +42,24 @@ export const SimulationChart: React.FC<Props> = ({ details }) => {
         strokeWidth="2"
         points={points.join(" ")}
       />
+
+      {details.map((d, i) => {
+        const x =
+          padding +
+          (details.length === 1
+            ? 0
+            : (i / (details.length - 1)) * (width - padding * 2));
+
+        const y =
+          height -
+          padding -
+          (Number(d.vreme) / maxValue) * (height - padding * 2);
+
+        return <circle key={i} cx={x} cy={y} r={3} fill="#ef4444" />;
+      })}
+
     </svg>
+
+
   );
 };
