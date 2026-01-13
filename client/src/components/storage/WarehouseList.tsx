@@ -1,26 +1,36 @@
 import React, { useMemo, useState } from "react";
 import { WarehouseDTO } from "../../models/storage/WarehouseDTO";
+import { PackageDTO } from "../../models/storage/PackageDTO";
 
 interface WarehouseListProps {
   warehouses: WarehouseDTO[];
+  packages: PackageDTO[];
   isLoading?: boolean;
   onView?: (warehouse: WarehouseDTO) => void;
   onEdit?: (warehouse: WarehouseDTO) => void;
   onDelete?: (id: number) => void;
-  onCheckCapacity?: (id: number) => void;
 }
 
 export const WarehouseList: React.FC<WarehouseListProps> = ({
   warehouses,
+  packages,
   isLoading,
   onView,
   onEdit,
   onDelete,
-  onCheckCapacity,
 }) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState<"naziv" | "lokacija" | "kapacitet">("naziv");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+
+  // Računanje broja ambalaža po skladištu
+  const warehouseCapacities = useMemo(() => {
+    const capacities: Record<number, number> = {};
+    packages.forEach(pkg => {
+      capacities[pkg.skladisteId] = (capacities[pkg.skladisteId] || 0) + 1;
+    });
+    return capacities;
+  }, [packages]);
 
   const filteredAndSortedWarehouses = useMemo(() => {
     let filtered = warehouses;
@@ -55,6 +65,14 @@ export const WarehouseList: React.FC<WarehouseListProps> = ({
       setSortBy(column);
       setSortOrder("asc");
     }
+  };
+
+  // Funkcija za boju kapaciteta
+  const getCapacityColor = (current: number, max: number) => {
+    const percentage = (current / max) * 100;
+    if (percentage >= 90) return "#ef5350"; // Crvena
+    if (percentage >= 70) return "#ffa726"; // Narandžasta
+    return "#66bb6a"; // Zelena
   };
 
   if (isLoading) {
@@ -163,9 +181,19 @@ export const WarehouseList: React.FC<WarehouseListProps> = ({
               <th
                 style={{
                   padding: "12px 16px",
+                  textAlign: "left",
+                  fontWeight: 700,
+                  width: "160px",
+                }}
+              >
+                Kapacitet
+              </th>
+              <th
+                style={{
+                  padding: "12px 16px",
                   textAlign: "center",
                   fontWeight: 700,
-                  width: "320px",
+                  width: "220px",
                 }}
               >
                 Akcije
@@ -176,7 +204,7 @@ export const WarehouseList: React.FC<WarehouseListProps> = ({
             {filteredAndSortedWarehouses.length === 0 ? (
               <tr>
                 <td
-                  colSpan={5}
+                  colSpan={6}
                   style={{
                     textAlign: "center",
                     padding: "40px",
@@ -188,91 +216,128 @@ export const WarehouseList: React.FC<WarehouseListProps> = ({
                 </td>
               </tr>
             ) : (
-              filteredAndSortedWarehouses.map((warehouse, index) => (
-                <tr
-                  key={warehouse.id}
-                  style={{
-                    borderBottom:
-                      index < filteredAndSortedWarehouses.length - 1
-                        ? "1px solid rgba(255, 255, 255, 0.05)"
-                        : "none",
-                  }}
-                >
-                  <td
+              filteredAndSortedWarehouses.map((warehouse, index) => {
+                const currentCount = warehouseCapacities[warehouse.id] || 0;
+                const maxCount = warehouse.maksimalanBrojAmbalaza;
+                const availableCapacity = maxCount - currentCount;
+                const percentage = (currentCount / maxCount) * 100;
+
+                return (
+                  <tr
+                    key={warehouse.id}
                     style={{
-                      padding: "12px 16px",
-                      fontWeight: 600,
+                      borderBottom:
+                        index < filteredAndSortedWarehouses.length - 1
+                          ? "1px solid rgba(255, 255, 255, 0.05)"
+                          : "none",
                     }}
                   >
-                    {warehouse.id}
-                  </td>
-                  <td style={{ padding: "12px 16px" }}>{warehouse.naziv}</td>
-                  <td style={{ padding: "12px 16px", opacity: 0.8 }}>
-                    {warehouse.lokacija}
-                  </td>
-                  <td style={{ padding: "12px 16px", fontWeight: 600 }}>
-                    {warehouse.maksimalanBrojAmbalaza}
-                  </td>
-                  <td style={{ padding: "12px 16px" }}>
-                    <div
+                    <td
                       style={{
-                        display: "flex",
-                        gap: "6px",
-                        justifyContent: "center",
-                        flexWrap: "wrap",
+                        padding: "12px 16px",
+                        fontWeight: 600,
                       }}
                     >
-                      {onView && (
-                        <button
-                          onClick={() => onView(warehouse)}
-                          className="btn btn-standard"
-                          style={{ padding: "6px 12px", fontSize: "12px" }}
-                          title="Prikaži detalje"
-                        >
-                          📄 Detalji
-                        </button>
-                      )}
-
-                      {onCheckCapacity && (
-                        <button
-                          onClick={() => onCheckCapacity(warehouse.id)}
-                          className="btn btn-standard"
-                          style={{ padding: "6px 12px", fontSize: "12px" }}
-                          title="Proveri kapacitet"
-                        >
-                          📊 Kapacitet
-                        </button>
-                      )}
-
-                      {onEdit && (
-                        <button
-                          onClick={() => onEdit(warehouse)}
-                          className="btn btn-standard"
-                          style={{ padding: "6px 12px", fontSize: "12px" }}
-                          title="Izmeni skladište"
-                        >
-                          ✏️ Izmeni
-                        </button>
-                      )}
-
-                      {onDelete && (
-                        <button
-                          onClick={() => onDelete(warehouse.id)}
-                          className="btn btn-standard"
+                      {warehouse.id}
+                    </td>
+                    <td style={{ padding: "12px 16px" }}>{warehouse.naziv}</td>
+                    <td style={{ padding: "12px 16px", opacity: 0.8 }}>
+                      {warehouse.lokacija}
+                    </td>
+                    <td style={{ padding: "12px 16px", fontWeight: 600 }}>
+                      {warehouse.maksimalanBrojAmbalaza}
+                    </td>
+                    <td style={{ padding: "12px 16px" }}>
+                      <div>
+                        <div
                           style={{
-                            padding: "6px 12px",
-                            fontSize: "12px",
-                            color: "#ef5350",
+                            fontSize: "14px",
+                            fontWeight: 600,
+                            color: getCapacityColor(currentCount, maxCount),
+                            marginBottom: "4px",
                           }}
-                          title="Obriši skladište"
                         >
-                          🗑️ Obriši
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))
+                          {currentCount} / {maxCount}
+                        </div>
+                        <div
+                          style={{
+                            width: "100%",
+                            height: "6px",
+                            backgroundColor: "rgba(255, 255, 255, 0.1)",
+                            borderRadius: "3px",
+                            overflow: "hidden",
+                          }}
+                        >
+                          <div
+                            style={{
+                              width: `${percentage}%`,
+                              height: "100%",
+                              backgroundColor: getCapacityColor(currentCount, maxCount),
+                              transition: "width 0.3s ease",
+                            }}
+                          />
+                        </div>
+                        <div
+                          style={{
+                            fontSize: "11px",
+                            opacity: 0.7,
+                            marginTop: "2px",
+                          }}
+                        >
+                          Slobodno: {availableCapacity}
+                        </div>
+                      </div>
+                    </td>
+                    <td style={{ padding: "12px 16px" }}>
+                      <div
+                        style={{
+                          display: "flex",
+                          gap: "6px",
+                          justifyContent: "center",
+                          flexWrap: "wrap",
+                        }}
+                      >
+                        {onView && (
+                          <button
+                            onClick={() => onView(warehouse)}
+                            className="btn btn-standard"
+                            style={{ padding: "6px 12px", fontSize: "12px" }}
+                            title="Prikaži detalje"
+                          >
+                            📄 Detalji
+                          </button>
+                        )}
+
+                        {onEdit && (
+                          <button
+                            onClick={() => onEdit(warehouse)}
+                            className="btn btn-standard"
+                            style={{ padding: "6px 12px", fontSize: "12px" }}
+                            title="Izmeni skladište"
+                          >
+                            ✏️ Izmeni
+                          </button>
+                        )}
+
+                        {onDelete && (
+                          <button
+                            onClick={() => onDelete(warehouse.id)}
+                            className="btn btn-standard"
+                            style={{
+                              padding: "6px 12px",
+                              fontSize: "12px",
+                              color: "#ef5350",
+                            }}
+                            title="Obriši skladište"
+                          >
+                            🗑️ Obriši
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
             )}
           </tbody>
         </table>

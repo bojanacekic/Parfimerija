@@ -10,7 +10,6 @@ import { UpdateWarehouseDTO } from "../models/storage/UpdateWarehouseDTO";
 import { CreatePackageDTO } from "../models/storage/CreatePackageDTO";
 import { UpdatePackageDTO } from "../models/storage/UpdatePackageDTO";
 import { StorageInfoDTO } from "../models/storage/StorageInfoDTO";
-import { WarehouseCapacityDTO } from "../models/storage/WarehouseCapacityDTO";
 import { ProcessedBatchDTO } from "../models/processing/ProcessedBatchDTO";
 import { WarehouseList } from "../components/storage/WarehouseList";
 import { PackageList } from "../components/storage/PackageList";
@@ -47,7 +46,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
   const [selectedPackage, setSelectedPackage] = useState<PackageDTO | null>(null);
   const [editingWarehouse, setEditingWarehouse] = useState<WarehouseDTO | null>(null);
   const [editingPackage, setEditingPackage] = useState<PackageDTO | null>(null);
-  const [capacityInfo, setCapacityInfo] = useState<WarehouseCapacityDTO | null>(null);
 
   // Create forms state
   const [showCreateWarehouse, setShowCreateWarehouse] = useState(false);
@@ -65,7 +63,36 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
     status: PackageStatus.SPAKOVAN,
   });
 
-  // Fetch functions
+  const getWarehouseAvailableCapacity = (warehouseId: number): number => {
+    const warehouse = warehouses.find(w => w.id === warehouseId);
+    if (!warehouse) return 0;
+    
+    const currentPackages = packages.filter(p => p.skladisteId === warehouseId).length;
+    return warehouse.maksimalanBrojAmbalaza - currentPackages;
+  };
+
+  const getWarehouseCapacityInfo = (warehouseId: number) => {
+    const warehouse = warehouses.find(w => w.id === warehouseId);
+    
+    if (!warehouse) {
+      return { 
+        current: 0, 
+        max: 0, 
+        available: 0, 
+        isFull: true 
+      };
+    }
+    
+    const current = packages.filter(p => p.skladisteId === warehouseId).length;
+    const max = warehouse.maksimalanBrojAmbalaza;
+    const available = max - current;
+    const isFull = available <= 0;
+    
+    return { current, max, available, isFull };
+  };
+
+  // ============================================
+
   const fetchProcessingBatches = async () => {
     if (!token) return;
     try {
@@ -122,6 +149,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
   useEffect(() => {
     if (token) {
       fetchProcessingBatches();
+      fetchPackages(); 
     }
   }, [token]);
 
@@ -181,16 +209,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
       setTimeout(() => setSuccess(null), 3000);
     } catch (err: any) {
       setError(err.response?.data?.message || "Greška pri brisanju skladišta");
-    }
-  };
-
-  const handleCheckCapacity = async (id: number) => {
-    if (!token) return;
-    try {
-      const data = await storageAPI.getWarehouseCapacity(token, id);
-      setCapacityInfo(data);
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Greška pri proveri kapaciteta");
     }
   };
 
@@ -281,7 +299,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
         }}
       >
         <div>
-          <h1 style={{ margin: 0 }}> Skladištenje</h1>
+          <h1 style={{ margin: 0 }}>📦 Skladištenje</h1>
           <p style={{ margin: "5px 0 0 0", opacity: 0.8, fontSize: "14px" }}>
             Korisnik: <strong>{user?.username}</strong> | Uloga: <strong>{user?.role}</strong>
           </p>
@@ -381,11 +399,11 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
 
             <WarehouseList
               warehouses={warehouses}
+              packages={packages}
               isLoading={isLoadingWarehouses}
               onView={setSelectedWarehouse}
               onEdit={(user?.role === "SALES_MANAGER" || user?.role === "ADMIN") ? setEditingWarehouse : undefined}
               onDelete={user?.role === "ADMIN" ? handleDeleteWarehouse : undefined}
-              onCheckCapacity={handleCheckCapacity}
             />
           </div>
         )}
@@ -650,83 +668,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
               <div style={{ marginTop: "20px", textAlign: "right" }}>
                 <button
                   onClick={() => setSelectedPackage(null)}
-                  className="btn btn-accent"
-                >
-                  Zatvori
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* MODALS - Capacity Info */}
-      {capacityInfo && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            background: "rgba(0, 0, 0, 0.8)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 1000,
-          }}
-          onClick={() => setCapacityInfo(null)}
-        >
-          <div
-            className="card"
-            style={{
-              width: "500px",
-              maxWidth: "90%",
-              padding: 0,
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div
-              style={{
-                padding: "16px 20px",
-                borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-              }}
-            >
-              <h3 style={{ margin: 0 }}>
-                Kapacitet skladišta #{capacityInfo.warehouseId}
-              </h3>
-              <button
-                onClick={() => setCapacityInfo(null)}
-                className="btn btn-ghost"
-                style={{ padding: "4px 12px" }}
-              >
-                ✕
-              </button>
-            </div>
-
-            <div style={{ padding: "30px", textAlign: "center" }}>
-              <div style={{ fontSize: "18px", opacity: 0.7, marginBottom: "15px" }}>
-                Dostupan kapacitet:
-              </div>
-              <div
-                style={{
-                  fontSize: "48px",
-                  fontWeight: 700,
-                  color: capacityInfo.availableCapacity > 0 ? "#66bb6a" : "#ef5350",
-                }}
-              >
-                {capacityInfo.availableCapacity}
-              </div>
-              <div style={{ fontSize: "16px", opacity: 0.7, marginTop: "10px" }}>
-                slobodnih mesta za ambalaže
-              </div>
-
-              <div style={{ marginTop: "30px" }}>
-                <button
-                  onClick={() => setCapacityInfo(null)}
                   className="btn btn-accent"
                 >
                   Zatvori
@@ -1145,6 +1086,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                 />
               </div>
 
+              {/* SKLADIŠTE - SA VALIDACIJOM */}
               <div style={{ marginBottom: "15px" }}>
                 <label
                   style={{
@@ -1164,15 +1106,52 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                       skladisteId: Number(e.target.value),
                     })
                   }
-                  style={{ width: "100%" }}
+                  style={{ 
+                    width: "100%",
+                    fontSize: "14px",
+                  }}
                 >
                   <option value={0}>Izaberite skladište...</option>
-                  {warehouses.map((w) => (
-                    <option key={w.id} value={w.id}>
-                      {w.naziv} (ID: {w.id}) - {w.lokacija}
-                    </option>
-                  ))}
+                  {warehouses.map((w) => {
+                    const capacity = getWarehouseCapacityInfo(w.id);
+                    
+                    return (
+                      <option 
+                        key={w.id} 
+                        value={w.id}
+                        disabled={capacity.isFull}
+                        style={{
+                          color: capacity.isFull ? "#ef5350" : "inherit",
+                          fontWeight: capacity.isFull ? 700 : 400,
+                        }}
+                      >
+                        {capacity.isFull && "⚠️ PUNO | "}
+                        {w.naziv} (ID: {w.id}) - {w.lokacija} | 
+                        {capacity.current}/{capacity.max}
+                        {!capacity.isFull && ` (Slobodno: ${capacity.available})`}
+                      </option>
+                    );
+                  })}
                 </select>
+                
+                {/* Warning ako je izabrano puno skladište */}
+                {newPackageData.skladisteId > 0 && 
+                 getWarehouseAvailableCapacity(newPackageData.skladisteId) <= 0 && (
+                  <div
+                    style={{
+                      marginTop: "8px",
+                      padding: "8px",
+                      backgroundColor: "rgba(244, 67, 54, 0.15)",
+                      borderLeft: "4px solid #ef5350",
+                      borderRadius: "4px",
+                      fontSize: "13px",
+                      color: "#ef5350",
+                      fontWeight: 600,
+                    }}
+                  >
+                    ⚠️ Izabrano skladište je popunjeno! Molimo izaberite drugo skladište.
+                  </div>
+                )}
               </div>
 
               {/* BATCH-EVI PRERADE */}
@@ -1291,7 +1270,8 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                     !newPackageData.naziv.trim() ||
                     !newPackageData.adresaPosiljaoca.trim() ||
                     newPackageData.skladisteId <= 0 ||
-                    JSON.parse(newPackageData.parfemiIds || "[]").length === 0
+                    JSON.parse(newPackageData.parfemiIds || "[]").length === 0 ||
+                    getWarehouseAvailableCapacity(newPackageData.skladisteId) <= 0
                   }
                   className="btn btn-accent"
                   style={{
@@ -1299,7 +1279,8 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                       !newPackageData.naziv.trim() ||
                       !newPackageData.adresaPosiljaoca.trim() ||
                       newPackageData.skladisteId <= 0 ||
-                      JSON.parse(newPackageData.parfemiIds || "[]").length === 0
+                      JSON.parse(newPackageData.parfemiIds || "[]").length === 0 ||
+                      getWarehouseAvailableCapacity(newPackageData.skladisteId) <= 0
                         ? 0.5
                         : 1,
                   }}
@@ -1408,6 +1389,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                 />
               </div>
 
+              {/* SKLADIŠTE - SA VALIDACIJOM */}
               <div style={{ marginBottom: "15px" }}>
                 <label
                   style={{
@@ -1427,14 +1409,60 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                       skladisteId: Number(e.target.value),
                     })
                   }
-                  style={{ width: "100%" }}
+                  style={{ 
+                    width: "100%",
+                    fontSize: "14px",
+                  }}
                 >
-                  {warehouses.map((w) => (
-                    <option key={w.id} value={w.id}>
-                      {w.naziv} (ID: {w.id}) - {w.lokacija}
-                    </option>
-                  ))}
+                  {warehouses.map((w) => {
+                    const originalPackage = packages.find(p => p.id === editingPackage.id);
+                    const isCurrentWarehouse = w.id === originalPackage?.skladisteId;
+                    const capacity = getWarehouseCapacityInfo(w.id);
+                    const isFull = capacity.isFull && !isCurrentWarehouse;
+                    
+                    return (
+                      <option 
+                        key={w.id} 
+                        value={w.id}
+                        disabled={isFull}
+                        style={{
+                          color: isFull ? "#ef5350" : isCurrentWarehouse ? "#42a5f5" : "inherit",
+                          fontWeight: isFull || isCurrentWarehouse ? 700 : 400,
+                        }}
+                      >
+                        {isFull && "⚠️ PUNO | "}
+                        {isCurrentWarehouse && "📍 TRENUTNO | "}
+                        {w.naziv} (ID: {w.id}) - {w.lokacija} | 
+                        {capacity.current}/{capacity.max}
+                        {!isFull && !isCurrentWarehouse && ` (Slobodno: ${capacity.available})`}
+                      </option>
+                    );
+                  })}
                 </select>
+                
+                {/* Warning ako se prebacuje u puno skladište */}
+                {(() => {
+                  const originalPackage = packages.find(p => p.id === editingPackage.id);
+                  const isChangingWarehouse = originalPackage && editingPackage.skladisteId !== originalPackage.skladisteId;
+                  const newWarehouseIsFull = getWarehouseAvailableCapacity(editingPackage.skladisteId) <= 0;
+                  
+                  return isChangingWarehouse && newWarehouseIsFull && (
+                    <div
+                      style={{
+                        marginTop: "8px",
+                        padding: "8px",
+                        backgroundColor: "rgba(244, 67, 54, 0.15)",
+                        borderLeft: "4px solid #ef5350",
+                        borderRadius: "4px",
+                        fontSize: "13px",
+                        color: "#ef5350",
+                        fontWeight: 600,
+                      }}
+                    >
+                      ⚠️ Izabrano skladište je popunjeno! Molimo izaberite drugo skladište.
+                    </div>
+                  );
+                })()}
               </div>
 
               {/* BATCH-EVI PRERADE */}
@@ -1556,21 +1584,34 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                 </button>
                 <button
                   onClick={handleUpdatePackage}
-                  disabled={
-                    !editingPackage.naziv.trim() ||
-                    !editingPackage.adresaPosiljaoca.trim() ||
-                    editingPackage.skladisteId <= 0 ||
-                    JSON.parse(editingPackage.parfemiIds || "[]").length === 0
-                  }
-                  className="btn btn-accent"
-                  style={{
-                    opacity:
+                  disabled={(() => {
+                    const originalPackage = packages.find(p => p.id === editingPackage.id);
+                    const isChangingWarehouse = originalPackage && editingPackage.skladisteId !== originalPackage.skladisteId;
+                    const newWarehouseIsFull = isChangingWarehouse && getWarehouseAvailableCapacity(editingPackage.skladisteId) <= 0;
+                    
+                    return (
                       !editingPackage.naziv.trim() ||
                       !editingPackage.adresaPosiljaoca.trim() ||
                       editingPackage.skladisteId <= 0 ||
-                      JSON.parse(editingPackage.parfemiIds || "[]").length === 0
-                        ? 0.5
-                        : 1,
+                      JSON.parse(editingPackage.parfemiIds || "[]").length === 0 ||
+                      newWarehouseIsFull
+                    );
+                  })()}
+                  className="btn btn-accent"
+                  style={{
+                    opacity: (() => {
+                      const originalPackage = packages.find(p => p.id === editingPackage.id);
+                      const isChangingWarehouse = originalPackage && editingPackage.skladisteId !== originalPackage.skladisteId;
+                      const newWarehouseIsFull = isChangingWarehouse && getWarehouseAvailableCapacity(editingPackage.skladisteId) <= 0;
+                      
+                      return (
+                        !editingPackage.naziv.trim() ||
+                        !editingPackage.adresaPosiljaoca.trim() ||
+                        editingPackage.skladisteId <= 0 ||
+                        JSON.parse(editingPackage.parfemiIds || "[]").length === 0 ||
+                        newWarehouseIsFull
+                      ) ? 0.5 : 1;
+                    })(),
                   }}
                 >
                   Sačuvaj

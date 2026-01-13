@@ -12,7 +12,6 @@ export const DashboardPage: React.FC = () => {
   };
 
   const canAccessProduction =
-    user?.role === "ADMIN" ||
     user?.role === "SELLER" ||
     user?.role === "SALES_MANAGER";
 
