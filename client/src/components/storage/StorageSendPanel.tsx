@@ -5,14 +5,14 @@ interface StorageSendPanelProps {
   storageInfo: StorageInfoDTO | null;
   isLoading?: boolean;
   onSend: (brojAmbalaza: number) => Promise<void>;
-  availablePackagesCount: number; // ← DODATO!
+  availablePackagesCount: number;
 }
 
 export const StorageSendPanel: React.FC<StorageSendPanelProps> = ({
   storageInfo,
   isLoading,
   onSend,
-  availablePackagesCount, // ← DODATO!
+  availablePackagesCount,
 }) => {
   const [brojAmbalaza, setBrojAmbalaza] = useState<number>(1);
   const [isSending, setIsSending] = useState(false);
@@ -26,14 +26,13 @@ export const StorageSendPanel: React.FC<StorageSendPanelProps> = ({
 
   const handleSend = async () => {
     if (brojAmbalaza <= 0) {
-      setSendError("Broj ambalažа mora biti veći od 0");
+      setSendError("Broj ambalaža mora biti veći od 0");
       return;
     }
 
-    // ← VALIDACIJA!
     if (brojAmbalaza > availablePackagesCount) {
       setSendError(
-        `Nema dovoljno spakovanih ambalažа! Dostupno: ${availablePackagesCount}, Traženo: ${brojAmbalaza}`
+        `Nema dovoljno spakovanih ambalaža! Dostupno: ${availablePackagesCount}, Traženo: ${brojAmbalaza}`
       );
       return;
     }
@@ -43,10 +42,9 @@ export const StorageSendPanel: React.FC<StorageSendPanelProps> = ({
 
     try {
       await onSend(brojAmbalaza);
-      // Resetuj input nakon uspešnog slanja
       setBrojAmbalaza(storageInfo?.packagesPerShipment || 1);
     } catch (error: any) {
-      setSendError(error.response?.data?.message || "Greška pri slanju ambalažа");
+      setSendError(error.response?.data?.message || "Greška pri slanju ambalaža");
     } finally {
       setIsSending(false);
     }
@@ -54,16 +52,9 @@ export const StorageSendPanel: React.FC<StorageSendPanelProps> = ({
 
   if (isLoading) {
     return (
-      <div
-        style={{
-          padding: "20px",
-          background: "white",
-          borderRadius: "8px",
-          boxShadow: "0 2px 8px rgba(0, 0, 0, 0.15)",
-          textAlign: "center",
-        }}
-      >
-        Učitavanje informacija o skladištu...
+      <div className="card" style={{ padding: "20px", textAlign: "center" }}>
+        <div className="spinner"></div>
+        <p style={{ marginTop: 10 }}>Učitavanje informacija o skladištu...</p>
       </div>
     );
   }
@@ -71,67 +62,68 @@ export const StorageSendPanel: React.FC<StorageSendPanelProps> = ({
   if (!storageInfo) {
     return (
       <div
+        className="card"
         style={{
           padding: "20px",
-          background: "#ffebee",
-          borderRadius: "8px",
-          color: "#d32f2f",
+          backgroundColor: "rgba(244, 67, 54, 0.15)",
+          borderLeft: "4px solid #ef5350",
         }}
       >
-        Nije moguće učitati informacije o skladištu
+        <span style={{ color: "#ef5350", fontWeight: 600 }}>
+          Nije moguće učitati informacije o skladištu
+        </span>
       </div>
     );
   }
 
-  // ← PROVERA DA LI IMA DOVOLJNO AMBALAŽА
   const hasEnoughPackages = brojAmbalaza <= availablePackagesCount;
   const isDisabled = isSending || brojAmbalaza <= 0 || !hasEnoughPackages;
 
   return (
-    <div
-      style={{
-        padding: "25px",
-        background: "white",
-        borderRadius: "8px",
-        boxShadow: "0 2px 8px rgba(0, 0, 0, 0.15)",
-        border: "2px solid #1976d2",
-      }}
-    >
+    <div className="card" style={{ padding: "25px" }}>
       {/* Header */}
       <div
         style={{
           marginBottom: "20px",
           paddingBottom: "15px",
-          borderBottom: "2px solid #e0e0e0",
+          borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
         }}
       >
-        <h3 style={{ margin: 0, color: "#1976d2", fontSize: "20px" }}>
-          🚚 Slanje ambalažа
-        </h3>
-        <p style={{ margin: "8px 0 0 0", color: "#555", fontSize: "14px" }}>
+        <h3 style={{ margin: 0, fontSize: "20px" }}>🚚 Slanje ambalaža</h3>
+        <p style={{ margin: "8px 0 0 0", opacity: 0.8, fontSize: "14px" }}>
           Tip servisa: <strong>{storageInfo.serviceType}</strong>
         </p>
       </div>
 
-      {/* ← DODATO: Prikaz dostupnih ambalažа */}
+      {/* Prikaz dostupnih ambalaža */}
       <div
         style={{
-          background: availablePackagesCount > 0 ? "#e8f5e9" : "#ffebee",
           padding: "12px",
-          borderRadius: "4px",
           marginBottom: "15px",
           fontSize: "14px",
-          color: availablePackagesCount > 0 ? "#2e7d32" : "#d32f2f",
           fontWeight: 600,
           display: "flex",
           alignItems: "center",
           gap: "8px",
+          backgroundColor:
+            availablePackagesCount > 0
+              ? "rgba(76, 175, 80, 0.15)"
+              : "rgba(244, 67, 54, 0.15)",
+          borderLeft:
+            availablePackagesCount > 0
+              ? "4px solid #66bb6a"
+              : "4px solid #ef5350",
+          borderRadius: "4px",
         }}
       >
         <span style={{ fontSize: "18px" }}>
           {availablePackagesCount > 0 ? "📦" : "⚠️"}
         </span>
-        <span>
+        <span
+          style={{
+            color: availablePackagesCount > 0 ? "#66bb6a" : "#ef5350",
+          }}
+        >
           Dostupne ambalaže (SPAKOVAN): <strong>{availablePackagesCount}</strong>
         </span>
       </div>
@@ -139,10 +131,11 @@ export const StorageSendPanel: React.FC<StorageSendPanelProps> = ({
       {/* Storage Info */}
       <div
         style={{
-          background: "#f5f5f5",
           padding: "15px",
-          borderRadius: "6px",
           marginBottom: "20px",
+          backgroundColor: "rgba(255, 255, 255, 0.03)",
+          borderRadius: "4px",
+          border: "1px solid rgba(255, 255, 255, 0.1)",
         }}
       >
         <div
@@ -153,39 +146,39 @@ export const StorageSendPanel: React.FC<StorageSendPanelProps> = ({
           }}
         >
           <div>
-            <div style={{ color: "#666", fontSize: "13px", marginBottom: "4px" }}>
+            <div style={{ opacity: 0.7, fontSize: "13px", marginBottom: "4px" }}>
               Uloga korisnika:
             </div>
-            <div style={{ color: "#222", fontWeight: 600, fontSize: "16px" }}>
+            <div style={{ fontWeight: 600, fontSize: "16px" }}>
               {storageInfo.role}
             </div>
           </div>
 
           <div>
-            <div style={{ color: "#666", fontSize: "13px", marginBottom: "4px" }}>
+            <div style={{ opacity: 0.7, fontSize: "13px", marginBottom: "4px" }}>
               Ambalaže po slanju:
             </div>
-            <div style={{ color: "#222", fontWeight: 600, fontSize: "16px" }}>
+            <div style={{ fontWeight: 600, fontSize: "16px" }}>
               {storageInfo.packagesPerShipment}
             </div>
           </div>
 
           <div>
-            <div style={{ color: "#666", fontSize: "13px", marginBottom: "4px" }}>
-              Vreme nabavke po ambalažи:
+            <div style={{ opacity: 0.7, fontSize: "13px", marginBottom: "4px" }}>
+              Vreme nabavke po ambalaži:
             </div>
-            <div style={{ color: "#222", fontWeight: 600, fontSize: "16px" }}>
+            <div style={{ fontWeight: 600, fontSize: "16px" }}>
               {storageInfo.timePerPackage}s
             </div>
           </div>
 
           <div>
-            <div style={{ color: "#666", fontSize: "13px", marginBottom: "4px" }}>
+            <div style={{ opacity: 0.7, fontSize: "13px", marginBottom: "4px" }}>
               Ukupno vreme (za {brojAmbalaza} ambalaža):
             </div>
             <div
               style={{
-                color: "#f57c00",
+                color: "#ffa726",
                 fontWeight: 700,
                 fontSize: "16px",
               }}
@@ -203,21 +196,19 @@ export const StorageSendPanel: React.FC<StorageSendPanelProps> = ({
             display: "block",
             marginBottom: "8px",
             fontWeight: 600,
-            color: "#222",
             fontSize: "14px",
           }}
         >
-          Broj ambalažа za slanje:
+          Broj ambalaža za slanje:
         </label>
         <input
           type="number"
           min="1"
-          max={availablePackagesCount} // ← DODATO: maksimum je broj dostupnih
+          max={availablePackagesCount}
           value={brojAmbalaza}
           onChange={(e) => {
             const value = Number(e.target.value);
             setBrojAmbalaza(value);
-            // Obriši error ako korisnik ispravi vrednost
             if (value > 0 && value <= availablePackagesCount) {
               setSendError(null);
             }
@@ -227,22 +218,16 @@ export const StorageSendPanel: React.FC<StorageSendPanelProps> = ({
             width: "100%",
             padding: "12px",
             fontSize: "16px",
-            color: "#222",
-            background: availablePackagesCount === 0 ? "#f5f5f5" : "white",
-            border: `2px solid ${
-              brojAmbalaza > availablePackagesCount ? "#d32f2f" : "#ccc"
-            }`, // ← Crvena granica ako je previše
-            borderRadius: "4px",
             fontWeight: 600,
+            opacity: availablePackagesCount === 0 ? 0.5 : 1,
           }}
         />
-        {/* ← DODATO: Prikaz da li je validno */}
         {brojAmbalaza > availablePackagesCount && (
           <div
             style={{
               marginTop: "8px",
               fontSize: "12px",
-              color: "#d32f2f",
+              color: "#ef5350",
               fontWeight: 600,
             }}
           >
@@ -256,42 +241,42 @@ export const StorageSendPanel: React.FC<StorageSendPanelProps> = ({
       {sendError && (
         <div
           style={{
-            background: "#ffebee",
-            color: "#d32f2f",
             padding: "12px",
-            borderRadius: "4px",
             marginBottom: "15px",
             fontSize: "14px",
             fontWeight: 600,
             display: "flex",
             alignItems: "center",
             gap: "8px",
+            backgroundColor: "rgba(244, 67, 54, 0.15)",
+            borderLeft: "4px solid #ef5350",
+            borderRadius: "4px",
           }}
         >
           <span style={{ fontSize: "18px" }}>❌</span>
-          <span>{sendError}</span>
+          <span style={{ color: "#ef5350" }}>{sendError}</span>
         </div>
       )}
 
-      {/* ← DODATO: Warning ako nema ambalažа */}
+      {/* Warning ako nema ambalaža */}
       {availablePackagesCount === 0 && (
         <div
           style={{
-            background: "#fff3e0",
-            color: "#f57c00",
             padding: "12px",
-            borderRadius: "4px",
             marginBottom: "15px",
             fontSize: "14px",
             fontWeight: 600,
             display: "flex",
             alignItems: "center",
             gap: "8px",
+            backgroundColor: "rgba(255, 152, 0, 0.15)",
+            borderLeft: "4px solid #ffa726",
+            borderRadius: "4px",
           }}
         >
           <span style={{ fontSize: "18px" }}>⚠️</span>
-          <span>
-            Nema dostupnih spakovanih ambalažа! Prvo kreirajte ambalaže sa
+          <span style={{ color: "#ffa726" }}>
+            Nema dostupnih spakovanih ambalaža! Prvo kreirajte ambalaže sa
             statusom SPAKOVAN.
           </span>
         </div>
@@ -301,24 +286,19 @@ export const StorageSendPanel: React.FC<StorageSendPanelProps> = ({
       <button
         onClick={handleSend}
         disabled={isDisabled}
+        className="btn btn-accent"
         style={{
           width: "100%",
           padding: "14px",
           fontSize: "16px",
-          background: isDisabled ? "#ccc" : "#4caf50",
-          color: "white",
-          border: "none",
-          borderRadius: "6px",
-          cursor: isDisabled ? "not-allowed" : "pointer",
           fontWeight: 700,
-          boxShadow: isDisabled ? "none" : "0 2px 4px rgba(0, 0, 0, 0.2)",
-          transition: "all 0.2s ease",
+          opacity: isDisabled ? 0.5 : 1,
         }}
       >
         {isSending
           ? "Slanje u toku..."
           : availablePackagesCount === 0
-          ? "🚫 Nema dostupnih ambalažа"
+          ? "🚫 Nema dostupnih ambalaža"
           : `🚚 Pošalji ${brojAmbalaza} ambalaž${
               brojAmbalaza === 1 ? "u" : "e/a"
             }`}
@@ -329,15 +309,17 @@ export const StorageSendPanel: React.FC<StorageSendPanelProps> = ({
         style={{
           marginTop: "15px",
           padding: "12px",
-          background: "#e3f2fd",
-          borderRadius: "4px",
           fontSize: "13px",
-          color: "#1565c0",
+          backgroundColor: "rgba(33, 150, 243, 0.15)",
+          borderLeft: "4px solid #42a5f5",
+          borderRadius: "4px",
         }}
       >
-        💡 <strong>Napomena:</strong> Sistem automatski koristi{" "}
-        <strong>{storageInfo.serviceType}</strong> servis na osnovu vaše uloge (
-        {storageInfo.role}).
+        <span style={{ color: "#42a5f5" }}>
+          💡 <strong>Napomena:</strong> Sistem automatski koristi{" "}
+          <strong>{storageInfo.serviceType}</strong> servis na osnovu vaše uloge (
+          {storageInfo.role}).
+        </span>
       </div>
     </div>
   );

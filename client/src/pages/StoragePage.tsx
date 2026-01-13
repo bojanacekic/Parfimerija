@@ -270,169 +270,109 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
   };
 
   return (
-    <div style={{ minHeight: "100vh", background: "#f5f5f5", padding: "20px" }}>
-    {/* Header */}
-    <div
-      style={{
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        marginBottom: "20px",
-        padding: "20px",
-        background: "white",
-        borderRadius: "8px",
-        boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
-      }}
-    >
-      <div>
-        <h1 style={{ margin: 0, color: "#1976d2" }}>📦 Skladištenje</h1>
-        <p style={{ margin: "5px 0 0 0", color: "#333", fontSize: "14px" }}> {/* ← PROMENJENO: #666 → #333 */}
-          Korisnik: <strong style={{ color: "#000" }}>{user?.username}</strong> | Uloga: <strong style={{ color: "#000" }}>{user?.role}</strong>
-        </p>
-      </div>
-      <button
-        onClick={handleBack}
+    <div style={{ minHeight: "100vh", padding: "30px" }}>
+      {/* Header */}
+      <div
         style={{
-          padding: "10px 20px",
-          fontSize: "14px",
-          background: "#e0e0e0",
-          color: "#222",
-          border: "none",
-          borderRadius: "6px",
-          cursor: "pointer",
-          fontWeight: 600,
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: "20px",
         }}
       >
-        ← Nazad na Dashboard
-      </button>
-    </div>
+        <div>
+          <h1 style={{ margin: 0 }}> Skladištenje</h1>
+          <p style={{ margin: "5px 0 0 0", opacity: 0.8, fontSize: "14px" }}>
+            Korisnik: <strong>{user?.username}</strong> | Uloga: <strong>{user?.role}</strong>
+          </p>
+        </div>
+        <button onClick={handleBack} className="btn btn-ghost">
+          ← Nazad na Dashboard
+        </button>
+      </div>
 
       {/* Notifications */}
       {error && (
         <div
+          className="card"
           style={{
-            background: "#ffebee",
-            color: "#d32f2f",
-            padding: "15px 20px",
+            padding: "12px 20px",
             marginBottom: "20px",
-            borderRadius: "6px",
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
+            backgroundColor: "rgba(244, 67, 54, 0.15)",
+            borderLeft: "4px solid #ef5350",
           }}
         >
-          {error}
+          <span style={{ color: "#ef5350", fontWeight: 600 }}>{error}</span>
           <button
             onClick={() => setError(null)}
-            style={{
-              background: "transparent",
-              border: "none",
-              color: "#d32f2f",
-              fontSize: "20px",
-              cursor: "pointer",
-            }}
+            className="btn btn-ghost"
+            style={{ padding: "4px 12px" }}
           >
-            ×
+            ✕
           </button>
         </div>
       )}
 
       {success && (
         <div
+          className="card"
           style={{
-            background: "#e8f5e9",
-            color: "#2e7d32",
-            padding: "15px 20px",
+            padding: "12px 20px",
             marginBottom: "20px",
-            borderRadius: "6px",
+            backgroundColor: "rgba(76, 175, 80, 0.15)",
+            borderLeft: "4px solid #66bb6a",
           }}
         >
-          {success}
+          <span style={{ color: "#66bb6a", fontWeight: 600 }}>{success}</span>
         </div>
       )}
 
       {/* Tabs */}
-      <div
-        style={{
-          display: "flex",
-          gap: "10px",
-          marginBottom: "20px",
-        }}
-      >
+      <div style={{ display: "flex", gap: "10px", marginBottom: "20px" }}>
         <button
           onClick={() => setActiveTab("warehouses")}
-          style={{
-            padding: "12px 24px",
-            fontSize: "16px",
-            background: activeTab === "warehouses" ? "#1976d2" : "white",
-            color: activeTab === "warehouses" ? "white" : "#222",
-            border: "2px solid #1976d2",
-            borderRadius: "6px",
-            cursor: "pointer",
-            fontWeight: 600,
-          }}
+          className={activeTab === "warehouses" ? "btn btn-accent" : "btn btn-standard"}
+          style={{ padding: "12px 24px", fontSize: "16px", fontWeight: 600 }}
         >
           🏢 Skladišta
         </button>
 
         <button
           onClick={() => setActiveTab("packages")}
-          style={{
-            padding: "12px 24px",
-            fontSize: "16px",
-            background: activeTab === "packages" ? "#1976d2" : "white",
-            color: activeTab === "packages" ? "white" : "#222",
-            border: "2px solid #1976d2",
-            borderRadius: "6px",
-            cursor: "pointer",
-            fontWeight: 600,
-          }}
+          className={activeTab === "packages" ? "btn btn-accent" : "btn btn-standard"}
+          style={{ padding: "12px 24px", fontSize: "16px", fontWeight: 600 }}
         >
           📦 Ambalaže
         </button>
 
         <button
           onClick={() => setActiveTab("send")}
-          style={{
-            padding: "12px 24px",
-            fontSize: "16px",
-            background: activeTab === "send" ? "#4caf50" : "white",
-            color: activeTab === "send" ? "white" : "#222",
-            border: "2px solid #4caf50",
-            borderRadius: "6px",
-            cursor: "pointer",
-            fontWeight: 600,
-          }}
+          className={activeTab === "send" ? "btn btn-accent" : "btn btn-standard"}
+          style={{ padding: "12px 24px", fontSize: "16px", fontWeight: 600 }}
         >
           🚚 Slanje
         </button>
       </div>
 
       {/* Tab Content */}
-      <div
-        style={{
-          background: "white",
-          borderRadius: "8px",
-          boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
-        }}
-      >
+      <div className="card">
         {/* WAREHOUSES TAB */}
         {activeTab === "warehouses" && (
           <div>
             {(user?.role === "SALES_MANAGER" || user?.role === "ADMIN") && (
-              <div style={{ padding: "20px", borderBottom: "2px solid #e0e0e0" }}>
+              <div
+                style={{
+                  padding: "20px",
+                  borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
+                }}
+              >
                 <button
                   onClick={() => setShowCreateWarehouse(true)}
-                  style={{
-                    padding: "10px 20px",
-                    fontSize: "14px",
-                    background: "#4caf50",
-                    color: "white",
-                    border: "none",
-                    borderRadius: "6px",
-                    cursor: "pointer",
-                    fontWeight: 600,
-                  }}
+                  className="btn btn-accent"
+                  style={{ padding: "10px 20px", fontSize: "14px" }}
                 >
                   ➕ Kreiraj novo skladište
                 </button>
@@ -454,19 +394,16 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
         {activeTab === "packages" && (
           <div>
             {(user?.role === "SALES_MANAGER" || user?.role === "ADMIN") && (
-              <div style={{ padding: "20px", borderBottom: "2px solid #e0e0e0" }}>
+              <div
+                style={{
+                  padding: "20px",
+                  borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
+                }}
+              >
                 <button
                   onClick={() => setShowCreatePackage(true)}
-                  style={{
-                    padding: "10px 20px",
-                    fontSize: "14px",
-                    background: "#4caf50",
-                    color: "white",
-                    border: "none",
-                    borderRadius: "6px",
-                    cursor: "pointer",
-                    fontWeight: 600,
-                  }}
+                  className="btn btn-accent"
+                  style={{ padding: "10px 20px", fontSize: "14px" }}
                 >
                   ➕ Kreiraj novu ambalažu
                 </button>
@@ -503,7 +440,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
               />
 
               <div>
-                <h3 style={{ marginTop: 0, color: "#222" }}>
+                <h3 style={{ marginTop: 0 }}>
                   Dostupne ambalaže (SPAKOVAN status)
                 </h3>
                 <PackageList
@@ -526,7 +463,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
             left: 0,
             right: 0,
             bottom: 0,
-            background: "rgba(0, 0, 0, 0.7)",
+            background: "rgba(0, 0, 0, 0.8)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -535,57 +472,49 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
           onClick={() => setSelectedWarehouse(null)}
         >
           <div
+            className="card"
             style={{
               width: "600px",
               maxWidth: "90%",
-              background: "white",
-              borderRadius: "8px",
-              boxShadow: "0 4px 20px rgba(0, 0, 0, 0.3)",
+              padding: 0,
             }}
             onClick={(e) => e.stopPropagation()}
           >
             <div
               style={{
-                background: "#1976d2",
-                padding: "15px 20px",
-                borderTopLeftRadius: "6px",
-                borderTopRightRadius: "6px",
+                padding: "16px 20px",
+                borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
               }}
             >
-              <span style={{ color: "white", fontWeight: 700, fontSize: "16px" }}>
+              <h3 style={{ margin: 0 }}>
                 Detalji skladišta #{selectedWarehouse.id}
-              </span>
+              </h3>
               <button
                 onClick={() => setSelectedWarehouse(null)}
-                style={{
-                  background: "transparent",
-                  border: "none",
-                  color: "white",
-                  fontSize: "20px",
-                  cursor: "pointer",
-                }}
+                className="btn btn-ghost"
+                style={{ padding: "4px 12px" }}
               >
-                ×
+                ✕
               </button>
             </div>
 
             <div style={{ padding: "20px" }}>
               <div style={{ marginBottom: "15px" }}>
-                <strong style={{ color: "#222" }}>Naziv:</strong>
-                <div style={{ marginTop: "5px", color: "#444" }}>{selectedWarehouse.naziv}</div>
+                <strong style={{ display: "block", marginBottom: "6px" }}>Naziv:</strong>
+                <div style={{ opacity: 0.8 }}>{selectedWarehouse.naziv}</div>
               </div>
 
               <div style={{ marginBottom: "15px" }}>
-                <strong style={{ color: "#222" }}>Lokacija:</strong>
-                <div style={{ marginTop: "5px", color: "#444" }}>{selectedWarehouse.lokacija}</div>
+                <strong style={{ display: "block", marginBottom: "6px" }}>Lokacija:</strong>
+                <div style={{ opacity: 0.8 }}>{selectedWarehouse.lokacija}</div>
               </div>
 
               <div style={{ marginBottom: "15px" }}>
-                <strong style={{ color: "#222" }}>Maksimalan broj ambalažа:</strong>
-                <div style={{ marginTop: "5px", color: "#444", fontWeight: 600, fontSize: "18px" }}>
+                <strong style={{ display: "block", marginBottom: "6px" }}>Maksimalan broj ambalaža:</strong>
+                <div style={{ fontWeight: 600, fontSize: "18px" }}>
                   {selectedWarehouse.maksimalanBrojAmbalaza}
                 </div>
               </div>
@@ -593,15 +522,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
               <div style={{ marginTop: "20px", textAlign: "right" }}>
                 <button
                   onClick={() => setSelectedWarehouse(null)}
-                  style={{
-                    background: "#1976d2",
-                    color: "white",
-                    border: "none",
-                    padding: "10px 20px",
-                    borderRadius: "4px",
-                    cursor: "pointer",
-                    fontWeight: 600,
-                  }}
+                  className="btn btn-accent"
                 >
                   Zatvori
                 </button>
@@ -620,7 +541,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
             left: 0,
             right: 0,
             bottom: 0,
-            background: "rgba(0, 0, 0, 0.7)",
+            background: "rgba(0, 0, 0, 0.8)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -629,70 +550,58 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
           onClick={() => setSelectedPackage(null)}
         >
           <div
+            className="card"
             style={{
               width: "600px",
               maxWidth: "90%",
-              background: "white",
-              borderRadius: "8px",
-              boxShadow: "0 4px 20px rgba(0, 0, 0, 0.3)",
+              padding: 0,
             }}
             onClick={(e) => e.stopPropagation()}
           >
             <div
               style={{
-                background: "#1976d2",
-                padding: "15px 20px",
-                borderTopLeftRadius: "6px",
-                borderTopRightRadius: "6px",
+                padding: "16px 20px",
+                borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
               }}
             >
-              <span style={{ color: "white", fontWeight: 700, fontSize: "16px" }}>
+              <h3 style={{ margin: 0 }}>
                 Detalji ambalaže #{selectedPackage.id}
-              </span>
+              </h3>
               <button
                 onClick={() => setSelectedPackage(null)}
-                style={{
-                  background: "transparent",
-                  border: "none",
-                  color: "white",
-                  fontSize: "20px",
-                  cursor: "pointer",
-                }}
+                className="btn btn-ghost"
+                style={{ padding: "4px 12px" }}
               >
-                ×
+                ✕
               </button>
             </div>
 
             <div style={{ padding: "20px" }}>
               <div style={{ marginBottom: "15px" }}>
-                <strong style={{ color: "#222" }}>Naziv:</strong>
-                <div style={{ marginTop: "5px", color: "#444" }}>{selectedPackage.naziv}</div>
+                <strong style={{ display: "block", marginBottom: "6px" }}>Naziv:</strong>
+                <div style={{ opacity: 0.8 }}>{selectedPackage.naziv}</div>
               </div>
 
               <div style={{ marginBottom: "15px" }}>
-                <strong style={{ color: "#222" }}>Adresa pošiljaoca:</strong>
-                <div style={{ marginTop: "5px", color: "#444" }}>{selectedPackage.adresaPosiljaoca}</div>
+                <strong style={{ display: "block", marginBottom: "6px" }}>Adresa pošiljaoca:</strong>
+                <div style={{ opacity: 0.8 }}>{selectedPackage.adresaPosiljaoca}</div>
               </div>
 
               <div style={{ marginBottom: "15px" }}>
-                <strong style={{ color: "#222" }}>Skladište ID:</strong>
-                <div style={{ marginTop: "5px", color: "#444", fontWeight: 600 }}>
-                  {selectedPackage.skladisteId}
-                </div>
+                <strong style={{ display: "block", marginBottom: "6px" }}>Skladište ID:</strong>
+                <div style={{ fontWeight: 600 }}>{selectedPackage.skladisteId}</div>
               </div>
 
               <div style={{ marginBottom: "15px" }}>
-                <strong style={{ color: "#222" }}>Batch-evi prerade:</strong>
+                <strong style={{ display: "block", marginBottom: "6px" }}>Batch-evi prerade:</strong>
                 <div
+                  className="card"
                   style={{
                     marginTop: "5px",
                     padding: "10px",
-                    background: "#f5f5f5",
-                    borderRadius: "4px",
-                    color: "#444",
                   }}
                 >
                   {(() => {
@@ -713,24 +622,24 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
               </div>
 
               <div style={{ marginBottom: "15px" }}>
-                <strong style={{ color: "#222" }}>Status:</strong>
+                <strong style={{ display: "block", marginBottom: "6px" }}>Status:</strong>
                 <div style={{ marginTop: "5px" }}>
                   <span
                     style={{
                       display: "inline-block",
                       padding: "4px 12px",
-                      borderRadius: "12px",
+                      borderRadius: "4px",
                       fontSize: "12px",
                       fontWeight: 600,
                       textTransform: "uppercase",
                       background:
                         selectedPackage.status === PackageStatus.SPAKOVAN
-                          ? "#fff3e0"
-                          : "#e8f5e9",
+                          ? "rgba(255, 152, 0, 0.2)"
+                          : "rgba(76, 175, 80, 0.2)",
                       color:
                         selectedPackage.status === PackageStatus.SPAKOVAN
-                          ? "#f57c00"
-                          : "#2e7d32",
+                          ? "#ffa726"
+                          : "#66bb6a",
                     }}
                   >
                     {selectedPackage.status}
@@ -741,15 +650,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
               <div style={{ marginTop: "20px", textAlign: "right" }}>
                 <button
                   onClick={() => setSelectedPackage(null)}
-                  style={{
-                    background: "#1976d2",
-                    color: "white",
-                    border: "none",
-                    padding: "10px 20px",
-                    borderRadius: "4px",
-                    cursor: "pointer",
-                    fontWeight: 600,
-                  }}
+                  className="btn btn-accent"
                 >
                   Zatvori
                 </button>
@@ -768,7 +669,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
             left: 0,
             right: 0,
             bottom: 0,
-            background: "rgba(0, 0, 0, 0.7)",
+            background: "rgba(0, 0, 0, 0.8)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -777,72 +678,56 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
           onClick={() => setCapacityInfo(null)}
         >
           <div
+            className="card"
             style={{
               width: "500px",
               maxWidth: "90%",
-              background: "white",
-              borderRadius: "8px",
-              boxShadow: "0 4px 20px rgba(0, 0, 0, 0.3)",
+              padding: 0,
             }}
             onClick={(e) => e.stopPropagation()}
           >
             <div
               style={{
-                background: "#9c27b0",
-                padding: "15px 20px",
-                borderTopLeftRadius: "6px",
-                borderTopRightRadius: "6px",
+                padding: "16px 20px",
+                borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
               }}
             >
-              <span style={{ color: "white", fontWeight: 700, fontSize: "16px" }}>
+              <h3 style={{ margin: 0 }}>
                 Kapacitet skladišta #{capacityInfo.warehouseId}
-              </span>
+              </h3>
               <button
                 onClick={() => setCapacityInfo(null)}
-                style={{
-                  background: "transparent",
-                  border: "none",
-                  color: "white",
-                  fontSize: "20px",
-                  cursor: "pointer",
-                }}
+                className="btn btn-ghost"
+                style={{ padding: "4px 12px" }}
               >
-                ×
+                ✕
               </button>
             </div>
 
             <div style={{ padding: "30px", textAlign: "center" }}>
-              <div style={{ fontSize: "18px", color: "#666", marginBottom: "15px" }}>
+              <div style={{ fontSize: "18px", opacity: 0.7, marginBottom: "15px" }}>
                 Dostupan kapacitet:
               </div>
               <div
                 style={{
                   fontSize: "48px",
                   fontWeight: 700,
-                  color: capacityInfo.availableCapacity > 0 ? "#4caf50" : "#d32f2f",
+                  color: capacityInfo.availableCapacity > 0 ? "#66bb6a" : "#ef5350",
                 }}
               >
                 {capacityInfo.availableCapacity}
               </div>
-              <div style={{ fontSize: "16px", color: "#888", marginTop: "10px" }}>
+              <div style={{ fontSize: "16px", opacity: 0.7, marginTop: "10px" }}>
                 slobodnih mesta za ambalaže
               </div>
 
               <div style={{ marginTop: "30px" }}>
                 <button
                   onClick={() => setCapacityInfo(null)}
-                  style={{
-                    background: "#9c27b0",
-                    color: "white",
-                    border: "none",
-                    padding: "10px 20px",
-                    borderRadius: "4px",
-                    cursor: "pointer",
-                    fontWeight: 600,
-                  }}
+                  className="btn btn-accent"
                 >
                   Zatvori
                 </button>
@@ -861,7 +746,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
             left: 0,
             right: 0,
             bottom: 0,
-            background: "rgba(0, 0, 0, 0.7)",
+            background: "rgba(0, 0, 0, 0.8)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -870,40 +755,32 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
           onClick={() => setShowCreateWarehouse(false)}
         >
           <div
+            className="card"
             style={{
               width: "600px",
               maxWidth: "90%",
-              background: "white",
-              borderRadius: "8px",
-              boxShadow: "0 4px 20px rgba(0, 0, 0, 0.3)",
+              padding: 0,
             }}
             onClick={(e) => e.stopPropagation()}
           >
             <div
               style={{
-                background: "#4caf50",
-                padding: "15px 20px",
-                borderTopLeftRadius: "6px",
-                borderTopRightRadius: "6px",
+                padding: "16px 20px",
+                borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
               }}
             >
-              <span style={{ color: "white", fontWeight: 700, fontSize: "16px" }}>
+              <h3 style={{ margin: 0 }}>
                 ➕ Kreiraj novo skladište
-              </span>
+              </h3>
               <button
                 onClick={() => setShowCreateWarehouse(false)}
-                style={{
-                  background: "transparent",
-                  border: "none",
-                  color: "white",
-                  fontSize: "20px",
-                  cursor: "pointer",
-                }}
+                className="btn btn-ghost"
+                style={{ padding: "4px 12px" }}
               >
-                ×
+                ✕
               </button>
             </div>
 
@@ -914,7 +791,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                     display: "block",
                     marginBottom: "8px",
                     fontWeight: 700,
-                    color: "#222",
+                    fontSize: "14px",
                   }}
                 >
                   Naziv skladišta:
@@ -926,13 +803,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                     setNewWarehouseData({ ...newWarehouseData, naziv: e.target.value })
                   }
                   placeholder="Unesite naziv..."
-                  style={{
-                    width: "100%",
-                    padding: "10px",
-                    fontSize: "14px",
-                    border: "2px solid #ccc",
-                    borderRadius: "4px",
-                  }}
+                  style={{ width: "100%" }}
                 />
               </div>
 
@@ -942,7 +813,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                     display: "block",
                     marginBottom: "8px",
                     fontWeight: 700,
-                    color: "#222",
+                    fontSize: "14px",
                   }}
                 >
                   Lokacija:
@@ -954,13 +825,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                     setNewWarehouseData({ ...newWarehouseData, lokacija: e.target.value })
                   }
                   placeholder="Unesite lokaciju..."
-                  style={{
-                    width: "100%",
-                    padding: "10px",
-                    fontSize: "14px",
-                    border: "2px solid #ccc",
-                    borderRadius: "4px",
-                  }}
+                  style={{ width: "100%" }}
                 />
               </div>
 
@@ -970,10 +835,10 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                     display: "block",
                     marginBottom: "8px",
                     fontWeight: 700,
-                    color: "#222",
+                    fontSize: "14px",
                   }}
                 >
-                  Maksimalan broj ambalažа:
+                  Maksimalan broj ambalaža:
                 </label>
                 <input
                   type="number"
@@ -985,13 +850,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                       maksimalanBrojAmbalaza: Number(e.target.value),
                     })
                   }
-                  style={{
-                    width: "100%",
-                    padding: "10px",
-                    fontSize: "14px",
-                    border: "2px solid #ccc",
-                    borderRadius: "4px",
-                  }}
+                  style={{ width: "100%" }}
                 />
               </div>
 
@@ -1005,15 +864,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
               >
                 <button
                   onClick={() => setShowCreateWarehouse(false)}
-                  style={{
-                    background: "#e0e0e0",
-                    color: "#222",
-                    border: "none",
-                    padding: "10px 20px",
-                    borderRadius: "4px",
-                    cursor: "pointer",
-                    fontWeight: 600,
-                  }}
+                  className="btn btn-ghost"
                 >
                   Otkaži
                 </button>
@@ -1024,24 +875,14 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                     !newWarehouseData.lokacija.trim() ||
                     newWarehouseData.maksimalanBrojAmbalaza <= 0
                   }
+                  className="btn btn-accent"
                   style={{
-                    background:
+                    opacity:
                       !newWarehouseData.naziv.trim() ||
                       !newWarehouseData.lokacija.trim() ||
                       newWarehouseData.maksimalanBrojAmbalaza <= 0
-                        ? "#ccc"
-                        : "#4caf50",
-                    color: "white",
-                    border: "none",
-                    padding: "10px 20px",
-                    borderRadius: "4px",
-                    cursor:
-                      !newWarehouseData.naziv.trim() ||
-                      !newWarehouseData.lokacija.trim() ||
-                      newWarehouseData.maksimalanBrojAmbalaza <= 0
-                        ? "not-allowed"
-                        : "pointer",
-                    fontWeight: 600,
+                        ? 0.5
+                        : 1,
                   }}
                 >
                   Sačuvaj
@@ -1061,7 +902,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
             left: 0,
             right: 0,
             bottom: 0,
-            background: "rgba(0, 0, 0, 0.7)",
+            background: "rgba(0, 0, 0, 0.8)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -1070,40 +911,32 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
           onClick={() => setEditingWarehouse(null)}
         >
           <div
+            className="card"
             style={{
               width: "600px",
               maxWidth: "90%",
-              background: "white",
-              borderRadius: "8px",
-              boxShadow: "0 4px 20px rgba(0, 0, 0, 0.3)",
+              padding: 0,
             }}
             onClick={(e) => e.stopPropagation()}
           >
             <div
               style={{
-                background: "#f57c00",
-                padding: "15px 20px",
-                borderTopLeftRadius: "6px",
-                borderTopRightRadius: "6px",
+                padding: "16px 20px",
+                borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
               }}
             >
-              <span style={{ color: "white", fontWeight: 700, fontSize: "16px" }}>
+              <h3 style={{ margin: 0 }}>
                 ✏️ Izmeni skladište #{editingWarehouse.id}
-              </span>
+              </h3>
               <button
                 onClick={() => setEditingWarehouse(null)}
-                style={{
-                  background: "transparent",
-                  border: "none",
-                  color: "white",
-                  fontSize: "20px",
-                  cursor: "pointer",
-                }}
+                className="btn btn-ghost"
+                style={{ padding: "4px 12px" }}
               >
-                ×
+                ✕
               </button>
             </div>
 
@@ -1114,7 +947,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                     display: "block",
                     marginBottom: "8px",
                     fontWeight: 700,
-                    color: "#222",
+                    fontSize: "14px",
                   }}
                 >
                   Naziv skladišta:
@@ -1125,13 +958,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                   onChange={(e) =>
                     setEditingWarehouse({ ...editingWarehouse, naziv: e.target.value })
                   }
-                  style={{
-                    width: "100%",
-                    padding: "10px",
-                    fontSize: "14px",
-                    border: "2px solid #ccc",
-                    borderRadius: "4px",
-                  }}
+                  style={{ width: "100%" }}
                 />
               </div>
 
@@ -1141,7 +968,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                     display: "block",
                     marginBottom: "8px",
                     fontWeight: 700,
-                    color: "#222",
+                    fontSize: "14px",
                   }}
                 >
                   Lokacija:
@@ -1152,13 +979,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                   onChange={(e) =>
                     setEditingWarehouse({ ...editingWarehouse, lokacija: e.target.value })
                   }
-                  style={{
-                    width: "100%",
-                    padding: "10px",
-                    fontSize: "14px",
-                    border: "2px solid #ccc",
-                    borderRadius: "4px",
-                  }}
+                  style={{ width: "100%" }}
                 />
               </div>
 
@@ -1168,10 +989,10 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                     display: "block",
                     marginBottom: "8px",
                     fontWeight: 700,
-                    color: "#222",
+                    fontSize: "14px",
                   }}
                 >
-                  Maksimalan broj ambalažа:
+                  Maksimalan broj ambalaža:
                 </label>
                 <input
                   type="number"
@@ -1183,13 +1004,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                       maksimalanBrojAmbalaza: Number(e.target.value),
                     })
                   }
-                  style={{
-                    width: "100%",
-                    padding: "10px",
-                    fontSize: "14px",
-                    border: "2px solid #ccc",
-                    borderRadius: "4px",
-                  }}
+                  style={{ width: "100%" }}
                 />
               </div>
 
@@ -1203,15 +1018,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
               >
                 <button
                   onClick={() => setEditingWarehouse(null)}
-                  style={{
-                    background: "#e0e0e0",
-                    color: "#222",
-                    border: "none",
-                    padding: "10px 20px",
-                    borderRadius: "4px",
-                    cursor: "pointer",
-                    fontWeight: 600,
-                  }}
+                  className="btn btn-ghost"
                 >
                   Otkaži
                 </button>
@@ -1222,24 +1029,14 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                     !editingWarehouse.lokacija.trim() ||
                     editingWarehouse.maksimalanBrojAmbalaza <= 0
                   }
+                  className="btn btn-accent"
                   style={{
-                    background:
+                    opacity:
                       !editingWarehouse.naziv.trim() ||
                       !editingWarehouse.lokacija.trim() ||
                       editingWarehouse.maksimalanBrojAmbalaza <= 0
-                        ? "#ccc"
-                        : "#4caf50",
-                    color: "white",
-                    border: "none",
-                    padding: "10px 20px",
-                    borderRadius: "4px",
-                    cursor:
-                      !editingWarehouse.naziv.trim() ||
-                      !editingWarehouse.lokacija.trim() ||
-                      editingWarehouse.maksimalanBrojAmbalaza <= 0
-                        ? "not-allowed"
-                        : "pointer",
-                    fontWeight: 600,
+                        ? 0.5
+                        : 1,
                   }}
                 >
                   Sačuvaj
@@ -1259,7 +1056,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
             left: 0,
             right: 0,
             bottom: 0,
-            background: "rgba(0, 0, 0, 0.7)",
+            background: "rgba(0, 0, 0, 0.8)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -1269,42 +1066,34 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
           onClick={() => setShowCreatePackage(false)}
         >
           <div
+            className="card"
             style={{
               width: "700px",
               maxWidth: "90%",
               maxHeight: "90vh",
               overflowY: "auto",
-              background: "white",
-              borderRadius: "8px",
-              boxShadow: "0 4px 20px rgba(0, 0, 0, 0.3)",
+              padding: 0,
             }}
             onClick={(e) => e.stopPropagation()}
           >
             <div
               style={{
-                background: "#4caf50",
-                padding: "15px 20px",
-                borderTopLeftRadius: "6px",
-                borderTopRightRadius: "6px",
+                padding: "16px 20px",
+                borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
               }}
             >
-              <span style={{ color: "white", fontWeight: 700, fontSize: "16px" }}>
+              <h3 style={{ margin: 0 }}>
                 ➕ Kreiraj novu ambalažu
-              </span>
+              </h3>
               <button
                 onClick={() => setShowCreatePackage(false)}
-                style={{
-                  background: "transparent",
-                  border: "none",
-                  color: "white",
-                  fontSize: "20px",
-                  cursor: "pointer",
-                }}
+                className="btn btn-ghost"
+                style={{ padding: "4px 12px" }}
               >
-                ×
+                ✕
               </button>
             </div>
 
@@ -1315,7 +1104,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                     display: "block",
                     marginBottom: "8px",
                     fontWeight: 700,
-                    color: "#222",
+                    fontSize: "14px",
                   }}
                 >
                   Naziv ambalaže:
@@ -1327,13 +1116,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                     setNewPackageData({ ...newPackageData, naziv: e.target.value })
                   }
                   placeholder="Unesite naziv..."
-                  style={{
-                    width: "100%",
-                    padding: "10px",
-                    fontSize: "14px",
-                    border: "2px solid #ccc",
-                    borderRadius: "4px",
-                  }}
+                  style={{ width: "100%" }}
                 />
               </div>
 
@@ -1343,7 +1126,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                     display: "block",
                     marginBottom: "8px",
                     fontWeight: 700,
-                    color: "#222",
+                    fontSize: "14px",
                   }}
                 >
                   Adresa pošiljaoca:
@@ -1358,13 +1141,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                     })
                   }
                   placeholder="Unesite adresu..."
-                  style={{
-                    width: "100%",
-                    padding: "10px",
-                    fontSize: "14px",
-                    border: "2px solid #ccc",
-                    borderRadius: "4px",
-                  }}
+                  style={{ width: "100%" }}
                 />
               </div>
 
@@ -1374,7 +1151,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                     display: "block",
                     marginBottom: "8px",
                     fontWeight: 700,
-                    color: "#222",
+                    fontSize: "14px",
                   }}
                 >
                   Skladište:
@@ -1387,13 +1164,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                       skladisteId: Number(e.target.value),
                     })
                   }
-                  style={{
-                    width: "100%",
-                    padding: "10px",
-                    fontSize: "14px",
-                    border: "2px solid #ccc",
-                    borderRadius: "4px",
-                  }}
+                  style={{ width: "100%" }}
                 >
                   <option value={0}>Izaberite skladište...</option>
                   {warehouses.map((w) => (
@@ -1411,7 +1182,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                     display: "block",
                     marginBottom: "8px",
                     fontWeight: 700,
-                    color: "#222",
+                    fontSize: "14px",
                   }}
                 >
                   Izaberite batch-eve prerade:
@@ -1419,18 +1190,19 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
 
                 {processingBatches.length === 0 ? (
                   <div
+                    className="card"
                     style={{
                       padding: "20px",
-                      background: "#fff3e0",
-                      borderRadius: "4px",
                       textAlign: "center",
-                      color: "#f57c00",
-                      fontSize: "14px",
+                      backgroundColor: "rgba(255, 152, 0, 0.15)",
+                      borderLeft: "4px solid #ffa726",
                     }}
                   >
-                    ⚠️ Nema dostupnih batch-eva prerade.
-                    <br />
-                    Prvo pokrenite preradu na stranici Production.
+                    <span style={{ color: "#ffa726", fontSize: "14px" }}>
+                      ⚠️ Nema dostupnih batch-eva prerade.
+                      <br />
+                      Prvo pokrenite preradu na stranici Production.
+                    </span>
                   </div>
                 ) : (
                   <>
@@ -1448,13 +1220,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                           parfemiIds: JSON.stringify(selected),
                         });
                       }}
-                      style={{
-                        width: "100%",
-                        padding: "10px",
-                        fontSize: "14px",
-                        border: "2px solid #ccc",
-                        borderRadius: "4px",
-                      }}
+                      style={{ width: "100%" }}
                     >
                       {processingBatches.map((batch) => (
                         <option key={batch.id} value={batch.id}>
@@ -1467,7 +1233,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                       style={{
                         marginTop: "8px",
                         fontSize: "12px",
-                        color: "#666",
+                        opacity: 0.7,
                       }}
                     >
                       💡 Drži CTRL (ili CMD) i klikni da izabereš više batch-eva
@@ -1476,7 +1242,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                       style={{
                         marginTop: "8px",
                         fontSize: "13px",
-                        color: "#1565c0",
+                        color: "#42a5f5",
                       }}
                     >
                       Izabrano batch-eva:{" "}
@@ -1490,17 +1256,19 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
 
               {/* INFO - Automatski status */}
               <div
+                className="card"
                 style={{
                   padding: "12px",
-                  background: "#e3f2fd",
-                  borderRadius: "4px",
                   fontSize: "13px",
-                  color: "#1565c0",
                   marginBottom: "15px",
+                  backgroundColor: "rgba(33, 150, 243, 0.15)",
+                  borderLeft: "4px solid #42a5f5",
                 }}
               >
-                💡 <strong>Status:</strong> Nova ambalaža će automatski biti kreirana sa statusom{" "}
-                <strong>SPAKOVAN</strong>. Status se menja u <strong>POSLAT</strong> kada pošaljete ambalažu na tab "Slanje".
+                <span style={{ color: "#42a5f5" }}>
+                  💡 <strong>Status:</strong> Nova ambalaža će automatski biti kreirana sa statusom{" "}
+                  <strong>SPAKOVAN</strong>. Status se menja u <strong>POSLAT</strong> kada pošaljete ambalažu na tab "Slanje".
+                </span>
               </div>
 
               <div
@@ -1513,15 +1281,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
               >
                 <button
                   onClick={() => setShowCreatePackage(false)}
-                  style={{
-                    background: "#e0e0e0",
-                    color: "#222",
-                    border: "none",
-                    padding: "10px 20px",
-                    borderRadius: "4px",
-                    cursor: "pointer",
-                    fontWeight: 600,
-                  }}
+                  className="btn btn-ghost"
                 >
                   Otkaži
                 </button>
@@ -1533,26 +1293,15 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                     newPackageData.skladisteId <= 0 ||
                     JSON.parse(newPackageData.parfemiIds || "[]").length === 0
                   }
+                  className="btn btn-accent"
                   style={{
-                    background:
+                    opacity:
                       !newPackageData.naziv.trim() ||
                       !newPackageData.adresaPosiljaoca.trim() ||
                       newPackageData.skladisteId <= 0 ||
                       JSON.parse(newPackageData.parfemiIds || "[]").length === 0
-                        ? "#ccc"
-                        : "#4caf50",
-                    color: "white",
-                    border: "none",
-                    padding: "10px 20px",
-                    borderRadius: "4px",
-                    cursor:
-                      !newPackageData.naziv.trim() ||
-                      !newPackageData.adresaPosiljaoca.trim() ||
-                      newPackageData.skladisteId <= 0 ||
-                      JSON.parse(newPackageData.parfemiIds || "[]").length === 0
-                        ? "not-allowed"
-                        : "pointer",
-                    fontWeight: 600,
+                        ? 0.5
+                        : 1,
                   }}
                 >
                   Sačuvaj
@@ -1572,7 +1321,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
             left: 0,
             right: 0,
             bottom: 0,
-            background: "rgba(0, 0, 0, 0.7)",
+            background: "rgba(0, 0, 0, 0.8)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -1582,42 +1331,34 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
           onClick={() => setEditingPackage(null)}
         >
           <div
+            className="card"
             style={{
               width: "700px",
               maxWidth: "90%",
               maxHeight: "90vh",
               overflowY: "auto",
-              background: "white",
-              borderRadius: "8px",
-              boxShadow: "0 4px 20px rgba(0, 0, 0, 0.3)",
+              padding: 0,
             }}
             onClick={(e) => e.stopPropagation()}
           >
             <div
               style={{
-                background: "#f57c00",
-                padding: "15px 20px",
-                borderTopLeftRadius: "6px",
-                borderTopRightRadius: "6px",
+                padding: "16px 20px",
+                borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
               }}
             >
-              <span style={{ color: "white", fontWeight: 700, fontSize: "16px" }}>
+              <h3 style={{ margin: 0 }}>
                 ✏️ Izmeni ambalažu #{editingPackage.id}
-              </span>
+              </h3>
               <button
                 onClick={() => setEditingPackage(null)}
-                style={{
-                  background: "transparent",
-                  border: "none",
-                  color: "white",
-                  fontSize: "20px",
-                  cursor: "pointer",
-                }}
+                className="btn btn-ghost"
+                style={{ padding: "4px 12px" }}
               >
-                ×
+                ✕
               </button>
             </div>
 
@@ -1628,7 +1369,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                     display: "block",
                     marginBottom: "8px",
                     fontWeight: 700,
-                    color: "#222",
+                    fontSize: "14px",
                   }}
                 >
                   Naziv ambalaže:
@@ -1639,13 +1380,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                   onChange={(e) =>
                     setEditingPackage({ ...editingPackage, naziv: e.target.value })
                   }
-                  style={{
-                    width: "100%",
-                    padding: "10px",
-                    fontSize: "14px",
-                    border: "2px solid #ccc",
-                    borderRadius: "4px",
-                  }}
+                  style={{ width: "100%" }}
                 />
               </div>
 
@@ -1655,7 +1390,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                     display: "block",
                     marginBottom: "8px",
                     fontWeight: 700,
-                    color: "#222",
+                    fontSize: "14px",
                   }}
                 >
                   Adresa pošiljaoca:
@@ -1669,13 +1404,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                       adresaPosiljaoca: e.target.value,
                     })
                   }
-                  style={{
-                    width: "100%",
-                    padding: "10px",
-                    fontSize: "14px",
-                    border: "2px solid #ccc",
-                    borderRadius: "4px",
-                  }}
+                  style={{ width: "100%" }}
                 />
               </div>
 
@@ -1685,7 +1414,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                     display: "block",
                     marginBottom: "8px",
                     fontWeight: 700,
-                    color: "#222",
+                    fontSize: "14px",
                   }}
                 >
                   Skladište:
@@ -1698,13 +1427,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                       skladisteId: Number(e.target.value),
                     })
                   }
-                  style={{
-                    width: "100%",
-                    padding: "10px",
-                    fontSize: "14px",
-                    border: "2px solid #ccc",
-                    borderRadius: "4px",
-                  }}
+                  style={{ width: "100%" }}
                 >
                   {warehouses.map((w) => (
                     <option key={w.id} value={w.id}>
@@ -1721,7 +1444,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                     display: "block",
                     marginBottom: "8px",
                     fontWeight: 700,
-                    color: "#222",
+                    fontSize: "14px",
                   }}
                 >
                   Izaberite batch-eve prerade:
@@ -1729,16 +1452,17 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
 
                 {processingBatches.length === 0 ? (
                   <div
+                    className="card"
                     style={{
                       padding: "20px",
-                      background: "#fff3e0",
-                      borderRadius: "4px",
                       textAlign: "center",
-                      color: "#f57c00",
-                      fontSize: "14px",
+                      backgroundColor: "rgba(255, 152, 0, 0.15)",
+                      borderLeft: "4px solid #ffa726",
                     }}
                   >
-                    ⚠️ Nema dostupnih batch-eva prerade.
+                    <span style={{ color: "#ffa726", fontSize: "14px" }}>
+                      ⚠️ Nema dostupnih batch-eva prerade.
+                    </span>
                   </div>
                 ) : (
                   <>
@@ -1756,13 +1480,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                           parfemiIds: JSON.stringify(selected),
                         });
                       }}
-                      style={{
-                        width: "100%",
-                        padding: "10px",
-                        fontSize: "14px",
-                        border: "2px solid #ccc",
-                        borderRadius: "4px",
-                      }}
+                      style={{ width: "100%" }}
                     >
                       {processingBatches.map((batch) => (
                         <option key={batch.id} value={batch.id}>
@@ -1775,7 +1493,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                       style={{
                         marginTop: "8px",
                         fontSize: "12px",
-                        color: "#666",
+                        opacity: 0.7,
                       }}
                     >
                       💡 Drži CTRL (ili CMD) i klikni da izabereš više batch-eva
@@ -1784,7 +1502,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                       style={{
                         marginTop: "8px",
                         fontSize: "13px",
-                        color: "#1565c0",
+                        color: "#42a5f5",
                       }}
                     >
                       Izabrano batch-eva:{" "}
@@ -1802,7 +1520,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                     display: "block",
                     marginBottom: "8px",
                     fontWeight: 700,
-                    color: "#222",
+                    fontSize: "14px",
                   }}
                 >
                   Status:
@@ -1815,13 +1533,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                       status: e.target.value as PackageStatus,
                     })
                   }
-                  style={{
-                    width: "100%",
-                    padding: "10px",
-                    fontSize: "14px",
-                    border: "2px solid #ccc",
-                    borderRadius: "4px",
-                  }}
+                  style={{ width: "100%" }}
                 >
                   <option value={PackageStatus.SPAKOVAN}>SPAKOVAN</option>
                   <option value={PackageStatus.POSLAT}>POSLAT</option>
@@ -1838,15 +1550,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
               >
                 <button
                   onClick={() => setEditingPackage(null)}
-                  style={{
-                    background: "#e0e0e0",
-                    color: "#222",
-                    border: "none",
-                    padding: "10px 20px",
-                    borderRadius: "4px",
-                    cursor: "pointer",
-                    fontWeight: 600,
-                  }}
+                  className="btn btn-ghost"
                 >
                   Otkaži
                 </button>
@@ -1858,26 +1562,15 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                     editingPackage.skladisteId <= 0 ||
                     JSON.parse(editingPackage.parfemiIds || "[]").length === 0
                   }
+                  className="btn btn-accent"
                   style={{
-                    background:
+                    opacity:
                       !editingPackage.naziv.trim() ||
                       !editingPackage.adresaPosiljaoca.trim() ||
                       editingPackage.skladisteId <= 0 ||
                       JSON.parse(editingPackage.parfemiIds || "[]").length === 0
-                        ? "#ccc"
-                        : "#4caf50",
-                    color: "white",
-                    border: "none",
-                    padding: "10px 20px",
-                    borderRadius: "4px",
-                    cursor:
-                      !editingPackage.naziv.trim() ||
-                      !editingPackage.adresaPosiljaoca.trim() ||
-                      editingPackage.skladisteId <= 0 ||
-                      JSON.parse(editingPackage.parfemiIds || "[]").length === 0
-                        ? "not-allowed"
-                        : "pointer",
-                    fontWeight: 600,
+                        ? 0.5
+                        : 1,
                   }}
                 >
                   Sačuvaj

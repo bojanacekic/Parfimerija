@@ -65,7 +65,7 @@ export const PackageList: React.FC<PackageListProps> = ({
     const baseStyle: React.CSSProperties = {
       display: "inline-block",
       padding: "4px 12px",
-      borderRadius: "12px",
+      borderRadius: "4px",
       fontSize: "12px",
       fontWeight: 600,
       textTransform: "uppercase",
@@ -73,9 +73,9 @@ export const PackageList: React.FC<PackageListProps> = ({
 
     switch (status) {
       case PackageStatus.SPAKOVAN:
-        return { ...baseStyle, background: "#fff3e0", color: "#f57c00" };
+        return { ...baseStyle, background: "rgba(255, 152, 0, 0.2)", color: "#ffa726" };
       case PackageStatus.POSLAT:
-        return { ...baseStyle, background: "#e8f5e9", color: "#2e7d32" };
+        return { ...baseStyle, background: "rgba(76, 175, 80, 0.2)", color: "#66bb6a" };
       default:
         return baseStyle;
     }
@@ -83,140 +83,109 @@ export const PackageList: React.FC<PackageListProps> = ({
 
   if (isLoading) {
     return (
-      <div style={{ textAlign: "center", padding: "40px", color: "#333" }}>
-        Učitavanje ambalažа...
+      <div style={{ textAlign: "center", padding: "40px" }}>
+        <div className="spinner"></div>
+        <p style={{ marginTop: 10 }}>Učitavanje ambalaža...</p>
       </div>
     );
   }
 
   return (
-    <div style={{ padding: "20px" }}>
+    <div>
       {/* Header */}
       <div
         style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: "15px",
-          paddingBottom: "12px",
-          borderBottom: "2px solid #ddd",
+          padding: "20px",
+          borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
         }}
       >
-        <div>
-          <h3 style={{ margin: 0, color: "#222" }}>Ambalaže</h3>
-          <div
-            style={{
-              display: "flex",
-              gap: "15px",
-              marginTop: "8px",
-              fontSize: "14px",
-            }}
-          >
-            <span style={{ color: "#444" }}>
-              Ukupno: <strong>{packages.length}</strong>
-            </span>
-            <span style={{ color: "#f57c00", fontWeight: 600 }}>
-              SPAKOVAN:{" "}
+        <h3 style={{ margin: 0 }}>Ambalaže</h3>
+        <div
+          style={{
+            display: "flex",
+            gap: "20px",
+            marginTop: "10px",
+            fontSize: "14px",
+          }}
+        >
+          <span>
+            Ukupno: <strong>{packages.length}</strong>
+          </span>
+          <span style={{ color: "#ffa726" }}>
+            SPAKOVAN:{" "}
+            <strong>
               {packages.filter((p) => p.status === PackageStatus.SPAKOVAN).length}
-            </span>
-            <span style={{ color: "#2e7d32", fontWeight: 600 }}>
-              POSLAT:{" "}
+            </strong>
+          </span>
+          <span style={{ color: "#66bb6a" }}>
+            POSLAT:{" "}
+            <strong>
               {packages.filter((p) => p.status === PackageStatus.POSLAT).length}
-            </span>
-          </div>
+            </strong>
+          </span>
         </div>
       </div>
 
       {/* Filters */}
-      <div
-        style={{
-          display: "flex",
-          gap: "15px",
-          marginBottom: "15px",
-          padding: "15px",
-          background: "#f0f0f0",
-          borderRadius: "6px",
-        }}
-      >
-        <div>
-          <label
-            style={{
-              marginRight: "8px",
-              fontWeight: 600,
-              color: "#222",
-              fontSize: "14px",
-            }}
-          >
-            Status:
-          </label>
-          <select
-            value={filterStatus}
-            onChange={(e) =>
-              setFilterStatus(e.target.value as PackageStatus | "ALL")
-            }
-            style={{
-              padding: "8px 12px",
-              fontSize: "14px",
-              color: "#222",
-              background: "white",
-              border: "2px solid #ccc",
-              borderRadius: "4px",
-            }}
-          >
-            <option value="ALL">Svi</option>
-            <option value={PackageStatus.SPAKOVAN}>SPAKOVAN</option>
-            <option value={PackageStatus.POSLAT}>POSLAT</option>
-          </select>
-        </div>
+      <div style={{ padding: "20px", borderBottom: "1px solid rgba(255, 255, 255, 0.1)" }}>
+        <div style={{ display: "flex", gap: "16px", alignItems: "end" }}>
+          <div style={{ flex: "0 0 200px" }}>
+            <label
+              style={{
+                display: "block",
+                marginBottom: "6px",
+                fontSize: "14px",
+                fontWeight: 600,
+              }}
+            >
+              Status:
+            </label>
+            <select
+              value={filterStatus}
+              onChange={(e) =>
+                setFilterStatus(e.target.value as PackageStatus | "ALL")
+              }
+              style={{ width: "100%" }}
+            >
+              <option value="ALL">Svi</option>
+              <option value={PackageStatus.SPAKOVAN}>SPAKOVAN</option>
+              <option value={PackageStatus.POSLAT}>POSLAT</option>
+            </select>
+          </div>
 
-        <div style={{ flex: 1 }}>
-          <label
-            style={{
-              marginRight: "8px",
-              fontWeight: 600,
-              color: "#222",
-              fontSize: "14px",
-            }}
-          >
-            Pretraga:
-          </label>
-          <input
-            type="text"
-            placeholder="Pretraži po nazivu ili adresi..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            style={{
-              width: "100%",
-              padding: "8px 12px",
-              fontSize: "14px",
-              color: "#222",
-              background: "white",
-              border: "2px solid #ccc",
-              borderRadius: "4px",
-            }}
-          />
+          <div style={{ flex: 1 }}>
+            <label
+              style={{
+                display: "block",
+                marginBottom: "6px",
+                fontSize: "14px",
+                fontWeight: 600,
+              }}
+            >
+              Pretraga:
+            </label>
+            <input
+              type="text"
+              placeholder="Pretraži po nazivu ili adresi..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              style={{ width: "100%" }}
+            />
+          </div>
         </div>
       </div>
 
       {/* Table */}
-      <div
-        style={{
-          overflowX: "auto",
-          borderRadius: "6px",
-          boxShadow: "0 2px 8px rgba(0, 0, 0, 0.15)",
-          border: "1px solid #ddd",
-        }}
-      >
+      <div style={{ overflowX: "auto" }}>
         <table
           style={{
             width: "100%",
             borderCollapse: "collapse",
-            background: "white",
             fontSize: "14px",
           }}
         >
-          <thead style={{ background: "#e0e0e0" }}>
-            <tr>
+          <thead>
+            <tr style={{ borderBottom: "1px solid rgba(255, 255, 255, 0.1)" }}>
               <th
                 onClick={() => toggleSort("id")}
                 style={{
@@ -224,9 +193,8 @@ export const PackageList: React.FC<PackageListProps> = ({
                   textAlign: "left",
                   fontWeight: 700,
                   cursor: "pointer",
-                  color: "#000",
                   width: "60px",
-                  borderBottom: "2px solid #bbb",
+                  userSelect: "none",
                 }}
               >
                 ID {sortBy === "id" && (sortOrder === "asc" ? "↑" : "↓")}
@@ -238,8 +206,7 @@ export const PackageList: React.FC<PackageListProps> = ({
                   textAlign: "left",
                   fontWeight: 700,
                   cursor: "pointer",
-                  color: "#000",
-                  borderBottom: "2px solid #bbb",
+                  userSelect: "none",
                 }}
               >
                 Naziv {sortBy === "naziv" && (sortOrder === "asc" ? "↑" : "↓")}
@@ -249,8 +216,6 @@ export const PackageList: React.FC<PackageListProps> = ({
                   padding: "12px 16px",
                   textAlign: "left",
                   fontWeight: 700,
-                  color: "#000",
-                  borderBottom: "2px solid #bbb",
                 }}
               >
                 Adresa pošiljaoca
@@ -260,9 +225,7 @@ export const PackageList: React.FC<PackageListProps> = ({
                   padding: "12px 16px",
                   textAlign: "left",
                   fontWeight: 700,
-                  color: "#000",
                   width: "100px",
-                  borderBottom: "2px solid #bbb",
                 }}
               >
                 Skladište ID
@@ -274,9 +237,8 @@ export const PackageList: React.FC<PackageListProps> = ({
                   textAlign: "left",
                   fontWeight: 700,
                   cursor: "pointer",
-                  color: "#000",
                   width: "120px",
-                  borderBottom: "2px solid #bbb",
+                  userSelect: "none",
                 }}
               >
                 Status {sortBy === "status" && (sortOrder === "asc" ? "↑" : "↓")}
@@ -286,9 +248,7 @@ export const PackageList: React.FC<PackageListProps> = ({
                   padding: "12px 16px",
                   textAlign: "center",
                   fontWeight: 700,
-                  color: "#000",
-                  width: "200px",
-                  borderBottom: "2px solid #bbb",
+                  width: "240px",
                 }}
               >
                 Akcije
@@ -302,37 +262,35 @@ export const PackageList: React.FC<PackageListProps> = ({
                   colSpan={6}
                   style={{
                     textAlign: "center",
-                    padding: "30px",
-                    color: "#666",
+                    padding: "40px",
+                    opacity: 0.6,
                     fontStyle: "italic",
-                    background: "#fafafa",
                   }}
                 >
-                  Nema pronađenih ambalažа
+                  Nema pronađenih ambalaža
                 </td>
               </tr>
             ) : (
-              filteredAndSortedPackages.map((pkg) => (
+              filteredAndSortedPackages.map((pkg, index) => (
                 <tr
                   key={pkg.id}
                   style={{
-                    borderBottom: "1px solid #e0e0e0",
-                    background: "white",
+                    borderBottom:
+                      index < filteredAndSortedPackages.length - 1
+                        ? "1px solid rgba(255, 255, 255, 0.05)"
+                        : "none",
                   }}
                 >
                   <td
                     style={{
                       padding: "12px 16px",
-                      color: "#222",
                       fontWeight: 600,
                     }}
                   >
                     {pkg.id}
                   </td>
-                  <td style={{ padding: "12px 16px", color: "#222" }}>
-                    {pkg.naziv}
-                  </td>
-                  <td style={{ padding: "12px 16px", color: "#555" }}>
+                  <td style={{ padding: "12px 16px" }}>{pkg.naziv}</td>
+                  <td style={{ padding: "12px 16px", opacity: 0.8 }}>
                     {pkg.adresaPosiljaoca.length > 40
                       ? `${pkg.adresaPosiljaoca.substring(0, 40)}...`
                       : pkg.adresaPosiljaoca}
@@ -340,7 +298,6 @@ export const PackageList: React.FC<PackageListProps> = ({
                   <td
                     style={{
                       padding: "12px 16px",
-                      color: "#222",
                       fontWeight: 600,
                     }}
                   >
@@ -349,11 +306,11 @@ export const PackageList: React.FC<PackageListProps> = ({
                   <td style={{ padding: "12px 16px" }}>
                     <span style={getStatusStyle(pkg.status)}>{pkg.status}</span>
                   </td>
-                  <td style={{ padding: "12px 16px", textAlign: "center" }}>
+                  <td style={{ padding: "12px 16px" }}>
                     <div
                       style={{
                         display: "flex",
-                        gap: "5px",
+                        gap: "6px",
                         justifyContent: "center",
                         flexWrap: "wrap",
                       }}
@@ -361,16 +318,8 @@ export const PackageList: React.FC<PackageListProps> = ({
                       {onView && (
                         <button
                           onClick={() => onView(pkg)}
-                          style={{
-                            padding: "6px 12px",
-                            fontSize: "12px",
-                            background: "#1976d2",
-                            color: "white",
-                            border: "none",
-                            borderRadius: "4px",
-                            cursor: "pointer",
-                            fontWeight: 600,
-                          }}
+                          className="btn btn-standard"
+                          style={{ padding: "6px 12px", fontSize: "12px" }}
                           title="Prikaži detalje"
                         >
                           📄 Detalji
@@ -380,16 +329,8 @@ export const PackageList: React.FC<PackageListProps> = ({
                       {onEdit && (
                         <button
                           onClick={() => onEdit(pkg)}
-                          style={{
-                            padding: "6px 12px",
-                            fontSize: "12px",
-                            background: "#f57c00",
-                            color: "white",
-                            border: "none",
-                            borderRadius: "4px",
-                            cursor: "pointer",
-                            fontWeight: 600,
-                          }}
+                          className="btn btn-standard"
+                          style={{ padding: "6px 12px", fontSize: "12px" }}
                           title="Izmeni ambalažu"
                         >
                           ✏️ Izmeni
@@ -399,15 +340,11 @@ export const PackageList: React.FC<PackageListProps> = ({
                       {onDelete && (
                         <button
                           onClick={() => onDelete(pkg.id)}
+                          className="btn btn-standard"
                           style={{
                             padding: "6px 12px",
                             fontSize: "12px",
-                            background: "#d32f2f",
-                            color: "white",
-                            border: "none",
-                            borderRadius: "4px",
-                            cursor: "pointer",
-                            fontWeight: 600,
+                            color: "#ef5350",
                           }}
                           title="Obriši ambalažu"
                         >
