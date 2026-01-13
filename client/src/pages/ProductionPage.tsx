@@ -15,13 +15,28 @@ export const ProductionPage: React.FC<{ productionAPI: IProductionAPI; auditAPI:
   const navigate = useNavigate();
 
   const refresh = async () => {
-    if (!token) return;
-    const p = await productionAPI.getAllPlants(token);
-    setPlants(p);
+  if (!token) return;
 
+  const p = await productionAPI.getAllPlants(token);
+  setPlants(p);
+
+  try {
     const allLogs = await auditAPI.getAll(token);
-    setLogs(allLogs.filter((l: any) => (l.description ?? "").startsWith("[PRODUCTION]")));
-  };
+    setLogs(
+      allLogs.filter((l: any) =>
+        (l.description ?? "").startsWith("[PRODUCTION]")
+      )
+    );
+  } catch (e: any) {
+    if (e.response?.status === 403) {
+      // seller nema pravo na audit – OK
+      setLogs([]);
+    } else {
+      throw e;
+    }
+  }
+};
+
 
   useEffect(() => { refresh(); }, [token]);
 
