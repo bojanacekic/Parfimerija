@@ -59,7 +59,6 @@ export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ auditAPI }) => {
     }
   };
 
-  // ← Dodaj funkciju za ažuriranje
   const handleUpdate = async (id: number, data: UpdateAuditLogDTO) => {
     if (!token) {
       setError("Niste ulogovani");
@@ -91,47 +90,48 @@ export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ auditAPI }) => {
   };
 
   return (
-    <div style={{ minHeight: "100vh", background: "#f5f5f5" }}>
+    <div style={{ minHeight: "100vh" }}>
+      {/* Error notifikacija */}
       {error && (
-        <div style={{
-          background: "#ffebee",
-          color: "#d32f2f",
-          padding: "12px 20px",
-          margin: "20px",
-          borderRadius: "4px",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center"
-        }}>
-          {error}
+        <div 
+          className="card"
+          style={{
+            padding: "12px 20px",
+            margin: "20px 30px",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            backgroundColor: "rgba(244, 67, 54, 0.15)",
+            borderLeft: "4px solid #ef5350"
+          }}
+        >
+          <span style={{ color: "#ef5350", fontWeight: 600 }}>{error}</span>
           <button 
             onClick={fetchLogs}
-            style={{
-              background: "#d32f2f",
-              color: "white",
-              border: "none",
-              padding: "6px 12px",
-              borderRadius: "4px",
-              cursor: "pointer"
-            }}
+            className="btn btn-standard"
+            style={{ padding: "6px 12px", fontSize: "14px" }}
           >
             Pokušaj ponovo
           </button>
         </div>
       )}
 
+      {/* Success notifikacija */}
       {success && (
-        <div style={{
-          background: "#e8f5e9",
-          color: "#2e7d32",
-          padding: "12px 20px",
-          margin: "20px",
-          borderRadius: "4px"
-        }}>
-          {success}
+        <div 
+          className="card"
+          style={{
+            padding: "12px 20px",
+            margin: "20px 30px",
+            backgroundColor: "rgba(76, 175, 80, 0.15)",
+            borderLeft: "4px solid #66bb6a"
+          }}
+        >
+          <span style={{ color: "#66bb6a", fontWeight: 600 }}>{success}</span>
         </div>
       )}
       
+      {/* Glavni sadržaj */}
       <AuditLogTable 
         logs={logs} 
         isLoading={isLoading} 
@@ -140,21 +140,21 @@ export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ auditAPI }) => {
         onUpdate={handleUpdate} 
       />
       
+      {/* Floating refresh button */}
       <button 
         onClick={fetchLogs}
+        className="btn btn-accent"
         style={{
           position: "fixed",
           bottom: "30px",
           right: "30px",
-          background: "#1976d2",
-          color: "white",
-          border: "none",
           padding: "12px 24px",
           borderRadius: "24px",
           fontSize: "16px",
-          cursor: "pointer",
-          boxShadow: "0 4px 12px rgba(0, 0, 0, 0.2)"
+          boxShadow: "0 4px 12px rgba(0, 0, 0, 0.3)",
+          fontWeight: 600
         }}
+        title="Osveži listu događaja"
       >
         🔄 Osveži
       </button>
