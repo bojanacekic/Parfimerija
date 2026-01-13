@@ -109,7 +109,9 @@ export const CartPanel: React.FC<Props> = ({
             </label>
             <select 
               value={tipProdaje} 
-              onChange={(e) => setTipProdaje(e.target.value as any)}
+              onChange={(e) =>
+  setTipProdaje(e.target.value as "MALOPRODAJA" | "VELEPRODAJA")
+}
               style={{ width: "100%" }}
             >
               <option value="MALOPRODAJA">Maloprodaja</option>
@@ -124,7 +126,9 @@ export const CartPanel: React.FC<Props> = ({
             </label>
             <select 
               value={nacinPlacanja} 
-              onChange={(e) => setNacinPlacanja(e.target.value as any)}
+              onChange={(e) =>
+                setNacinPlacanja(e.target.value as "GOTOVINA" | "UPLATA" | "KARTICA")
+              }
               style={{ width: "100%" }}
             >
               <option value="GOTOVINA">Gotovina</option>

@@ -20,8 +20,8 @@ export class SalesGatewayController {
     try {
       const result = await this.service.health();
       res.json(result);
-    } catch (e: any) {
-      res.status(502).json({ message: e.message ?? "Sales service unavailable" });
+    } catch (e ) {
+      res.status(502).json({ message: "Sales service unavailable" });
     }
   };
 
@@ -30,8 +30,8 @@ export class SalesGatewayController {
       const token = req.headers.authorization?.split(" ")[1];
       const result = await this.service.getCatalog(token);
       res.json(result);
-    } catch (e: any) {
-      res.status(502).json({ message: e.message ?? "Greška pri čitanju kataloga" });
+    } catch (e) {
+      res.status(502).json({ message:   "Greška pri čitanju kataloga" });
     }
   };
 
@@ -43,13 +43,9 @@ export class SalesGatewayController {
 
       const result = await this.service.checkout(req.body, token, userRole);
       return res.status(201).json(result);
-    } catch (e: any) {
-      const status = e?.response?.status ?? 502;
-      const data = e?.response?.data;
-
-      if (data) return res.status(status).json(data);
-
-      return res.status(status).json({ message: e?.message ?? "Greška pri checkout-u" });
+    } catch (e) {
+      const status =  502;
+      return res.status(status).json({ message:"Greška pri checkout-u" });
     }
   };
 

@@ -30,9 +30,15 @@ export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ auditAPI }) => {
       setError(null);
       const data = await auditAPI.getAll(token);
       setLogs(data);
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Greška prilikom učitavanja događaja");
-      console.error("Error fetching audit logs:", err);
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Greška prilikom učitavanja događaja";
+
+          setError(message);
+          console.error("Error fetching audit logs:", err);
+
     } finally {
       setIsLoading(false);
     }
@@ -53,8 +59,13 @@ export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ auditAPI }) => {
       setLogs(prevLogs => prevLogs.filter(log => log.id !== id));
       setSuccess(`Događaj #${id} je uspešno obrisan`);
       setTimeout(() => setSuccess(null), 3000);
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Greška prilikom brisanja događaja");
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Greška prilikom brisanja događaja";
+
+      setError(message);
       console.error("Error deleting audit log:", err);
     }
   };
@@ -74,10 +85,15 @@ export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ auditAPI }) => {
       
       setSuccess(`Događaj #${id} je uspešno ažuriran`);
       setTimeout(() => setSuccess(null), 3000);
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Greška prilikom ažuriranja događaja");
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Greška prilikom ažuriranja događaja";
+
+      setError(message);
       console.error("Error updating audit log:", err);
-      throw err; 
+      throw err;
     }
   };
 
@@ -91,7 +107,7 @@ export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ auditAPI }) => {
 
   return (
     <div style={{ minHeight: "100vh" }}>
-      {/* Error notifikacija */}
+     
       {error && (
         <div 
           className="card"
@@ -140,7 +156,7 @@ export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ auditAPI }) => {
         onUpdate={handleUpdate} 
       />
       
-      {/* Floating refresh button */}
+     
       <button 
         onClick={fetchLogs}
         className="btn btn-accent"

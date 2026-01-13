@@ -9,7 +9,7 @@ import { useNavigate } from "react-router-dom";
 
 type Props = {
   salesAPI: ISalesAPI;
-  auditAPI: any;
+  
 };
 
 export const SalesPage: React.FC<Props> = ({ salesAPI }) => {
@@ -103,9 +103,9 @@ export const SalesPage: React.FC<Props> = ({ salesAPI }) => {
       // Refresh katalog nakon kupovine
       const data = await salesAPI.getCatalog(token);
       setCatalog(data);
-    } catch (e: any) {
+    } catch (e) {
       console.error("[SalesPage] Checkout error:", e);
-      alert(e?.response?.data?.message ?? "Greška pri checkout-u");
+      alert("Greška pri checkout-u");
     }
   };
 

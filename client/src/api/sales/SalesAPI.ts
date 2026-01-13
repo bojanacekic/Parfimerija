@@ -15,35 +15,53 @@ export class SalesAPI implements ISalesAPI {
 
   async getCatalog(token: string): Promise<PerfumeDTO[]> {
     try {
-      const response = await this.axiosInstance.get("/sales/catalog", {
-        headers: { 
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json"
-        },
-      });
-      
+      const response = await this.axiosInstance.get<PerfumeDTO[]>(
+        "/sales/catalog",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
       console.log("[SalesAPI] Catalog response:", response.data);
       return response.data;
-    } catch (error: any) {
-      console.error("[SalesAPI] Error fetching catalog:", error.response?.data || error.message);
-      throw error;
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Greška pri učitavanju kataloga";
+
+      console.error("[SalesAPI] Error fetching catalog:", message);
+      throw new Error(message);
     }
   }
 
-  async checkout(token: string, data: CheckoutRequestDTO): Promise<any> {
+  async checkout<T>(
+    token: string,
+    data: CheckoutRequestDTO
+  ): Promise<T> {
     try {
-      const response = await this.axiosInstance.post("/sales/checkout", data, {
-        headers: { 
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json"
-        },
-      });
-      
+      const response = await this.axiosInstance.post<T>(
+        "/sales/checkout",
+        data,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
       console.log("[SalesAPI] Checkout response:", response.data);
       return response.data;
-    } catch (error: any) {
-      console.error("[SalesAPI] Checkout error:", error.response?.data || error.message);
-      throw error;
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Greška pri izvršavanju naplate";
+
+      console.error("[SalesAPI] Checkout error:", message);
+      throw new Error(message);
     }
   }
 }

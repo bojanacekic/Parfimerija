@@ -4,31 +4,51 @@ export class ProductionGatewayService {
   private readonly baseUrl: string;
 
   constructor() {
-    this.baseUrl = (process.env.PRODUCTION_SERVICE_API ?? "") + "/production";
-    if (!process.env.PRODUCTION_SERVICE_API) throw new Error("PRODUCTION_SERVICE_API not defined");
+    if (!process.env.PRODUCTION_SERVICE_API) {
+      throw new Error("PRODUCTION_SERVICE_API not defined");
+    }
+
+    this.baseUrl = process.env.PRODUCTION_SERVICE_API + "/production";
   }
 
-  getAllPlants(token?: string) {
-    return axios.get(`${this.baseUrl}/plants`, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-    }).then(r => r.data);
+  async getAllPlants<TResponse>(token?: string): Promise<TResponse> {
+    const res = await axios.get<TResponse>(`${this.baseUrl}/plants`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    });
+
+    return res.data;
   }
 
-  plant(data: any, token?: string) {
-    return axios.post(`${this.baseUrl}/plant`, data, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-    }).then(r => r.data);
+  async plant<TRequest, TResponse>(
+    data: TRequest,
+    token?: string
+  ): Promise<TResponse> {
+    const res = await axios.post<TResponse>(`${this.baseUrl}/plant`, data, {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    });
+
+    return res.data;
   }
 
-  adjust(data: any, token?: string) {
-    return axios.post(`${this.baseUrl}/adjust`, data, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-    }).then(r => r.data);
+  async adjust<TRequest, TResponse>(
+    data: TRequest,
+    token?: string
+  ): Promise<TResponse> {
+    const res = await axios.post<TResponse>(`${this.baseUrl}/adjust`, data, {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    });
+
+    return res.data;
   }
 
-  harvest(data: any, token?: string) {
-    return axios.post(`${this.baseUrl}/harvest`, data, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-    }).then(r => r.data);
+  async harvest<TRequest, TResponse>(
+    data: TRequest,
+    token?: string
+  ): Promise<TResponse> {
+    const res = await axios.post<TResponse>(`${this.baseUrl}/harvest`, data, {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    });
+
+    return res.data;
   }
 }

@@ -108,12 +108,13 @@ app.use((_req, res) => {
   });
 });
 
-app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+app.use((err: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   console.error("Global error handler:", err);
-  res.status(500).json({ 
-    success: false, 
-    message: "Internal server error",
-    error: process.env.NODE_ENV === 'development' ? err.message : undefined
+
+  res.status(500).json({
+    success: false,
+    message: err.message || "Internal server error",
+    error: process.env.NODE_ENV === "development" ? err.message : undefined
   });
 });
 

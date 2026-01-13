@@ -2,7 +2,11 @@ import React, { useEffect, useMemo, useState } from "react";
 import { IProcessingAPI } from "../api/processing/IProcessingAPI";
 import { IAuditAPI } from "../api/audit/IAuditAPI";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../hooks/useAuthHook"; 
+import { useAuth } from "../hooks/useAuthHook";
+
+import { ProcessedBatchDTO } from "../models/processing/ProcessedBatchDTO";
+import { AuditLogDTO } from "../models/audit/AuditLogDTO";
+import { StartProcessingDTO } from "../models/processing/StartProcessingDTO";
 
 type Props = {
   processingAPI: IProcessingAPI;
@@ -14,14 +18,14 @@ export const ProcessingPage: React.FC<Props> = ({
   auditAPI,
 }) => {
   const navigate = useNavigate();
-  const { token, user } = useAuth(); 
+  const { token, user } = useAuth();
 
   const [perfumeType, setPerfumeType] = useState("Lavender");
   const [bottleCount, setBottleCount] = useState(1);
   const [bottleVolumeMl, setBottleVolumeMl] = useState<150 | 250>(150);
 
-  const [batches, setBatches] = useState<any[]>([]);
-  const [logs, setLogs] = useState<any[]>([]);
+  const [batches, setBatches] = useState<ProcessedBatchDTO[]>([]);
+  const [logs, setLogs] = useState<AuditLogDTO[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = async () => {
@@ -35,7 +39,7 @@ export const ProcessingPage: React.FC<Props> = ({
 
       setBatches(b);
       setLogs(l);
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error refreshing data:", err);
     }
   };
@@ -47,7 +51,7 @@ export const ProcessingPage: React.FC<Props> = ({
   }, [token]);
 
   const processingLogs = useMemo(() => {
-    return logs.filter((l: any) =>
+    return logs.filter(l =>
       (l.description ?? "").startsWith("[PROCESSING]")
     );
   }, [logs]);
@@ -59,27 +63,33 @@ export const ProcessingPage: React.FC<Props> = ({
     }
 
     setError(null);
+
+    const payload: StartProcessingDTO = {
+      perfumeType,
+      bottleCount,
+      bottleVolumeMl,
+    };
+
     try {
-      await processingAPI.startProcessing(token, {
-        perfumeType,
-        bottleCount,
-        bottleVolumeMl,
-      });
+      await processingAPI.startProcessing(token, payload);
       await refresh();
-    } catch (e: any) {
-      setError(e.response?.data?.message || e.message || "Processing failed");
+    } catch (e) {
+      const message =
+        e instanceof Error
+          ? e.message
+          : "Processing failed";
+
+      setError(message);
     }
   };
 
   return (
     <div style={{ padding: 24, position: "relative" }}>
-      {/* DEBUG INFO - obriši kasnije */}
       <div style={{ position: "absolute", top: 50, right: 16, fontSize: 12, color: "#666" }}>
-        Token: {token ? "✅ Učitan" : "❌ Nedostaje"}
+        Token: {token ? " Učitan" : " Nedostaje"}
         {user && ` | User: ${user.username}`}
       </div>
 
-      {/* NAZAD */}
       <button
         onClick={() => navigate(-1)}
         className="btn btn-ghost"
@@ -95,7 +105,7 @@ export const ProcessingPage: React.FC<Props> = ({
       </button>
 
       <h2>Prerada parfema</h2>
-      
+
       <div className="card" style={{ marginBottom: 16 }}>
         <h3>Pokretanje prerade</h3>
 
@@ -159,7 +169,6 @@ export const ProcessingPage: React.FC<Props> = ({
         </button>
       </div>
 
-      {/* BATCH-EVI */}
       <div className="card" style={{ marginBottom: 16 }}>
         <h3>Batch-evi prerade</h3>
 
@@ -195,7 +204,6 @@ export const ProcessingPage: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* DNEVNIK */}
       <div className="card">
         <h3>Dnevnik prerade</h3>
 
@@ -226,4 +234,4 @@ export const ProcessingPage: React.FC<Props> = ({
       </div>
     </div>
   );
-};0
+};

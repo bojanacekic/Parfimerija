@@ -41,6 +41,19 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
     return `Pregled prodaje - ${label}`;
   }, [period]);
 
+  
+
+type TrendFlexible = SalesTrendDTO & {
+  quantity?: number;
+  revenue?: number;
+};
+
+type Top10Flexible = TopPerfumeDTO & {
+  perfumeName?: string;
+  totalQuantity?: number;
+  totalRevenue?: number;
+};
+
   const refreshAll = async () => {
     if (!token) return;
     setLoading(true);
@@ -53,48 +66,56 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
         analyticsAPI.getReports(token),
       ]);
 
-      // SUMMARY: backend vraća totalReceipts/totalQuantity/totalRevenue
-      const mappedSummary: any = s
-        ? {
-          period: (s as any).period,
-          totalReceipts: (s as any).totalReceipts,
-          totalQuantity: (s as any).totalQuantity,
-          totalRevenue: (s as any).totalRevenue,
-        }
-        : null;
+      
+      const mappedSummary: SalesSummaryDTO | null = s
+  ? {
+      period: s.period,
+      ukupnaProdaja: Number( s.ukupnaProdaja ?? 0),
+      ukupnaZarada: Number( s.ukupnaZarada ?? 0),
+      ukupnoParfema: Number( s.ukupnoParfema ?? 0),
+      najjaciDan: s.najjaciDan,
+    }
+  : null;
 
-      const mappedTrend: any[] = Array.isArray(t)
-        ? t.map((x: any) => ({
-          label: x.label,
-          prodato: Number(x.quantity) || 0,
-          zarada: Number(x.revenue) || 0,
-        }))
+      const mappedTrend: SalesTrendDTO[] = Array.isArray(t)
+        ? (t as TrendFlexible[]).map((x) => ({
+            label: x.label,
+            prodato: Number(x.prodato) || 0,
+            zarada: Number(x.zarada) || 0,
+          }))
         : [];
 
-      const mappedTop10: any[] = Array.isArray(top)
-        ? top.map((x: any) => ({
-          naziv: x.perfumeName,
-          kolicina: Number(x.totalQuantity) || 0,
-          zarada: Number(x.totalRevenue) || 0,
+      const mappedTop10: TopPerfumeDTO[] = Array.isArray(top)
+      ? (top as Top10Flexible[]).map((x) => ({
+          naziv: x.perfumeName ?? "",
+          prodaja: Number(x.prodaja) || 0,
+          prihod: Number(x.prihod) || 0,
         }))
-        : [];
+      : [];
 
       setSummary(mappedSummary);
-      setTrend(mappedTrend as any);
-      setTop10(mappedTop10 as any);
+      setTrend(mappedTrend);
+      setTop10(mappedTop10);
 
-      setTop10Revenue(Number((rev as any)?.revenue) || null);
+      setTop10Revenue(
+        typeof rev?.ukupno === "number" ? rev.ukupno : null
+      );
 
       setReports(reps);
-    } catch (error: any) {
-      console.error("Greška pri učitavanju podataka:", error);
-      alert(`Greška: ${error?.response?.data?.message || error?.message || "Nepoznata greška"}`);
+    } catch (error) {
+        const message =
+          error instanceof Error
+            ? error.message
+            : "Nepoznata greška";
+
+        alert(`Greška: ${message}`);
+
     } finally {
       setLoading(false);
     }
   };
 
-  // ✅ NOVO: Kreiranje izveštaja
+  // Kreiranje izveštaja
   const createReport = async () => {
     if (!token) return;
     setCreating(true);
@@ -111,11 +132,15 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
 
       await analyticsAPI.createReport(token, newReport);
       alert("Izveštaj uspešno kreiran!");
-      await refreshAll(); // Osveži podatke nakon kreiranja
-    } catch (error: any) {
-      console.error("Greška pri kreiranju izveštaja:", error);
-      alert(`Greška: ${error?.response?.data?.message || error?.message || "Nepoznata greška"}`);
-    } finally {
+      await refreshAll(); 
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Nepoznata greška";
+
+      alert(`Greška: ${message}`);
+    }finally {
       setCreating(false);
     }
   };
@@ -137,9 +162,14 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
       a.click();
       a.remove();
       window.URL.revokeObjectURL(url);
-    } catch (e: any) {
-      alert(e?.response?.data?.message ?? "Greška pri izvozu PDF-a");
-    }
+    } catch (e) {
+        const message =
+          e instanceof Error
+            ? e.message
+            : "Greška pri izvozu PDF-a";
+
+        alert(message);
+      }
   };
 
   return (
@@ -159,7 +189,7 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
         </div>
 
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-          {/* ✅ NOVO: Dugme za kreiranje izveštaja */}
+          {/*Dugme za kreiranje izveštaja */}
           <button
             className="btn btn-accent"
             onClick={createReport}
@@ -219,7 +249,7 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
           </div>
         </div>
 
-        <Top10Table title="Top10 prihod" data={top10 as any} />
+        <Top10Table title="Top10 prihod" data={top10} />
       </div>
 
       <div style={{ marginTop: 12 }}>

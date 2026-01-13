@@ -15,7 +15,7 @@ export class ProcessingService implements IProcessingService {
     private readonly production: IProductionClient
   ) {}
 
-  // mapiranje: koji parfem traži koju biljku
+  
   private plantForPerfume(perfumeType: string): string {
     const key = perfumeType.trim().toLowerCase();
     const map: Record<string, string> = {
@@ -82,12 +82,12 @@ export class ProcessingService implements IProcessingService {
       order: { createdAt: "DESC" },
     });
 
-    // 👉 pravilo za cene
+   
     const minPrice = 1500;
     const maxPrice = 2500;
     const step = 100;
 
-    // isti parfem (isti perfumeType) → ista cena
+    
     const priceByType: Record<string, number> = {};
 
     const perfumes: PerfumeDTO[] = batches.map(
@@ -120,7 +120,7 @@ export class ProcessingService implements IProcessingService {
     return perfumes;
   }
 
-  // pomoćne metode
+ 
   private formatPerfumeName(type: string): string {
     return type.charAt(0).toUpperCase() + type.slice(1);
   }

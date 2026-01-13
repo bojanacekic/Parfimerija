@@ -6,12 +6,12 @@ export interface IProcessingService{
     start(data: StartProcessingDTO): Promise<ProcessedBatchDTO>;
     getAll(): Promise<ProcessedBatchDTO[]>;
     getById(id: number): Promise<ProcessedBatchDTO>;
-}
 
-export interface IProcessingService {
+
+
   getAll(): Promise<ProcessedBatchDTO[]>;
   getById(id: number): Promise<ProcessedBatchDTO>;
-  start(dto: any): Promise<any>;
+  start(data: StartProcessingDTO): Promise<ProcessedBatchDTO>
   
   getCatalog(): Promise<PerfumeDTO[]>;
 }

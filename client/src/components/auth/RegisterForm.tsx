@@ -40,7 +40,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
     setError("");
     setSuccess("");
 
-    // Validation
+    
     if (
     formData.firstName !== undefined &&
     formData.lastName !== undefined &&
@@ -79,8 +79,13 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
       } else {
         setError(response.message || "Registration failed. Please try again.");
       }
-    } catch (err: any) {
-      setError(err.response?.data?.message || "An error occurred. Please try again.");
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : "An error occurred. Please try again.";
+
+      setError(message);
     } finally {
       setIsLoading(false);
     }
@@ -225,20 +230,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
         />
       </div>
 
-     {/* <div>
-        <label htmlFor="profileImage" style={{ display: "block", marginBottom: "8px", fontSize: "14px", fontWeight: 600 }}>
-          Profile Image URL <span style={{ color: "var(--win11-text-tertiary)", fontWeight: 400 }}>(Optional)</span>
-        </label>
-        <input
-          type="url"
-          id="profileImage"
-          name="profileImage"
-          value={formData.profileImage}
-          onChange={handleChange}
-          placeholder="https://example.com/avatar.jpg"
-          disabled={isLoading}
-        />
-      </div> */}
+     
       <div>
   <label
     style={{

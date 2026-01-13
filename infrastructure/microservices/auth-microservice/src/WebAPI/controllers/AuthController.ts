@@ -108,9 +108,9 @@ export class AuthController {
     }
   }
 
-   // ---------------------------
+   
   // GOOGLE OAUTH
-  // ---------------------------
+ 
 
   private async googleStart(req: Request, res: Response): Promise<void> {
     const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
@@ -171,14 +171,17 @@ export class AuthController {
       }
       res.json({ success: true, token });
     } catch (err) {
-      this.logerService.log(err as any);
+      const message =
+        err instanceof Error ? err.message : "Google OAuth error";
+
+      this.logerService.log(message);
       res.status(500).json({ success: false });
     }
   }
 
-  // ---------------------------
+  
 // GITHUB OAUTH
-// ---------------------------
+
 
 private async githubStart(req: Request, res: Response): Promise<void> {
   const state = crypto.randomBytes(16).toString("hex");
@@ -241,9 +244,12 @@ private async githubCallback(req: Request, res: Response): Promise<void> {
     }
     res.json({ success: true, token });
   } catch (err) {
-    this.logerService.log(err as any);
-    res.status(500).json({ success: false });
-  }
+      const message =
+        err instanceof Error ? err.message : "GitHub OAuth error";
+
+      this.logerService.log(message);
+      res.status(500).json({ success: false });
+    }
 }
 
   public getRouter(): Router {

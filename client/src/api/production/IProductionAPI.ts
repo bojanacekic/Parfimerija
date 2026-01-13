@@ -1,6 +1,6 @@
 export interface IProductionAPI {
-  getAllPlants(token: string): Promise<any[]>;
-  plant(token: string, plantType: string): Promise<any>;
-  adjust(token: string, plantId: number, percent: number): Promise<any>;
-  harvest(token: string, plantType: string, quantity: number): Promise<{ harvested: number }>;
+  getAllPlants<T>(token: string): Promise<T[]>;
+  plant<T>(token: string, plantType: string): Promise<T>;
+  adjust<T>(token: string, plantId: number, percent: number): Promise<T>;
+  harvest<T>(token: string, plantType: string, quantity: number): Promise<T>;
 }

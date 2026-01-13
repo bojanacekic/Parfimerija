@@ -15,6 +15,16 @@ import { WarehouseList } from "../components/storage/WarehouseList";
 import { PackageList } from "../components/storage/PackageList";
 import { StorageSendPanel } from "../components/storage/StorageSendPanel";
 import { PackageStatus } from "../enums/PackageStatus";
+import axios,{ AxiosError } from "axios";
+
+const getErrorMessage = (
+  err: Error | AxiosError | { message: string; response?: { data?: { message?: string } } }
+): string => {
+  if (axios.isAxiosError(err)) {
+    return err.response?.data?.message || err.message;
+  }
+  return err.message;
+};
 
 interface StoragePageProps {
   storageAPI: IStorageAPI;
@@ -91,15 +101,15 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
     return { current, max, available, isFull };
   };
 
-  // ============================================
+
 
   const fetchProcessingBatches = async () => {
     if (!token) return;
     try {
       const data = await processing_api.getBatches(token);
       setProcessingBatches(data);
-    } catch (err: any) {
-      console.error("Error fetching processing batches:", err);
+    } catch (err) {
+      console.error(getErrorMessage(err as Error));
     }
   };
 
@@ -110,8 +120,8 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
       setError(null);
       const data = await storageAPI.getAllWarehouses(token);
       setWarehouses(data);
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Greška pri učitavanju skladišta");
+    } catch (err) {
+      setError(getErrorMessage(err as Error));
     } finally {
       setIsLoadingWarehouses(false);
     }
@@ -124,8 +134,8 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
       setError(null);
       const data = await storageAPI.getAllPackages(token);
       setPackages(data);
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Greška pri učitavanju ambalažа");
+    } catch (err) {
+      setError(getErrorMessage(err as Error));
     } finally {
       setIsLoadingPackages(false);
     }
@@ -138,9 +148,9 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
       setError(null);
       const data = await storageAPI.getStorageInfo(token);
       setStorageInfo(data);
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Greška pri učitavanju informacija");
-    } finally {
+    } catch (err) {
+      setError(getErrorMessage(err as Error));
+    }finally {
       setIsLoadingInfo(false);
     }
   };
@@ -174,8 +184,12 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
       setNewWarehouseData({ naziv: "", lokacija: "", maksimalanBrojAmbalaza: 100 });
       fetchWarehouses();
       setTimeout(() => setSuccess(null), 3000);
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Greška pri kreiranju skladišta");
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError("Greška pri kreiranju skladišta");
+      }
     }
   };
 
@@ -192,8 +206,13 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
       setEditingWarehouse(null);
       fetchWarehouses();
       setTimeout(() => setSuccess(null), 3000);
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Greška pri ažuriranju skladišta");
+    } catch (err) {
+      if(err instanceof Error){
+        setError(err.message);
+      }else{
+        setError("Greška pri ažuriranju skladišta");
+      }
+      
     }
   };
 
@@ -207,8 +226,13 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
       setSuccess(`Skladište #${id} uspešno obrisano`);
       fetchWarehouses();
       setTimeout(() => setSuccess(null), 3000);
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Greška pri brisanju skladišta");
+    } catch (err) {
+      if(err instanceof Error){
+        setError(err.message);
+      }else{
+        setError("Greška pri brisanju skladišta");
+      }
+      
     }
   };
 
@@ -228,8 +252,13 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
       });
       fetchPackages();
       setTimeout(() => setSuccess(null), 3000);
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Greška pri kreiranju ambalaže");
+    } catch (err) {
+      if(err instanceof Error){
+        setError(err.message);
+      }else{
+        setError("Greška pri kreiranju ambalaže");
+      }
+      
     }
   };
 
@@ -248,8 +277,13 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
       setEditingPackage(null);
       fetchPackages();
       setTimeout(() => setSuccess(null), 3000);
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Greška pri ažuriranju ambalaže");
+    } catch (err) {
+      if(err instanceof Error){
+        setError(err.message);
+      }else{
+        setError("Greška pri azuriranju ambalaže");
+      }
+      
     }
   };
 
@@ -263,8 +297,13 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
       setSuccess(`Ambalaža #${id} uspešno obrisana`);
       fetchPackages();
       setTimeout(() => setSuccess(null), 3000);
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Greška pri brisanju ambalaže");
+    } catch (err) {
+      if(err instanceof Error){
+        setError(err.message);
+      }else{
+        setError("Greška pri brisanju ambalaže");
+      }
+      
     }
   };
 
@@ -278,7 +317,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
       );
       fetchPackages();
       setTimeout(() => setSuccess(null), 5000);
-    } catch (err: any) {
+    } catch (err) {
       throw err;
     }
   };

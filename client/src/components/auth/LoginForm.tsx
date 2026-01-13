@@ -40,8 +40,13 @@ export const LoginForm: React.FC<LoginFormProps> = ({ authAPI }) => {
       } else {
         setError(response.message || "Login failed. Please try again.");
       }
-    } catch (err: any) {
-      setError(err || "An error occurred. Please try again.");
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : "An error occurred. Please try again.";
+
+      setError(message);
     } finally {
       setIsLoading(false);
     }

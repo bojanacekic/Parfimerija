@@ -31,12 +31,10 @@ export class AuthGatewayService implements IAuthGatewayService {
     try {
       const response = await this.authClient.post<AuthResponseType>("/auth/login", data);
       return response.data;
-    } catch (error: any) {
-      console.error("AuthGatewayService: Login error:", error.response?.data || error.message);
+    } catch (error) {
+      console.error("AuthGatewayService: Login error.");
       
-      if (error.response?.data) {
-        return error.response.data;
-      }
+      
       
       return { 
         authenificated: false,
@@ -49,12 +47,10 @@ export class AuthGatewayService implements IAuthGatewayService {
     try {
       const response = await this.authClient.post<AuthResponseType>("/auth/register", data);
       return response.data;
-    } catch (error: any) {
-      console.error("AuthGatewayService: Registration error:", error.response?.data || error.message);
+    } catch (error) {
+      console.error("AuthGatewayService: Registration error.");
       
-      if (error.response?.data) {
-        return error.response.data;
-      }
+      
       
       return { 
         authenificated: false,

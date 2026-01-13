@@ -1,6 +1,34 @@
 import { Router, Request, Response } from "express";
 import { authenticate } from "../Middlewares/authentification/AuthMiddleware";
 import { PerformanceGatewayService } from "../Services/PerformanceGatewayService";
+import axios from "axios";
+
+
+
+function getErrorPayload(e: unknown) {
+  if (axios.isAxiosError(e)) {
+    return {
+      status: e.response?.status ?? 502,
+      data: e.response?.data,
+      message: e.message,
+    };
+  }
+
+  if (e instanceof Error) {
+    return {
+      status: 502,
+      data: null,
+      message: e.message,
+    };
+  }
+
+  return {
+    status: 502,
+    data: null,
+    message: "Nepoznata greška",
+  };
+}
+
 
 export class PerformanceGatewayController {
   private readonly router = Router();
@@ -10,17 +38,17 @@ export class PerformanceGatewayController {
   }
 
   private initRoutes() {
-    // specifične rute prvo
+    
     this.router.post("/simulate", authenticate, this.simulate);
 
     this.router.get("/reports/:id/pdf", authenticate, this.exportPdf);
 
-    // generičke na kraju
+    
     this.router.post("/reports", authenticate, this.createReport);
     this.router.get("/reports", authenticate, this.getReports);
     this.router.get("/reports/:id", authenticate, this.getReportById);
 
-    // optional
+    
     this.router.get("/health", this.health);
   }
 
@@ -28,8 +56,11 @@ export class PerformanceGatewayController {
     try {
       const result = await this.service.health();
       res.json(result);
-    } catch (e: any) {
-      res.status(502).json({ message: e?.message ?? "Performance service unavailable" });
+    }catch (e) {
+      const err = getErrorPayload(e);
+
+      if (err.data) return res.status(err.status).json(err.data);
+      return res.status(err.status).json({ message: err.message });
     }
   };
 
@@ -38,11 +69,11 @@ export class PerformanceGatewayController {
       const token = req.headers.authorization?.split(" ")[1];
       const result = await this.service.simulate(req.body, token);
       return res.json(result);
-    } catch (e: any) {
-      const status = e?.response?.status ?? 502;
-      const data = e?.response?.data;
-      if (data) return res.status(status).json(data);
-      return res.status(status).json({ message: e?.message ?? "Greška pri simulaciji" });
+    } catch (e) {
+      const err = getErrorPayload(e);
+
+      if (err.data) return res.status(err.status).json(err.data);
+      return res.status(err.status).json({ message: err.message });
     }
   };
 
@@ -51,12 +82,12 @@ export class PerformanceGatewayController {
       const token = req.headers.authorization?.split(" ")[1];
       const result = await this.service.createReport(req.body, token);
       return res.status(201).json(result);
-    } catch (e: any) {
-      const status = e?.response?.status ?? 502;
-      const data = e?.response?.data;
-      if (data) return res.status(status).json(data);
-      return res.status(status).json({ message: e?.message ?? "Greška pri kreiranju izveštaja" });
-    }
+    } catch (e) {
+        const err = getErrorPayload(e);
+
+        if (err.data) return res.status(err.status).json(err.data);
+        return res.status(err.status).json({ message: err.message });
+      }
   };
 
   private getReports = async (req: Request, res: Response) => {
@@ -64,11 +95,11 @@ export class PerformanceGatewayController {
       const token = req.headers.authorization?.split(" ")[1];
       const result = await this.service.getReports(token);
       return res.json(result);
-    } catch (e: any) {
-      const status = e?.response?.status ?? 502;
-      const data = e?.response?.data;
-      if (data) return res.status(status).json(data);
-      return res.status(status).json({ message: e?.message ?? "Greška pri čitanju izveštaja" });
+    } catch (e) {
+      const err = getErrorPayload(e);
+
+      if (err.data) return res.status(err.status).json(err.data);
+      return res.status(err.status).json({ message: err.message });
     }
   };
 
@@ -78,11 +109,11 @@ export class PerformanceGatewayController {
       const id = Number(req.params.id);
       const result = await this.service.getReportById(id, token);
       return res.json(result);
-    } catch (e: any) {
-      const status = e?.response?.status ?? 502;
-      const data = e?.response?.data;
-      if (data) return res.status(status).json(data);
-      return res.status(status).json({ message: e?.message ?? "Greška pri čitanju izveštaja" });
+    } catch (e) {
+      const err = getErrorPayload(e);
+
+      if (err.data) return res.status(err.status).json(err.data);
+      return res.status(err.status).json({ message: err.message });
     }
   };
 
@@ -96,11 +127,11 @@ export class PerformanceGatewayController {
       res.setHeader("Content-Type", "application/pdf");
       res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
       return res.status(200).send(buffer);
-    } catch (e: any) {
-      const status = e?.response?.status ?? 502;
-      const data = e?.response?.data;
-      if (data) return res.status(status).json(data);
-      return res.status(status).json({ message: e?.message ?? "Greška pri PDF exportu" });
+    } catch (e) {
+      const err = getErrorPayload(e);
+
+      if (err.data) return res.status(err.status).json(err.data);
+      return res.status(err.status).json({ message: err.message });
     }
   };
 

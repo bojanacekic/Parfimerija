@@ -43,8 +43,13 @@ export const StorageSendPanel: React.FC<StorageSendPanelProps> = ({
     try {
       await onSend(brojAmbalaza);
       setBrojAmbalaza(storageInfo?.packagesPerShipment || 1);
-    } catch (error: any) {
-      setSendError(error.response?.data?.message || "Greška pri slanju ambalaža");
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Greška pri slanju ambalaža";
+
+      setSendError(message);
     } finally {
       setIsSending(false);
     }

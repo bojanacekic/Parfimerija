@@ -21,7 +21,7 @@ export class Package {
     warehouse!: Warehouse;
 
     @Column({ type: "text" })
-    parfemiIds!: string; // JSON format: "[1,2,3]"
+    parfemiIds!: string; 
 
     @Column({ type: "enum", enum: PackageStatus, default: PackageStatus.SPAKOVAN })
     status!: PackageStatus;

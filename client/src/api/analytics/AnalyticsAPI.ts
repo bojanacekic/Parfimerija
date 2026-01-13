@@ -28,13 +28,16 @@ export class AnalyticsAPI implements IAnalyticsAPI {
     return res.data;
   }
 
-  // ✅ NOVO: Kreiranje izveštaja
-  async createReport(token: string, data: any): Promise<SalesAnalysisReportDTO> {
-    const res = await axios.post(`${this.baseUrl}/analytics/reports`, data, {
-      headers: this.auth(token),
-    });
-    return res.data;
-  }
+  
+  async createReport(
+      token: string,
+      data: Omit<SalesAnalysisReportDTO, "id" | "createdAt">
+    ): Promise<SalesAnalysisReportDTO> {
+      const res = await axios.post(`${this.baseUrl}/analytics/reports`, data, {
+        headers: this.auth(token),
+      });
+      return res.data;
+    }
 
   async exportReportPdf(token: string, id: number): Promise<Blob> {
     const res = await axios.get(`${this.baseUrl}/analytics/reports/${id}/pdf`, {

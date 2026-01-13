@@ -38,21 +38,21 @@ export class UserGatewayService implements IUserGatewayService {
       const response = await this.userClient.get<UserDTO[]>("/users");
       console.log("UserGatewayService: Found", response.data.length, "users");
       return response.data;
-    } catch (error: any) {
-      console.error("UserGatewayService: Get all users error:", error.response?.data || error.message);
-      throw new Error(error.response?.data?.message || "Failed to fetch users");
+    } catch (error) {
+      console.error("UserGatewayService: Get all users error:");
+      throw new Error("Failed to fetch users");
     }
   }
 
-  async getUserById(id: number): Promise<UserDTO> { // ✅ ISPRAVLJENO - UserDTO, ne UserDTO[]
+  async getUserById(id: number): Promise<UserDTO> { 
     try {
       console.log("UserGatewayService: Fetching user", id, "from User service");
       const response = await this.userClient.get<UserDTO>(`/users/${id}`);
       console.log("UserGatewayService: User found:", response.data.username);
       return response.data;
-    } catch (error: any) {
-      console.error("UserGatewayService: Get user by ID error:", error.response?.data || error.message);
-      throw new Error(error.response?.data?.message || `User with ID ${id} not found`);
+    } catch (error) {
+      console.error("UserGatewayService: Get user by ID error.");
+      throw new Error( `User with ID ${id} not found`);
     }
   }
 
@@ -64,9 +64,9 @@ export class UserGatewayService implements IUserGatewayService {
       });
       console.log("UserGatewayService: User created:", response.data.username);
       return response.data;
-    } catch (error: any) {
-      console.error("UserGatewayService: Create user error:", error.response?.data || error.message);
-      throw new Error(error.response?.data?.message || "Failed to create user");
+    } catch (error) {
+      console.error("UserGatewayService: Create user error.");
+      throw new Error("Failed to create user");
     }
   }
 
@@ -78,9 +78,9 @@ export class UserGatewayService implements IUserGatewayService {
       });
       console.log("UserGatewayService: User updated:", response.data.username);
       return response.data;
-    } catch (error: any) {
-      console.error("UserGatewayService: Update user error:", error.response?.data || error.message);
-      throw new Error(error.response?.data?.message || "Failed to update user");
+    } catch (error) {
+      console.error("UserGatewayService: Update user error.");
+      throw new Error("Failed to update user");
     }
   }
 
@@ -91,9 +91,9 @@ export class UserGatewayService implements IUserGatewayService {
         headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       });
       console.log("UserGatewayService: User deleted successfully");
-    } catch (error: any) {
-      console.error("UserGatewayService: Delete user error:", error.response?.data || error.message);
-      throw new Error(error.response?.data?.message || "Failed to delete user");
+    } catch (error) {
+      console.error("UserGatewayService: Delete user error.");
+      throw new Error("Failed to delete user");
     }
   }
 }

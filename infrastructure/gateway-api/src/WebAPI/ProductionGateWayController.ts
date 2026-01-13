@@ -2,6 +2,26 @@ import { Router, Request, Response } from "express";
 import { authenticate } from "../Middlewares/authentification/AuthMiddleware";
 import { authorize } from "../Middlewares/authorization/AuthorizeMiddleware";
 import { ProductionGatewayService } from "../Services/ProductionGatewayService";
+import axios from "axios";
+
+function handleGatewayError(
+  e: unknown,
+  res: Response,
+  fallbackMessage: string,
+  defaultStatus = 400
+) {
+  if (axios.isAxiosError(e)) {
+    return res
+      .status(e.response?.status ?? 502)
+      .json(e.response?.data ?? { message: e.message });
+  }
+
+  if (e instanceof Error) {
+    return res.status(defaultStatus).json({ message: e.message });
+  }
+
+  return res.status(defaultStatus).json({ message: fallbackMessage });
+}
 
 export class ProductionGateWayController {
   private readonly router: Router;
@@ -40,15 +60,13 @@ export class ProductionGateWayController {
     );
   }
 
-
   private async getPlants(req: Request, res: Response): Promise<void> {
     try {
       const token = req.headers.authorization?.split(" ")[1];
       const plants = await this.service.getAllPlants(token);
       res.status(200).json(plants);
-    } catch (error: any) {
-      console.error("Get plants error:", error.message);
-      res.status(500).json({ message: error.message });
+    } catch (e) {
+      handleGatewayError(e, res, "Greška pri učitavanju biljaka", 500);
     }
   }
 
@@ -57,9 +75,8 @@ export class ProductionGateWayController {
       const token = req.headers.authorization?.split(" ")[1];
       const result = await this.service.plant(req.body, token);
       res.status(201).json(result);
-    } catch (error: any) {
-      console.error("Plant error:", error.message);
-      res.status(400).json({ message: error.message });
+    } catch (e) {
+      handleGatewayError(e, res, "Greška pri sadnji biljke");
     }
   }
 
@@ -68,9 +85,8 @@ export class ProductionGateWayController {
       const token = req.headers.authorization?.split(" ")[1];
       const result = await this.service.adjust(req.body, token);
       res.status(200).json(result);
-    } catch (error: any) {
-      console.error("Adjust error:", error.message);
-      res.status(400).json({ message: error.message });
+    } catch (e) {
+      handleGatewayError(e, res, "Greška pri podešavanju proizvodnje");
     }
   }
 
@@ -79,9 +95,8 @@ export class ProductionGateWayController {
       const token = req.headers.authorization?.split(" ")[1];
       const result = await this.service.harvest(req.body, token);
       res.status(200).json(result);
-    } catch (error: any) {
-      console.error("Harvest error:", error.message);
-      res.status(400).json({ message: error.message });
+    } catch (e) {
+      handleGatewayError(e, res, "Greška pri žetvi");
     }
   }
 

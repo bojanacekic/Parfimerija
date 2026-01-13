@@ -28,9 +28,9 @@ export class AuthGatewayController {
     this.router.get("/auth/oauth/github/callback", this.oauthGithubCallback.bind(this));
   }
 
-  // ==========================================
+  
   // AUTH - LOGIN & REGISTER
-  // ==========================================
+  
   
   private async login(req: Request, res: Response): Promise<void> {
     try {
@@ -60,9 +60,9 @@ export class AuthGatewayController {
     }
   }
 
-  // ==========================================
+  
   // OAUTH - START (Redirect to Google/GitHub)
-  // ==========================================
+  
 
   private async oauthGoogleStart(_req: Request, res: Response): Promise<void> {
     try {
@@ -92,9 +92,9 @@ export class AuthGatewayController {
     }
   }
 
-  // ==========================================
+  
   // OAUTH - CALLBACK (From Google/GitHub)
-  // ==========================================
+ 
 
   private async oauthGoogleCallback(req: Request, res: Response): Promise<void> {
     try {
@@ -147,14 +147,19 @@ export class AuthGatewayController {
         message: "OAuth authentication failed" 
       });
       
-    } catch (error: any) {
-      console.error("Gateway: OAuth Google callback error:", error.response?.data || error.message);
-      res.status(500).json({ 
-        success: false, 
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "OAuth callback error";
+
+      console.error("Gateway: OAuth Google callback error:", message);
+
+      res.status(500).json({
+        success: false,
         message: "OAuth callback failed",
-        error: process.env.NODE_ENV === 'development' ? error.message : undefined
+        error: process.env.NODE_ENV === "development" ? message : undefined
       });
     }
+
   }
 
   private async oauthGithubCallback(req: Request, res: Response): Promise<void> {
@@ -209,12 +214,16 @@ export class AuthGatewayController {
         message: "OAuth authentication failed" 
       });
       
-    } catch (error: any) {
-      console.error("Gateway: OAuth GitHub callback error:", error.response?.data || error.message);
-      res.status(500).json({ 
-        success: false, 
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "OAuth callback error";
+
+      console.error("Gateway: OAuth GitHub callback error:", message);
+
+      res.status(500).json({
+        success: false,
         message: "OAuth callback failed",
-        error: process.env.NODE_ENV === 'development' ? error.message : undefined
+        error: process.env.NODE_ENV === "development" ? message : undefined
       });
     }
   }

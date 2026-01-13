@@ -1,61 +1,86 @@
-import axios from "axios";
+import axios, { AxiosHeaders, AxiosRequestHeaders } from "axios";
 
 export class PerformanceGatewayService {
   private readonly baseUrl =
     process.env.PERFORMANCE_SERVICE_API ?? "http://localhost:3009/api/v1";
 
-  // SIMULACIJA
-  async simulate(body: any, token?: string) {
-    const headers: any = {};
-    if (token) headers.Authorization = `Bearer ${token}`;
+  private buildHeaders(token?: string): AxiosHeaders {
+    const headers = new AxiosHeaders();
+    if (token) {
+      headers.set("Authorization", `Bearer ${token}`);
+    }
+    return headers;
+  }
 
-    const res = await axios.post(`${this.baseUrl}/performance/simulate`, body, { headers });
+  // SIMULACIJA
+  async simulate<TRequest, TResponse>(
+    body: TRequest,
+    token?: string
+  ): Promise<TResponse> {
+    const res = await axios.post<TResponse>(
+      `${this.baseUrl}/performance/simulate`,
+      body,
+      { headers: this.buildHeaders(token) }
+    );
+
     return res.data;
   }
 
   // REPORTS
-  async createReport(body: any, token?: string) {
-    const headers: any = {};
-    if (token) headers.Authorization = `Bearer ${token}`;
+  async createReport<TRequest, TResponse>(
+    body: TRequest,
+    token?: string
+  ): Promise<TResponse> {
+    const res = await axios.post<TResponse>(
+      `${this.baseUrl}/performance/reports`,
+      body,
+      { headers: this.buildHeaders(token) }
+    );
 
-    const res = await axios.post(`${this.baseUrl}/performance/reports`, body, { headers });
     return res.data;
   }
 
-  async getReports(token?: string) {
-    const headers: any = {};
-    if (token) headers.Authorization = `Bearer ${token}`;
+  async getReports<TResponse>(token?: string): Promise<TResponse> {
+    const res = await axios.get<TResponse>(
+      `${this.baseUrl}/performance/reports`,
+      { headers: this.buildHeaders(token) }
+    );
 
-    const res = await axios.get(`${this.baseUrl}/performance/reports`, { headers });
     return res.data;
   }
 
-  async getReportById(id: number, token?: string) {
-    const headers: any = {};
-    if (token) headers.Authorization = `Bearer ${token}`;
+  async getReportById<TResponse>(
+    id: number,
+    token?: string
+  ): Promise<TResponse> {
+    const res = await axios.get<TResponse>(
+      `${this.baseUrl}/performance/reports/${id}`,
+      { headers: this.buildHeaders(token) }
+    );
 
-    const res = await axios.get(`${this.baseUrl}/performance/reports/${id}`, { headers });
     return res.data;
   }
 
   // PDF: mora binary
-  async exportPdf(id: number, token?: string): Promise<{ buffer: Buffer; filename: string }> {
-    const headers: any = {};
-    if (token) headers.Authorization = `Bearer ${token}`;
-
-    const res = await axios.get(`${this.baseUrl}/performance/reports/${id}/pdf`, {
-      headers,
-      responseType: "arraybuffer",
-    });
+  async exportPdf(
+    id: number,
+    token?: string
+  ): Promise<{ buffer: Buffer; filename: string }> {
+    const res = await axios.get<ArrayBuffer>(
+      `${this.baseUrl}/performance/reports/${id}/pdf`,
+      {
+        headers: this.buildHeaders(token),
+        responseType: "arraybuffer",
+      }
+    );
 
     const filename = `performance-report-${id}.pdf`;
     return { buffer: Buffer.from(res.data), filename };
   }
 
-  async health() {
-    // microservice ima /health bez /api/v1
+  async health<TResponse>(): Promise<TResponse> {
     const host = this.baseUrl.replace(/\/api\/v1\/?$/, "");
-    const res = await axios.get(`${host}/health`);
+    const res = await axios.get<TResponse>(`${host}/health`);
     return res.data;
   }
 }

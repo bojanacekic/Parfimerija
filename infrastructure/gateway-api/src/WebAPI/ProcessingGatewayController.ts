@@ -1,6 +1,21 @@
 import { Router, Request, Response } from "express";
 import { authenticate } from "../Middlewares/authentification/AuthMiddleware";
 import { ProcessingGatewayService } from "../Services/ProcessingGatewayService";
+import axios from "axios";
+
+function handleError(e: unknown, res: Response, fallbackMessage: string) {
+  if (axios.isAxiosError(e)) {
+    return res
+      .status(e.response?.status ?? 502)
+      .json(e.response?.data ?? { message: e.message });
+  }
+
+  if (e instanceof Error) {
+    return res.status(400).json({ message: e.message });
+  }
+
+  return res.status(400).json({ message: fallbackMessage });
+}
 
 export class ProcessingGatewayController {
   private readonly router = Router();
@@ -15,25 +30,22 @@ export class ProcessingGatewayController {
   }
 
   private start = async (req: Request, res: Response) => {
-    // console.log("uslppppppppppppppppppp");
-    // console.log("AUTH HEADER FROM FRONTEND:", req.headers.authorization);
-
     try {
       const token = req.headers.authorization?.split(" ")[1];
       const result = await this.service.start(req.body, token);
       res.status(201).json(result);
-    } catch (e: any) {
-      res.status(400).json({ message: e.message });
+    } catch (e) {
+      return handleError(e, res, "Greška pri pokretanju prerade");
     }
   };
 
-  private batches = async (req: Request, res: Response) => {
+  private batches = async (_req: Request, res: Response) => {
     try {
-      const token = req.headers.authorization?.split(" ")[1];
+      const token = _req.headers.authorization?.split(" ")[1];
       const result = await this.service.getBatches(token);
       res.json(result);
-    } catch (e: any) {
-      res.status(400).json({ message: e.message });
+    } catch (e) {
+      return handleError(e, res, "Greška pri učitavanju batch-eva");
     }
   };
 
