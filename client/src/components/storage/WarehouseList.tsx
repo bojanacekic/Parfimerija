@@ -59,79 +59,66 @@ export const WarehouseList: React.FC<WarehouseListProps> = ({
 
   if (isLoading) {
     return (
-      <div style={{ textAlign: "center", padding: "40px", color: "#333" }}>
-        Učitavanje skladišta...
+      <div style={{ textAlign: "center", padding: "40px" }}>
+        <div className="spinner"></div>
+        <p style={{ marginTop: 10 }}>Učitavanje skladišta...</p>
       </div>
     );
   }
 
   return (
-    <div style={{ padding: "20px" }}>
+    <div>
       {/* Header */}
       <div
         style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: "15px",
-          paddingBottom: "12px",
-          borderBottom: "2px solid #ddd",
+          padding: "20px",
+          borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
         }}
       >
-        <div>
-          <h3 style={{ margin: 0, color: "#222" }}>Skladišta</h3>
-          <span style={{ color: "#444", fontSize: "14px" }}>
-            Ukupno: <strong>{warehouses.length}</strong>
-          </span>
-        </div>
+        <h3 style={{ margin: 0 }}>Skladišta</h3>
+        <span style={{ fontSize: "14px", marginTop: "8px", display: "block" }}>
+          Ukupno: <strong>{warehouses.length}</strong>
+        </span>
       </div>
 
       {/* Search */}
-      <div style={{ marginBottom: "15px" }}>
+      <div style={{ padding: "20px", borderBottom: "1px solid rgba(255, 255, 255, 0.1)" }}>
+        <label
+          style={{
+            display: "block",
+            marginBottom: "6px",
+            fontSize: "14px",
+            fontWeight: 600,
+          }}
+        >
+          Pretraga:
+        </label>
         <input
           type="text"
           placeholder="Pretraži po nazivu ili lokaciji..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          style={{
-            width: "100%",
-            padding: "10px 12px",
-            fontSize: "14px",
-            color: "#222",
-            background: "white",
-            border: "2px solid #ccc",
-            borderRadius: "4px",
-          }}
+          style={{ width: "100%" }}
         />
       </div>
 
       {/* Table */}
-      <div
-        style={{
-          overflowX: "auto",
-          borderRadius: "6px",
-          boxShadow: "0 2px 8px rgba(0, 0, 0, 0.15)",
-          border: "1px solid #ddd",
-        }}
-      >
+      <div style={{ overflowX: "auto" }}>
         <table
           style={{
             width: "100%",
             borderCollapse: "collapse",
-            background: "white",
             fontSize: "14px",
           }}
         >
-          <thead style={{ background: "#e0e0e0" }}>
-            <tr>
+          <thead>
+            <tr style={{ borderBottom: "1px solid rgba(255, 255, 255, 0.1)" }}>
               <th
                 style={{
                   padding: "12px 16px",
                   textAlign: "left",
                   fontWeight: 700,
-                  color: "#000",
                   width: "60px",
-                  borderBottom: "2px solid #bbb",
                 }}
               >
                 ID
@@ -143,8 +130,7 @@ export const WarehouseList: React.FC<WarehouseListProps> = ({
                   textAlign: "left",
                   fontWeight: 700,
                   cursor: "pointer",
-                  color: "#000",
-                  borderBottom: "2px solid #bbb",
+                  userSelect: "none",
                 }}
               >
                 Naziv {sortBy === "naziv" && (sortOrder === "asc" ? "↑" : "↓")}
@@ -156,8 +142,7 @@ export const WarehouseList: React.FC<WarehouseListProps> = ({
                   textAlign: "left",
                   fontWeight: 700,
                   cursor: "pointer",
-                  color: "#000",
-                  borderBottom: "2px solid #bbb",
+                  userSelect: "none",
                 }}
               >
                 Lokacija {sortBy === "lokacija" && (sortOrder === "asc" ? "↑" : "↓")}
@@ -169,8 +154,7 @@ export const WarehouseList: React.FC<WarehouseListProps> = ({
                   textAlign: "left",
                   fontWeight: 700,
                   cursor: "pointer",
-                  color: "#000",
-                  borderBottom: "2px solid #bbb",
+                  userSelect: "none",
                 }}
               >
                 Maks. Ambalaža{" "}
@@ -181,9 +165,7 @@ export const WarehouseList: React.FC<WarehouseListProps> = ({
                   padding: "12px 16px",
                   textAlign: "center",
                   fontWeight: 700,
-                  color: "#000",
-                  width: "300px",
-                  borderBottom: "2px solid #bbb",
+                  width: "320px",
                 }}
               >
                 Akcije
@@ -197,44 +179,45 @@ export const WarehouseList: React.FC<WarehouseListProps> = ({
                   colSpan={5}
                   style={{
                     textAlign: "center",
-                    padding: "30px",
-                    color: "#666",
+                    padding: "40px",
+                    opacity: 0.6,
                     fontStyle: "italic",
-                    background: "#fafafa",
                   }}
                 >
                   Nema pronađenih skladišta
                 </td>
               </tr>
             ) : (
-              filteredAndSortedWarehouses.map((warehouse) => (
+              filteredAndSortedWarehouses.map((warehouse, index) => (
                 <tr
                   key={warehouse.id}
-                  style={{ borderBottom: "1px solid #e0e0e0", background: "white" }}
+                  style={{
+                    borderBottom:
+                      index < filteredAndSortedWarehouses.length - 1
+                        ? "1px solid rgba(255, 255, 255, 0.05)"
+                        : "none",
+                  }}
                 >
                   <td
                     style={{
                       padding: "12px 16px",
-                      color: "#222",
                       fontWeight: 600,
                     }}
                   >
                     {warehouse.id}
                   </td>
-                  <td style={{ padding: "12px 16px", color: "#222" }}>
-                    {warehouse.naziv}
-                  </td>
-                  <td style={{ padding: "12px 16px", color: "#555" }}>
+                  <td style={{ padding: "12px 16px" }}>{warehouse.naziv}</td>
+                  <td style={{ padding: "12px 16px", opacity: 0.8 }}>
                     {warehouse.lokacija}
                   </td>
-                  <td style={{ padding: "12px 16px", color: "#222", fontWeight: 600 }}>
+                  <td style={{ padding: "12px 16px", fontWeight: 600 }}>
                     {warehouse.maksimalanBrojAmbalaza}
                   </td>
-                  <td style={{ padding: "12px 16px", textAlign: "center" }}>
+                  <td style={{ padding: "12px 16px" }}>
                     <div
                       style={{
                         display: "flex",
-                        gap: "5px",
+                        gap: "6px",
                         justifyContent: "center",
                         flexWrap: "wrap",
                       }}
@@ -242,16 +225,8 @@ export const WarehouseList: React.FC<WarehouseListProps> = ({
                       {onView && (
                         <button
                           onClick={() => onView(warehouse)}
-                          style={{
-                            padding: "6px 12px",
-                            fontSize: "12px",
-                            background: "#1976d2",
-                            color: "white",
-                            border: "none",
-                            borderRadius: "4px",
-                            cursor: "pointer",
-                            fontWeight: 600,
-                          }}
+                          className="btn btn-standard"
+                          style={{ padding: "6px 12px", fontSize: "12px" }}
                           title="Prikaži detalje"
                         >
                           📄 Detalji
@@ -261,16 +236,8 @@ export const WarehouseList: React.FC<WarehouseListProps> = ({
                       {onCheckCapacity && (
                         <button
                           onClick={() => onCheckCapacity(warehouse.id)}
-                          style={{
-                            padding: "6px 12px",
-                            fontSize: "12px",
-                            background: "#9c27b0",
-                            color: "white",
-                            border: "none",
-                            borderRadius: "4px",
-                            cursor: "pointer",
-                            fontWeight: 600,
-                          }}
+                          className="btn btn-standard"
+                          style={{ padding: "6px 12px", fontSize: "12px" }}
                           title="Proveri kapacitet"
                         >
                           📊 Kapacitet
@@ -280,16 +247,8 @@ export const WarehouseList: React.FC<WarehouseListProps> = ({
                       {onEdit && (
                         <button
                           onClick={() => onEdit(warehouse)}
-                          style={{
-                            padding: "6px 12px",
-                            fontSize: "12px",
-                            background: "#f57c00",
-                            color: "white",
-                            border: "none",
-                            borderRadius: "4px",
-                            cursor: "pointer",
-                            fontWeight: 600,
-                          }}
+                          className="btn btn-standard"
+                          style={{ padding: "6px 12px", fontSize: "12px" }}
                           title="Izmeni skladište"
                         >
                           ✏️ Izmeni
@@ -299,15 +258,11 @@ export const WarehouseList: React.FC<WarehouseListProps> = ({
                       {onDelete && (
                         <button
                           onClick={() => onDelete(warehouse.id)}
+                          className="btn btn-standard"
                           style={{
                             padding: "6px 12px",
                             fontSize: "12px",
-                            background: "#d32f2f",
-                            color: "white",
-                            border: "none",
-                            borderRadius: "4px",
-                            cursor: "pointer",
-                            fontWeight: 600,
+                            color: "#ef5350",
                           }}
                           title="Obriši skladište"
                         >
