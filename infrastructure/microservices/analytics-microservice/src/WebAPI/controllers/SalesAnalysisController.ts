@@ -10,7 +10,7 @@ export class SalesAnalysisController {
   }
 
   private initRoutes(): void {
-  
+    // ✅ FIX: Trend sada prima period kao query parametar
     this.router.get("/analytics/reports/summary/:period", this.summary);
     this.router.get("/analytics/reports/trend", this.trend);
     this.router.get("/analytics/reports/top10/revenue", this.top10Revenue);
@@ -19,12 +19,10 @@ export class SalesAnalysisController {
     // PDF
     this.router.get("/analytics/reports/:id/pdf", this.pdf);
 
-   
     this.router.post("/analytics/reports", this.create);
     this.router.get("/analytics/reports", this.getAll);
     this.router.get("/analytics/reports/:id", this.getById);
   }
-
 
   private create = async (req: Request, res: Response) => {
     try {
@@ -59,23 +57,27 @@ export class SalesAnalysisController {
     }
   };
 
+  // ✅ Summary endpoint - pravi izveštaj i vraća summary
   private summary = async (req: Request, res: Response) => {
-  try {
-    const period = String(req.params.period);
-
-    await this.service.getOrCreateReport(period);
-
-    const result = await this.service.getSummary(period);
-    res.json(result);
-  } catch (e) {
-    res.status(500).json({ message: (e as Error).message });
-  }
-};
-
-
-  private trend = async (_: Request, res: Response) => {
     try {
-      const result = await this.service.getTrend();
+      const period = String(req.params.period);
+
+      // Prvo napravi/dohvati izveštaj
+      await this.service.getOrCreateReport(period);
+
+      // Zatim vrati summary podatke
+      const result = await this.service.getSummary(period);
+      res.json(result);
+    } catch (e) {
+      res.status(500).json({ message: (e as Error).message });
+    }
+  };
+
+  // ✅ FIX: Trend sada prima period kao query parametar
+  private trend = async (req: Request, res: Response) => {
+    try {
+      const period = String(req.query.period || "month");
+      const result = await this.service.getTrend(period);
       res.json(result);
     } catch (e) {
       res.status(500).json({ message: (e as Error).message });
@@ -99,7 +101,6 @@ export class SalesAnalysisController {
       res.status(500).json({ message: (e as Error).message });
     }
   };
-
 
   private pdf = async (req: Request, res: Response) => {
     try {

@@ -27,6 +27,7 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
   const [top10Revenue, setTop10Revenue] = useState<number | null>(null);
   const [reports, setReports] = useState<SalesAnalysisReportDTO[]>([]);
   const [loading, setLoading] = useState(false);
+  const [creating, setCreating] = useState(false);
 
   const title = useMemo(() => {
     const label =
@@ -46,7 +47,7 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
     try {
       const [s, t, top, rev, reps] = await Promise.all([
         analyticsAPI.getSummary(token, period),
-        analyticsAPI.getTrend(token),
+        analyticsAPI.getTrend(token, period),
         analyticsAPI.getTop10(token),
         analyticsAPI.getTop10Revenue(token),
         analyticsAPI.getReports(token),
@@ -85,8 +86,37 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
       setTop10Revenue(Number((rev as any)?.revenue) || null);
 
       setReports(reps);
+    } catch (error: any) {
+      console.error("Greška pri učitavanju podataka:", error);
+      alert(`Greška: ${error?.response?.data?.message || error?.message || "Nepoznata greška"}`);
     } finally {
       setLoading(false);
+    }
+  };
+
+  // ✅ NOVO: Kreiranje izveštaja
+  const createReport = async () => {
+    if (!token) return;
+    setCreating(true);
+    try {
+      const periodLabel = period === "NEDELJA" ? "Nedelja" : period === "MESEC" ? "Mesec" : period === "GODINA" ? "Godina" : "Ukupno";
+      
+      const newReport = {
+        nazivIzvestaja: `Izveštaj prodaje - ${periodLabel}`,
+        opis: `Izveštaj analize prodaje za period ${periodLabel}, kreiran ${new Date().toLocaleString("sr-RS")}`,
+        period: period,
+        ukupnaProdaja: summary?.ukupnaProdaja || 0,
+        ukupnaZarada: summary?.ukupnaZarada || 0,
+      };
+
+      await analyticsAPI.createReport(token, newReport);
+      alert("Izveštaj uspešno kreiran!");
+      await refreshAll(); // Osveži podatke nakon kreiranja
+    } catch (error: any) {
+      console.error("Greška pri kreiranju izveštaja:", error);
+      alert(`Greška: ${error?.response?.data?.message || error?.message || "Nepoznata greška"}`);
+    } finally {
+      setCreating(false);
     }
   };
 
@@ -129,12 +159,13 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
         </div>
 
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+          {/* ✅ NOVO: Dugme za kreiranje izveštaja */}
           <button
-            className="btn btn-ghost"
-            onClick={refreshAll}
-            disabled={loading}
+            className="btn btn-accent"
+            onClick={createReport}
+            disabled={creating || loading}
           >
-            {loading ? "Učitavanje..." : "Osveži"}
+            {creating ? "Kreiranje..." : "Kreiraj Izveštaj"}
           </button>
 
           <select
@@ -155,7 +186,6 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
             ← Nazad na dashboard
           </button>
         </div>
-
       </div>
 
       <AnalyticsSummaryCards summary={summary} top10Revenue={top10Revenue} />

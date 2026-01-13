@@ -6,7 +6,6 @@ import { SalesPeriod, SalesSummaryDTO } from "../../models/analytics/SalesSummar
 import { SalesTrendDTO } from "../../models/analytics/SalesTrendDTO";
 import { TopPerfumeDTO } from "../../models/analytics/TopPerfumeDTO";
 
-
 export class AnalyticsAPI implements IAnalyticsAPI {
   private readonly baseUrl =
     import.meta.env.VITE_GATEWAY_URL ?? "http://localhost:3000/api/v1";
@@ -22,9 +21,16 @@ export class AnalyticsAPI implements IAnalyticsAPI {
     return res.data;
   }
 
-
   async getReportById(token: string, id: number): Promise<SalesAnalysisReportDTO> {
     const res = await axios.get(`${this.baseUrl}/analytics/reports/${id}`, {
+      headers: this.auth(token),
+    });
+    return res.data;
+  }
+
+  // ✅ NOVO: Kreiranje izveštaja
+  async createReport(token: string, data: any): Promise<SalesAnalysisReportDTO> {
+    const res = await axios.post(`${this.baseUrl}/analytics/reports`, data, {
       headers: this.auth(token),
     });
     return res.data;
@@ -45,9 +51,10 @@ export class AnalyticsAPI implements IAnalyticsAPI {
     return res.data;
   }
 
-  async getTrend(token: string): Promise<SalesTrendDTO[]> {
+  async getTrend(token: string, period?: SalesPeriod): Promise<SalesTrendDTO[]> {
     const res = await axios.get(`${this.baseUrl}/analytics/reports/trend`, {
       headers: this.auth(token),
+      params: { period },
     });
     return res.data;
   }
