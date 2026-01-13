@@ -43,15 +43,19 @@ export class PerformanceAnalysisService
       );
 
       return this.toDTO(saved);
-    } catch (e: any) {
-      await this.auditing.log(
-        AuditLogType.ERROR,
-        `[PERFORMANCE] Greška pri kreiranju izveštaja: ${
-          e?.message ?? "unknown"
-        }`
-      );
-      throw e;
-    }
+    } catch (e) {
+        const message =
+          e instanceof Error
+            ? e.message
+            : "Greška pri kreiranju izveštaja performansi";
+
+        await this.auditing.log(
+          AuditLogType.ERROR,
+          `[PERFORMANCE] Greška pri kreiranju izveštaja: ${message}`
+        );
+
+        throw new Error(message);
+      }
   }
 
   async getAllReports(): Promise<PerformanceReportDTO[]> {
@@ -76,7 +80,7 @@ export class PerformanceAnalysisService
         `[PERFORMANCE] Pokrenuta simulacija: ${data.algoritam}, ${data.brojSimulacija} simulacija`
       );
 
-      // Parametri algoritama
+      // Parameters of alghorytm
       const config = {
         distribucioni_centar: {
           maxAmbalaze: 3,
@@ -101,7 +105,7 @@ export class PerformanceAnalysisService
 
       let ukupnoVreme = 0;
 
-      // ===== SIMULACIJE =====
+      // Simulation
       for (let i = 1; i <= data.brojSimulacija; i++) {
         const brojSlanja = Math.ceil(
           data.brojAmbalaža / algo.maxAmbalaze
@@ -109,7 +113,7 @@ export class PerformanceAnalysisService
 
         const baseVreme = brojSlanja * algo.vremePakovanja;
 
-        // mali random faktor (±20%) da grafikon nije ravan
+        // factor
         const jitterFactor = 0.8 + Math.random() * 0.4;
         const vreme = Number(
           (baseVreme * jitterFactor).toFixed(2)
@@ -164,15 +168,20 @@ export class PerformanceAnalysisService
         zakljucak,
         detalji,
       };
-    } catch (e: any) {
-      await this.auditing.log(
-        AuditLogType.ERROR,
-        `[PERFORMANCE] Greška pri simulaciji: ${
-          e?.message ?? "unknown"
-        }`
-      );
-      throw e;
-    }
+    } catch (e) {
+        const message =
+          e instanceof Error
+            ? e.message
+            : "Greška pri simulaciji performansi";
+
+        await this.auditing.log(
+          AuditLogType.ERROR,
+          `[PERFORMANCE] Greška pri simulaciji: ${message}`
+        );
+
+        throw new Error(message);
+      }
+
   }
 
   async exportPdf(id: number): Promise<Buffer> {

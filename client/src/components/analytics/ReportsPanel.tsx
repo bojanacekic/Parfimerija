@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { SalesAnalysisReportDTO } from "../../models/analytics/AnalyticsDTOs";
+import { SalesAnalysisReportDTO } from "../../models/analytics/SalesAnalysisReportDTO";
 
 type Props = {
   reports: SalesAnalysisReportDTO[];

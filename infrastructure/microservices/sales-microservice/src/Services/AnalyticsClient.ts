@@ -18,7 +18,6 @@ export interface FiscalReceiptDTO {
   createdAt: string;
 }
 
-// 👇 DTO za slanje analytics mikroservisu
 export interface AnalyticsReceiptItemDTO {
   perfumeId: number;
   perfumeName: string;
@@ -44,15 +43,17 @@ export interface AnalyticsClientResponse<T> {
 export class AnalyticsClient {
   constructor(private readonly baseUrl: string) {}
 
-  private async parseErrorMessage(res: Response, fallback: string) {
+  private async parseErrorMessage(res: Response, fallback: string): Promise<string> {
     try {
-      const errorData = await res.json();
-      if (errorData && typeof errorData === "object" && "message" in errorData) {
-        return String((errorData as any).message);
+      const errorData = (await res.json()) as { message?: string };
+
+      if (typeof errorData?.message === "string") {
+        return errorData.message;
       }
     } catch {
       // ignore
     }
+
     return fallback;
   }
 
@@ -80,12 +81,13 @@ export class AnalyticsClient {
       return { success: true, data: receipt };
     } catch (error) {
       console.error("[AnalyticsClient] Error creating receipt:", error);
+
       return {
         success: false,
         message:
           error instanceof Error
             ? error.message
-            : "Unknown error creating fiscal receipt",
+            : "Greška pri kreiranju fiskalnog računa",
       };
     }
   }
@@ -111,9 +113,13 @@ export class AnalyticsClient {
       return { success: true, data: receipts };
     } catch (error) {
       console.error("[AnalyticsClient] Error fetching receipts:", error);
+
       return {
         success: false,
-        message: error instanceof Error ? error.message : "Unknown error",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Greška pri učitavanju fiskalnih računa",
       };
     }
   }
@@ -141,18 +147,22 @@ export class AnalyticsClient {
       return { success: true, data: receipt };
     } catch (error) {
       console.error("[AnalyticsClient] Error fetching receipt:", error);
+
       return {
         success: false,
-        message: error instanceof Error ? error.message : "Unknown error",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Greška pri učitavanju fiskalnog računa",
       };
     }
   }
 
-  async getSalesAnalytics(params?: {
+  async getSalesAnalytics<T = object>(params?: {
     period?: "daily" | "weekly" | "monthly" | "yearly";
     startDate?: string;
     endDate?: string;
-  }): Promise<AnalyticsClientResponse<any>> {
+  }): Promise<AnalyticsClientResponse<T>> {
     try {
       const queryParams = new URLSearchParams();
       if (params?.period) queryParams.append("period", params.period);
@@ -177,13 +187,17 @@ export class AnalyticsClient {
         return { success: false, message: msg };
       }
 
-      const analytics = await res.json();
+      const analytics = (await res.json()) as T;
       return { success: true, data: analytics };
     } catch (error) {
       console.error("[AnalyticsClient] Error fetching analytics:", error);
+
       return {
         success: false,
-        message: error instanceof Error ? error.message : "Unknown error",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Greška pri učitavanju prodajne analitike",
       };
     }
   }

@@ -9,82 +9,98 @@ export interface ProcessingClientResponse<T> {
 export class ProcessingClient {
   constructor(private readonly baseUrl: string) {}
 
+  private async parseErrorMessage(res: Response, fallback: string): Promise<string> {
+    try {
+      const errorData = (await res.json()) as { message?: string };
+
+      if (typeof errorData?.message === "string") {
+        return errorData.message;
+      }
+    } catch {
+      // ignore
+    }
+
+    return fallback;
+  }
+
   async getCatalog(): Promise<ProcessingClientResponse<PerfumeDTO[]>> {
     try {
       const res = await fetch(`${this.baseUrl}/processing/perfumes`, {
         method: "GET",
         headers: {
-          "Content-Type": "application/json"
-        }
+          "Content-Type": "application/json",
+        },
       });
 
       if (!res.ok) {
-        let errorMessage = `Processing service error: ${res.status}`;
-        try {
-          const errorData = await res.json();
-          if (errorData && typeof errorData === 'object' && 'message' in errorData) {
-            errorMessage = (errorData as any).message;
-          }
-        } catch {
-          // Ignore parse errors
-        }
+        const msg = await this.parseErrorMessage(
+          res,
+          `Processing service error: ${res.status}`
+        );
+
         return {
           success: false,
-          message: errorMessage
+          message: msg,
         };
       }
 
-      const perfumes = await res.json() as PerfumeDTO[];
+      const perfumes = (await res.json()) as PerfumeDTO[];
 
       return {
         success: true,
-        data: perfumes
+        data: perfumes,
       };
     } catch (error) {
       console.error("[ProcessingClient] Error fetching catalog:", error);
+
       return {
         success: false,
-        message: error instanceof Error ? error.message : "Unknown error fetching catalog"
+        message:
+          error instanceof Error
+            ? error.message
+            : "Greška pri učitavanju kataloga parfema",
       };
     }
   }
 
-  async getPerfumeById(id: number): Promise<ProcessingClientResponse<PerfumeDTO>> {
+  async getPerfumeById(
+    id: number
+  ): Promise<ProcessingClientResponse<PerfumeDTO>> {
     try {
       const res = await fetch(`${this.baseUrl}/processing/perfumes/${id}`, {
         method: "GET",
         headers: {
-          "Content-Type": "application/json"
-        }
+          "Content-Type": "application/json",
+        },
       });
 
       if (!res.ok) {
-        let errorMessage = `Perfume not found: ${id}`;
-        try {
-          const errorData = await res.json();
-          if (errorData && typeof errorData === 'object' && 'message' in errorData) {
-            errorMessage = (errorData as any).message;
-          }
-        } catch {
-          // Ignore parse errors
-        }
+        const msg = await this.parseErrorMessage(
+          res,
+          `Parfem nije pronađen: ${id}`
+        );
+
         return {
           success: false,
-          message: errorMessage
+          message: msg,
         };
       }
 
-      const perfume = await res.json() as PerfumeDTO;
+      const perfume = (await res.json()) as PerfumeDTO;
 
       return {
         success: true,
-        data: perfume
+        data: perfume,
       };
     } catch (error) {
       console.error("[ProcessingClient] Error fetching perfume:", error);
+
       return {
         success: false,
-        message: error instanceof Error ? error.message : "Unknown error"
+        message:
+          error instanceof Error
+            ? error.message
+            : "Greška pri učitavanju parfema",
       };
     }
   }

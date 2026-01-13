@@ -19,14 +19,14 @@ export class SalesAnalysisService implements ISalesAnalysisService {
     private readonly pdf: PdfExportService
   ) {}
 
-  // ✅ HELPER: Mapiranje perioda iz frontend formata u backend format
+  // mapping from serbian to english
   private normalizePeriod(period: string): string {
     const p = (period ?? "").toLowerCase();
     if (p === "nedelja") return "week";
     if (p === "mesec") return "month";
     if (p === "godina") return "year";
     if (p === "ukupno") return "total";
-    // fallback: već normalizovan period
+    
     return p || "total";
   }
 
@@ -48,13 +48,17 @@ export class SalesAnalysisService implements ISalesAnalysisService {
       );
 
       return this.toDTO(saved);
-    } catch (e: any) {
-      await this.auditing.log(
-        AuditLogType.ERROR,
-        `[ANALYTICS] Greška pri kreiranju izveštaja: ${e?.message ?? "unknown"}`
-      );
-      throw e;
-    }
+    } catch (e) {
+        const message =
+          e instanceof Error ? e.message : "Greška pri kreiranju izveštaja";
+
+        await this.auditing.log(
+          AuditLogType.ERROR,
+          `[ANALYTICS] Greška pri kreiranju izveštaja: ${message}`
+        );
+
+        throw new Error(message);
+      }
   }
 
   async getAllReports(): Promise<SalesAnalysisReportDTO[]> {
@@ -62,7 +66,7 @@ export class SalesAnalysisService implements ISalesAnalysisService {
       order: { createdAt: "DESC" },
     });
 
-    // ako nema NI JEDNOG izveštaja – napravi UKUPNI
+    
     if (existing.length === 0) {
       const summary = await this.getSummary("total");
 
@@ -93,12 +97,12 @@ export class SalesAnalysisService implements ISalesAnalysisService {
     return this.toDTO(report);
   }
 
-  // ✅ FIX: Dodato mapiranje perioda
+  
   async getSummary(period: string): Promise<SalesSummaryDTO> {
     const p = this.normalizePeriod(period);
     const qb = this.receiptRepo.createQueryBuilder("r");
 
-    // MySQL: filter by date
+    
     if (p === "week") {
       qb.where("r.createdAt >= DATE_SUB(NOW(), INTERVAL 7 DAY)");
     } else if (p === "month") {
@@ -121,7 +125,7 @@ export class SalesAnalysisService implements ISalesAnalysisService {
     };
   }
 
-  // ✅ FIX: Dodato mapiranje perioda
+  
   async getTrend(period?: string): Promise<SalesTrendDTO[]> {
     const p = this.normalizePeriod(period ?? "month");
     const qb = this.receiptRepo.createQueryBuilder("r");
@@ -134,7 +138,7 @@ export class SalesAnalysisService implements ISalesAnalysisService {
       qb.where("r.createdAt >= DATE_SUB(NOW(), INTERVAL 1 YEAR)");
     }
 
-    // grupisanje po danu (za week/month), po mesecu (za year)
+    
     if (p === "year") {
       const rows = await qb
         .select("DATE_FORMAT(r.createdAt, '%Y-%m')", "label")
@@ -167,7 +171,7 @@ export class SalesAnalysisService implements ISalesAnalysisService {
   }
 
   async getTop10(): Promise<TopPerfumeDTO[]> {
-    // JOIN receipt items
+    
     const rows = await this.receiptRepo
       .createQueryBuilder("r")
       .innerJoin("r.items", "i")
@@ -212,11 +216,11 @@ export class SalesAnalysisService implements ISalesAnalysisService {
     };
   }
 
-  // ✅ FIX: Dodato mapiranje perioda
+  
   async getOrCreateReport(period: string): Promise<SalesAnalysisReportDTO> {
     const normalizedPeriod = this.normalizePeriod(period);
     
-    // 1. proveri da li već postoji izveštaj za period
+    
     const existing = await this.reportRepo.findOne({
       where: { period: normalizedPeriod.toUpperCase() },
       order: { createdAt: "DESC" },
@@ -226,10 +230,10 @@ export class SalesAnalysisService implements ISalesAnalysisService {
       return this.toDTO(existing);
     }
 
-    // 2. izračunaj podatke za taj period
+   
     const summary = await this.getSummary(normalizedPeriod);
 
-    // 3. kreiraj novi izveštaj
+   
     const report = this.reportRepo.create({
       nazivIzvestaja: `Izveštaj prodaje - ${normalizedPeriod.toUpperCase()}`,
       opis: `Izveštaj analize prodaje za period ${normalizedPeriod}`,

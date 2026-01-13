@@ -1,5 +1,5 @@
 import React from "react";
-import { SalesSummaryDTO } from "../../models/analytics/AnalyticsDTOs";
+import { SalesSummaryDTO } from "../../models/analytics/SalesSummaryDTO";
 
 type Props = {
   summary?: SalesSummaryDTO | null;

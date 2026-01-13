@@ -29,7 +29,7 @@ export class FiscalReceiptService implements IFiscalReceiptService {
       const items: FiscalReceiptItem[] = data.items.map((i) => {
         const unit = Number(i.unitPrice);
         const qty = Number(i.quantity);
-        const lineTotal = Number(i.lineTotal || (unit * qty)); // 👈 KORISTI lineTotal AKO POSTOJI
+        const lineTotal = Number(i.lineTotal || (unit * qty)); 
 
         if (!i.perfumeId || qty <= 0 || unit <= 0) {
           throw new Error(`Nevalidna stavka računa: ${JSON.stringify(i)}`);
@@ -77,15 +77,22 @@ export class FiscalReceiptService implements IFiscalReceiptService {
       );
 
       return this.toDTO(saved);
-    } catch (err: any) {
-      console.error("[FiscalReceiptService] Error:", err);
-      
-      await this.auditing.log(
-        AuditLogType.ERROR,
-        `[ANALYTICS] Greška pri kreiranju fiskalnog računa: ${err?.message ?? "unknown"}`
-      );
-      throw err;
-    }
+    } catch (err) {
+        let message = "Greška pri kreiranju fiskalnog računa";
+
+        if (err instanceof Error) {
+          message = err.message;
+        }
+
+        console.error("[FiscalReceiptService] Error:", message);
+
+        await this.auditing.log(
+          AuditLogType.ERROR,
+          `[ANALYTICS] Greška pri kreiranju fiskalnog računa: ${message}`
+        );
+
+        throw new Error(message);
+      }
   }
 
   async getAll(): Promise<FiscalReceiptDTO[]> {
