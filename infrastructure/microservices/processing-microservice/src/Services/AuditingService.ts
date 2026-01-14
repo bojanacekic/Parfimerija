@@ -9,11 +9,11 @@ export class AuditingService implements IAuditingService {
     try {
       await axios.post(`${this.base}/audit`, {
         type: level,
-        description: `[PRERADA] ${message}`,
+        description: `[PROCESSING] ${message}`,
       });
       return true;
     } catch (e) {
-      console.error("[PRERADA][Audit] Failed:", e);
+      console.error("[PROCESSING][Audit] Failed:", e);
       return false;
     }
   }

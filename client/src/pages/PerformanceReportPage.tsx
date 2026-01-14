@@ -44,6 +44,7 @@ export const PerformanceReportPage: React.FC<Props> = ({ performanceAPI }) => {
 
   return (
     <div style={{ padding: 24 }}>
+      {/* HEADER */}
       <div
         style={{
           display: "flex",
