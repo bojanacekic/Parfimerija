@@ -7,21 +7,15 @@ import { PerformanceReportDTO } from "../models/performance/PerformanceReportDTO
 import { useAuth } from "../hooks/useAuthHook";
 import { SimulationChart } from "../components/performance/SimulationChart";
 
-// =======================
-// PROPS
-// =======================
+
 type Props = {
   performanceAPI: IPerformanceAPI;
 };
 
-// =======================
-// COMPONENT
-// =======================
 export const PerformancePage: React.FC<Props> = ({ performanceAPI }) => {
   const { token } = useAuth();
   const navigate = useNavigate();
 
-  // -------- FORM STATE --------
   const [algoritam, setAlgoritam] = useState<
     "distribucioni_centar" | "magacinski_centar"
   >("distribucioni_centar");
@@ -29,12 +23,11 @@ export const PerformancePage: React.FC<Props> = ({ performanceAPI }) => {
   const [brojSimulacija, setBrojSimulacija] = useState<number>(10);
   const [brojAmbalaža, setBrojAmbalaža] = useState<number>(100);
 
-  // -------- DATA STATE --------
+
   const [result, setResult] = useState<SimulationResultDTO | null>(null);
   const [reports, setReports] = useState<PerformanceReportDTO[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
 
-  // -------- LOAD REPORTS --------
   useEffect(() => {
     if (!token) return;
 
@@ -44,7 +37,6 @@ export const PerformancePage: React.FC<Props> = ({ performanceAPI }) => {
       .catch(() => {});
   }, [token, performanceAPI]);
 
-  // -------- RUN SIMULATION --------
   const handleSimulate = async () => {
     if (!token) return;
 
@@ -63,7 +55,6 @@ export const PerformancePage: React.FC<Props> = ({ performanceAPI }) => {
     }
   };
 
-  // -------- SAVE REPORT --------
   const handleSaveReport = async () => {
     if (!token || !result) return;
 
@@ -81,12 +72,9 @@ export const PerformancePage: React.FC<Props> = ({ performanceAPI }) => {
     setReports(updated);
   };
 
-  // =======================
-  // RENDER
-  // =======================
+  
   return (
     <div style={{ padding: 24 }}>
-      {/* HEADER */}
       <div
         style={{
           display: "flex",
@@ -105,7 +93,6 @@ export const PerformancePage: React.FC<Props> = ({ performanceAPI }) => {
         </button>
       </div>
 
-      {/* ================= SIMULATION FORM ================= */}
       <div className="card" style={{ padding: 16, marginBottom: 20 }}>
         <h3>Pokreni simulaciju</h3>
 
@@ -146,7 +133,6 @@ export const PerformancePage: React.FC<Props> = ({ performanceAPI }) => {
         </div>
       </div>
 
-      {/* ================= SIMULATION RESULT ================= */}
       {result && (
         <div className="card" style={{ padding: 16, marginBottom: 20 }}>
           <h3>Rezultat simulacije</h3>
@@ -167,7 +153,6 @@ export const PerformancePage: React.FC<Props> = ({ performanceAPI }) => {
         </div>
       )}
 
-      {/* ================= SIMULATION CHART ================= */}
       {result && (
         <div className="card" style={{ padding: 16, marginBottom: 20 }}>
           <h3>Grafikon trajanja simulacija</h3>
@@ -175,7 +160,6 @@ export const PerformancePage: React.FC<Props> = ({ performanceAPI }) => {
         </div>
       )}
 
-      {/* ================= REPORT LIST ================= */}
       <div className="card" style={{ padding: 16 }}>
         <h3>Prethodni izveštaji</h3>
 
