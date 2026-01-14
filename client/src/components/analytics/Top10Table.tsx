@@ -2,8 +2,8 @@ import React from "react";
 
 type Row = {
   naziv: string;
-  kolicina?: number;
-  zarada?: number;
+  prodaja: number;
+  prihod: number;
 };
 
 type Props = {
@@ -11,9 +11,10 @@ type Props = {
   data: Row[];
 };
 
-const rsd = (v?: number) => {
-  if (!Number.isFinite(v)) return "0 RSD";
-  return v!.toLocaleString("sr-RS") + " RSD";
+const rsd = (v: number) => {
+  return Number.isFinite(v)
+    ? v.toLocaleString("sr-RS") + " RSD"
+    : "0 RSD";
 };
 
 export const Top10Table: React.FC<Props> = ({ title, data }) => {
@@ -35,9 +36,9 @@ export const Top10Table: React.FC<Props> = ({ title, data }) => {
           <tbody>
             {data.map((x, i) => (
               <tr key={i}>
-                <td>{x.naziv ?? "—"}</td>
-                <td>{Number.isFinite(x.kolicina) ? x.kolicina : 0}</td>
-                <td>{rsd(x.zarada)}</td>
+                <td>{x.naziv}</td>
+                <td>{x.prodaja}</td>
+                <td>{rsd(x.prihod)}</td>
               </tr>
             ))}
           </tbody>

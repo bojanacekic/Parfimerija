@@ -1,6 +1,5 @@
-export class TopPerfumeDTO {
-  perfumeId!: number;
-  perfumeName!: string;
-  totalQuantity!: number;
-  totalRevenue!: number;
+export interface TopPerfumeDTO {
+  naziv: string;
+  prodaja: number;
+  prihod: number;
 }

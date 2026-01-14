@@ -14,7 +14,7 @@ getOrCreateReport(period: string): Promise<SalesAnalysisReportDTO>;
   getSummary(period: string): Promise<SalesSummaryDTO>;
   getTrend(period?: string): Promise<SalesTrendDTO[]>;
   getTop10(): Promise<TopPerfumeDTO[]>;
-  getTop10Revenue(): Promise<{ revenue: number }>;
+  getTop10Revenue(): Promise<{ ukupno: number }>;
 
   exportPdf(id: number): Promise<Buffer>;
 }

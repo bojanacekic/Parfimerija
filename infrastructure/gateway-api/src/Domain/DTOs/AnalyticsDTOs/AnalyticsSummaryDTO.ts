@@ -1,4 +1,4 @@
 export interface AnalyticsSummaryDTO {
-  totalSales: number;
-  totalRevenue: number;
+  ukupnaProdaja: number;
+  ukupnaZarada: number;
 }

@@ -19,76 +19,39 @@ export class SalesAnalysisService implements ISalesAnalysisService {
     private readonly pdf: PdfExportService
   ) {}
 
-  // mapping from serbian to english
   private normalizePeriod(period: string): string {
     const p = (period ?? "").toLowerCase();
-    if (p === "nedelja") return "week";
-    if (p === "mesec") return "month";
-    if (p === "godina") return "year";
-    if (p === "ukupno") return "total";
-    
-    return p || "total";
+    if (p === "nedelja") return "NEDELJA";
+    if (p === "mesec") return "MESEC";
+    if (p === "godina") return "GODINA";
+    if (p === "ukupno") return "UKUPNO";
+    return "UKUPNO";
   }
 
   async createReport(data: CreateSalesAnalysisReportDTO): Promise<SalesAnalysisReportDTO> {
-    try {
-      const report = this.reportRepo.create({
-        nazivIzvestaja: data.nazivIzvestaja,
-        opis: data.opis,
-        period: data.period,
-        ukupnaProdaja: data.ukupnaProdaja,
-        ukupnaZarada: data.ukupnaZarada,
-      });
+    const report = this.reportRepo.create({
+      nazivIzvestaja: data.nazivIzvestaja,
+      opis: data.opis,
+      period: data.period,
+      ukupnaProdaja: data.ukupnaProdaja,
+      ukupnaZarada: data.ukupnaZarada,
+    });
 
-      const saved = await this.reportRepo.save(report);
+    const saved = await this.reportRepo.save(report);
 
-      await this.auditing.log(
-        AuditLogType.INFO,
-        `[ANALYTICS] Kreiran izveštaj analize prodaje ID=${saved.id}`
-      );
+    await this.auditing.log(
+      AuditLogType.INFO,
+      `[ANALYTICS] Kreiran izveštaj ID=${saved.id}`
+    );
 
-      return this.toDTO(saved);
-    } catch (e) {
-        const message =
-          e instanceof Error ? e.message : "Greška pri kreiranju izveštaja";
-
-        await this.auditing.log(
-          AuditLogType.ERROR,
-          `[ANALYTICS] Greška pri kreiranju izveštaja: ${message}`
-        );
-
-        throw new Error(message);
-      }
+    return this.toDTO(saved);
   }
 
   async getAllReports(): Promise<SalesAnalysisReportDTO[]> {
-    const existing = await this.reportRepo.find({
+    const reports = await this.reportRepo.find({
       order: { createdAt: "DESC" },
     });
-
-    
-    if (existing.length === 0) {
-      const summary = await this.getSummary("total");
-
-      const report = this.reportRepo.create({
-        nazivIzvestaja: "Ukupni izveštaj prodaje",
-        opis: "Automatski generisan izveštaj analize prodaje",
-        period: "UKUPNO",
-        ukupnaProdaja: summary.totalQuantity,
-        ukupnaZarada: summary.totalRevenue,
-      });
-
-      const saved = await this.reportRepo.save(report);
-
-      await this.auditing.log(
-        AuditLogType.INFO,
-        `[ANALYTICS] Automatski kreiran izveštaj ID=${saved.id}`
-      );
-
-      return [this.toDTO(saved)];
-    }
-
-    return existing.map((r) => this.toDTO(r));
+    return reports.map((r) => this.toDTO(r));
   }
 
   async getReportById(id: number): Promise<SalesAnalysisReportDTO> {
@@ -97,111 +60,119 @@ export class SalesAnalysisService implements ISalesAnalysisService {
     return this.toDTO(report);
   }
 
-  
   async getSummary(period: string): Promise<SalesSummaryDTO> {
-    const p = this.normalizePeriod(period);
+    const normalized = this.normalizePeriod(period);
     const qb = this.receiptRepo.createQueryBuilder("r");
 
-    
-    if (p === "week") {
+    if (normalized === "NEDELJA") {
       qb.where("r.createdAt >= DATE_SUB(NOW(), INTERVAL 7 DAY)");
-    } else if (p === "month") {
+    } else if (normalized === "MESEC") {
       qb.where("r.createdAt >= DATE_SUB(NOW(), INTERVAL 1 MONTH)");
-    } else if (p === "year") {
+    } else if (normalized === "GODINA") {
       qb.where("r.createdAt >= DATE_SUB(NOW(), INTERVAL 1 YEAR)");
     }
 
     const row = await qb
-      .select("COUNT(r.id)", "totalReceipts")
-      .addSelect("COALESCE(SUM(r.ukupnaKolicina),0)", "totalQuantity")
-      .addSelect("COALESCE(SUM(r.iznosZaNaplatu),0)", "totalRevenue")
+      .select("COALESCE(SUM(r.ukupnaKolicina),0)", "ukupnoParfema")
+      .addSelect("COALESCE(SUM(r.iznosZaNaplatu),0)", "ukupnaZarada")
       .getRawOne();
 
     return {
-      period: p,
-      totalReceipts: Number(row.totalReceipts),
-      totalQuantity: Number(row.totalQuantity),
-      totalRevenue: Number(row.totalRevenue),
+      period: normalized as SalesSummaryDTO["period"],
+      ukupnaProdaja: Number(row.ukupnoParfema),
+      ukupnaZarada: Number(row.ukupnaZarada),
+      ukupnoParfema: Number(row.ukupnoParfema),
     };
   }
 
-  
   async getTrend(period?: string): Promise<SalesTrendDTO[]> {
-    const p = this.normalizePeriod(period ?? "month");
+    const normalized = this.normalizePeriod(period ?? "UKUPNO");
     const qb = this.receiptRepo.createQueryBuilder("r");
 
-    if (p === "week") {
+    if (normalized === "NEDELJA") {
       qb.where("r.createdAt >= DATE_SUB(NOW(), INTERVAL 7 DAY)");
-    } else if (p === "month") {
+    } else if (normalized === "MESEC") {
       qb.where("r.createdAt >= DATE_SUB(NOW(), INTERVAL 1 MONTH)");
-    } else if (p === "year") {
+    } else if (normalized === "GODINA") {
       qb.where("r.createdAt >= DATE_SUB(NOW(), INTERVAL 1 YEAR)");
     }
 
-    
-    if (p === "year") {
-      const rows = await qb
-        .select("DATE_FORMAT(r.createdAt, '%Y-%m')", "label")
-        .addSelect("COALESCE(SUM(r.iznosZaNaplatu),0)", "revenue")
-        .addSelect("COALESCE(SUM(r.ukupnaKolicina),0)", "quantity")
-        .groupBy("label")
-        .orderBy("label", "ASC")
-        .getRawMany();
-
-      return rows.map((x) => ({
-        label: String(x.label),
-        revenue: Number(x.revenue),
-        quantity: Number(x.quantity),
-      }));
-    } else {
-      const rows = await qb
-        .select("DATE(r.createdAt)", "label")
-        .addSelect("COALESCE(SUM(r.iznosZaNaplatu),0)", "revenue")
-        .addSelect("COALESCE(SUM(r.ukupnaKolicina),0)", "quantity")
-        .groupBy("label")
-        .orderBy("label", "ASC")
-        .getRawMany();
-
-      return rows.map((x) => ({
-        label: String(x.label),
-        revenue: Number(x.revenue),
-        quantity: Number(x.quantity),
-      }));
-    }
-  }
-
-  async getTop10(): Promise<TopPerfumeDTO[]> {
-    
-    const rows = await this.receiptRepo
-      .createQueryBuilder("r")
-      .innerJoin("r.items", "i")
-      .select("i.perfumeId", "perfumeId")
-      .addSelect("i.perfumeName", "perfumeName")
-      .addSelect("SUM(i.quantity)", "totalQuantity")
-      .addSelect("SUM(i.lineTotal)", "totalRevenue")
-      .groupBy("i.perfumeId")
-      .addGroupBy("i.perfumeName")
-      .orderBy("totalQuantity", "DESC")
-      .limit(10)
+    const rows = await qb
+      .select("DATE(r.createdAt)", "label")
+      .addSelect("COALESCE(SUM(r.ukupnaKolicina),0)", "prodato")
+      .addSelect("COALESCE(SUM(r.iznosZaNaplatu),0)", "zarada")
+      .groupBy("label")
+      .orderBy("label", "ASC")
       .getRawMany();
 
-    return rows.map((x) => ({
-      perfumeId: Number(x.perfumeId),
-      perfumeName: String(x.perfumeName),
-      totalQuantity: Number(x.totalQuantity),
-      totalRevenue: Number(x.totalRevenue),
+    return rows.map((r) => ({
+      label: String(r.label),
+      prodato: Number(r.prodato),
+      zarada: Number(r.zarada),
     }));
   }
 
-  async getTop10Revenue(): Promise<{ revenue: number }> {
-    const top10 = await this.getTop10();
-    const revenue = Number(top10.reduce((s, x) => s + x.totalRevenue, 0).toFixed(2));
-    return { revenue };
+  async getTop10(): Promise<TopPerfumeDTO[]> {
+    const rows = await this.receiptRepo
+      .createQueryBuilder("r")
+      .innerJoin("r.items", "i")
+      .select("i.perfumeName", "naziv")
+      .addSelect("SUM(i.quantity)", "prodaja")
+      .addSelect("SUM(i.lineTotal)", "prihod")
+      .groupBy("i.perfumeName")
+      .orderBy("prodaja", "DESC")
+      .limit(10)
+      .getRawMany();
+
+    return rows.map((r) => ({
+      naziv: String(r.naziv),
+      prodaja: Number(r.prodaja),
+      prihod: Number(r.prihod),
+    }));
+  }
+
+  async getTop10Revenue(): Promise<{ ukupno: number }> {
+    const rows = await this.receiptRepo
+      .createQueryBuilder("r")
+      .select("COALESCE(SUM(r.iznosZaNaplatu),0)", "ukupno")
+      .getRawOne();
+
+    return { ukupno: Number(rows.ukupno) };
   }
 
   async exportPdf(id: number): Promise<Buffer> {
     const report = await this.getReportById(id);
-    return await this.pdf.generateReportPdf(report);
+    return this.pdf.generateReportPdf(report);
+  }
+
+  async getOrCreateReport(period: string): Promise<SalesAnalysisReportDTO> {
+    const normalized = this.normalizePeriod(period);
+
+    const existing = await this.reportRepo.findOne({
+      where: { period: normalized },
+      order: { createdAt: "DESC" },
+    });
+
+    if (existing) return this.toDTO(existing);
+
+    const summary = await this.getSummary(normalized);
+
+    const report = this.reportRepo.create({
+      nazivIzvestaja: `Izveštaj prodaje - ${normalized}`,
+      opis: `Automatski generisan izveštaj`,
+      period: normalized,
+      ukupnaProdaja: summary.ukupnaProdaja,
+      ukupnaZarada: summary.ukupnaZarada,
+    });
+
+    const saved = await this.reportRepo.save(report);
+
+    await this.auditing.log(
+      AuditLogType.INFO,
+      `[ANALYTICS] Kreiran izveštaj za period=${normalized}, id=${saved.id}`
+    );
+
+    return this.toDTO(saved);
   }
 
   private toDTO(entity: SalesAnalysisReport): SalesAnalysisReportDTO {
@@ -214,41 +185,5 @@ export class SalesAnalysisService implements ISalesAnalysisService {
       ukupnaZarada: Number(entity.ukupnaZarada),
       createdAt: entity.createdAt.toISOString(),
     };
-  }
-
-  
-  async getOrCreateReport(period: string): Promise<SalesAnalysisReportDTO> {
-    const normalizedPeriod = this.normalizePeriod(period);
-    
-    
-    const existing = await this.reportRepo.findOne({
-      where: { period: normalizedPeriod.toUpperCase() },
-      order: { createdAt: "DESC" },
-    });
-
-    if (existing) {
-      return this.toDTO(existing);
-    }
-
-   
-    const summary = await this.getSummary(normalizedPeriod);
-
-   
-    const report = this.reportRepo.create({
-      nazivIzvestaja: `Izveštaj prodaje - ${normalizedPeriod.toUpperCase()}`,
-      opis: `Izveštaj analize prodaje za period ${normalizedPeriod}`,
-      period: normalizedPeriod.toUpperCase(),
-      ukupnaProdaja: summary.totalQuantity,
-      ukupnaZarada: summary.totalRevenue,
-    });
-
-    const saved = await this.reportRepo.save(report);
-
-    await this.auditing.log(
-      AuditLogType.INFO,
-      `[ANALYTICS] Kreiran izveštaj za period=${normalizedPeriod}, id=${saved.id}`
-    );
-
-    return this.toDTO(saved);
   }
 }
