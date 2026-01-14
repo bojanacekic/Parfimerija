@@ -94,7 +94,7 @@ export const ProductionPage: React.FC<{
           <input
             value={plantType}
             onChange={e => setPlantType(e.target.value)}
-            placeholder="Tip biljke (npr Lavender)"
+            placeholder="Tip biljke (npr Lavanda)"
           />
           <button
             className="btn btn-accent"
