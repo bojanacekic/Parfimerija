@@ -27,7 +27,6 @@ export function validateCreatePackage(
         return { success: false, message: "Lista ID-eva parfema je obavezna" };
     }
 
-    // Validacija JSON formata za parfemiIds
     try {
         const parsed = JSON.parse(data.parfemiIds);
         if (!Array.isArray(parsed)) {

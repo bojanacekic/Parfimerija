@@ -8,7 +8,7 @@ import { AuditLogType } from "../Domain/enums/AuditLogType";
 
 export class DistributionWarehouseService implements IStorageService {
     private readonly packagesPerShipment = 3;
-    private readonly timePerPackage = 0.5; // sekunde
+    private readonly timePerPackage = 0.5; 
 
     constructor(
         private readonly packageRepo: Repository<Package>,
@@ -19,7 +19,6 @@ export class DistributionWarehouseService implements IStorageService {
         const sentPackages: PackageDTO[] = [];
         
         try {
-            // ✅ PROVERI koliko ima dostupnih ambalažа PRE nego što počneš
             const availableCount = await this.packageRepo.count({
                 where: { status: PackageStatus.SPAKOVAN }
             });
@@ -42,7 +41,6 @@ export class DistributionWarehouseService implements IStorageService {
                 );
             }
 
-            // Distribucioni centar šalje po 3 ambalaže odjednom
             const shipmentsNeeded = Math.ceil(brojAmbalaza / this.packagesPerShipment);
             
             for (let shipment = 0; shipment < shipmentsNeeded; shipment++) {
@@ -51,7 +49,6 @@ export class DistributionWarehouseService implements IStorageService {
                     brojAmbalaza - sentPackages.length
                 );
 
-                // Uzmi ambalaže za ovu pošiljku
                 const availablePackages = await this.packageRepo.find({
                     where: { status: PackageStatus.SPAKOVAN },
                     take: packagesInThisShipment,
@@ -66,10 +63,8 @@ export class DistributionWarehouseService implements IStorageService {
                     throw new Error("Greška pri nabavci ambalažа");
                 }
 
-                // Simulacija vremena nabavke (0.5 sekundi po ambalažи u grupi od 3)
                 await this.delay(this.timePerPackage);
 
-                // Označi sve ambalaže u ovoj pošiljci kao poslate
                 for (const pkg of availablePackages) {
                     pkg.status = PackageStatus.POSLAT;
                     const sent = await this.packageRepo.save(pkg);

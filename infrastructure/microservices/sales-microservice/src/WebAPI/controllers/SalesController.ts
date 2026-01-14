@@ -1,16 +1,14 @@
 import { Router, Request, Response } from "express";
 import { ISalesService } from "../../Domain/services/ISalesService";
 import { CheckoutValidator } from "../validators/CheckoutValidator";
-import { CatalogService } from "../../Services/CatalogService";
-
-
+import { ICatalogService } from "../../Domain/services/ICatalogService";
 
 export class SalesController {
   private router = Router();
 
   constructor(
     private readonly salesService: ISalesService,
-    private readonly catalogService: CatalogService
+    private readonly catalogService: ICatalogService
   ) {
     // Rute
     this.router.get("/sales/health", this.health);
@@ -20,9 +18,6 @@ export class SalesController {
     this.router.get("/sales/receipts/:id", this.getReceiptById);
   }
 
-  /**
-   * Health check endpoint
-   */
   private health = async (_: Request, res: Response) => {
     return res.status(200).json({
       ok: true,
@@ -31,9 +26,7 @@ export class SalesController {
     });
   };
 
-  /**
-   * GET /sales/catalog - Vraća katalog parfema
-   */
+  
   private catalog = async (_: Request, res: Response) => {
     try {
       const catalog = await this.catalogService.getCatalog();
@@ -46,20 +39,15 @@ export class SalesController {
     }
   };
 
-  /**
-   * POST /sales/checkout - Obrada kupovine
-   */
   private checkout = async (req: Request, res: Response) => {
     try {
       const userRole = (req.header("x-user-role") ?? "").toString();
 
-      // Validacija input podataka
       const validation = CheckoutValidator.validate(req.body);
       if (!validation.ok) {
         return res.status(400).json({ message: validation.message });
       }
 
-      // Obrada kupovine
       const result = await this.salesService.checkout(req.body, userRole);
 
       if (!result.success) {
@@ -75,9 +63,6 @@ export class SalesController {
     }
   };
 
-  /**
-   * GET /sales/receipts - Vraća sve fiskalne račune
-   */
   private getAllReceipts = async (_: Request, res: Response) => {
     try {
       const receipts = await this.salesService.getAllReceipts();
@@ -90,9 +75,6 @@ export class SalesController {
     }
   };
 
-  /**
-   * GET /sales/receipts/:id - Vraća pojedinačni fiskalni račun
-   */
   private getReceiptById = async (req: Request, res: Response) => {
     try {
       const id = parseInt(req.params.id);

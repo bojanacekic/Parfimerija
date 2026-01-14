@@ -1,12 +1,14 @@
 import { StorageClientResponse } from "../Domain/types/StorageClientResponse";
+import { IStorageClient } from "../Domain/services/IStorageClient";
+import { SendPackagesResponseDTO } from "../Domain/DTOs/SendPackagesResponseDTO";
 
-export class StorageClient {
+export class StorageClient implements IStorageClient {
   constructor(private readonly baseUrl: string) {}
 
   async sendPackages(
     brojAmbalaza: number,
     userRole: string
-  ): Promise<StorageClientResponse<unknown>> {
+  ): Promise<StorageClientResponse<SendPackagesResponseDTO>> {
     const res = await fetch(`${this.baseUrl}/storage/send`, {
       method: "POST",
       headers: {
@@ -16,10 +18,10 @@ export class StorageClient {
       body: JSON.stringify({ brojAmbalaza }),
     });
 
-    let data: unknown = null;
+    let data: SendPackagesResponseDTO | null = null;
 
     try {
-      data = await res.json();
+      data = await res.json() as SendPackagesResponseDTO; 
     } catch {
       return {
         success: false,
@@ -28,9 +30,9 @@ export class StorageClient {
     }
 
     if (!res.ok) {
-      const message =
-        typeof (data as { message?: string })?.message === "string"
-          ? (data as { message?: string }).message
+      const message = 
+        typeof (data as any)?.message === "string" 
+          ? (data as any).message 
           : "Storage service error";
 
       return {
@@ -41,7 +43,7 @@ export class StorageClient {
 
     return {
       success: true,
-      data,
+      data, 
     };
   }
 }

@@ -4,8 +4,9 @@ import { IStorageService } from "../Domain/services/IStorageService";
 import { IAuditingService } from "../Domain/services/IAuditingService";
 import { DistributionWarehouseService } from "./DistributionWarehouseService";
 import { MagazineWarehouseService } from "./MagazineWarehouseService";
+import { IStorageServiceFactory } from "../Domain/services/IStorageServiceFactory";
 
-export class StorageServiceFactory {
+export class StorageServiceFactory implements IStorageServiceFactory {
     constructor(
         private readonly packageRepo: Repository<Package>,
         private readonly auditingService: IAuditingService 
@@ -16,12 +17,11 @@ export class StorageServiceFactory {
 
         switch (role) {
             case "SALES_MANAGER":
-            case "ADMIN":
-                return new DistributionWarehouseService(this.packageRepo, this.auditingService);
+                 return new DistributionWarehouseService(this.packageRepo, this.auditingService);
             case "SELLER":
                 return new MagazineWarehouseService(this.packageRepo, this.auditingService);
             default:
-                throw new Error(`Unsupported role for storage operations: ${userRole}`);
+                throw new Error(`Nepodržana uloga za operacije skladištenja: ${userRole}`);
         }
     }
 }

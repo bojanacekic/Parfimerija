@@ -1,24 +1,20 @@
 import { Router, Request, Response } from "express";
-import { StorageServiceFactory } from "../../Services/StorageServiceFactory";
 import { validateSendPackages } from "../validators/SendPackagesValidator";
-//import { authenticate } from "../middlewares/AuthMiddleware";
+import { IStorageServiceFactory } from "../../Domain/services/IStorageServiceFactory";
 
 export class StorageController {
     private readonly router = Router();
 
-    constructor(private readonly serviceFactory: StorageServiceFactory) {
+    constructor(private readonly serviceFactory: IStorageServiceFactory) {
         this.initRoutes();
     }
 
     private initRoutes(): void {
-        // JEDAN endpoint za slanje - role-based dependency injection
-       // this.router.post("/storage/send", authenticate, this.sendPackages);
-       // this.router.get("/storage/info", authenticate, this.getInfo);
-     this.router.post("/storage/send", this.sendPackages);
+        this.router.post("/storage/send", this.sendPackages);
         this.router.get("/storage/info", this.getInfo);
     }
 
-       private sendPackages = async (req: Request, res: Response) => {
+    private sendPackages = async (req: Request, res: Response) => {
         const validation = validateSendPackages(req.body);
 
         if (!validation.success) {
@@ -26,22 +22,20 @@ export class StorageController {
         }
 
         try {
-            // Uzmi role iz custom headera koji Gateway šalje
             const userRole = req.headers['x-user-role'] as string || "";
             
             if (!userRole) {
-                return res.status(400).json({ message: "User role is missing" });
+                return res.status(400).json({ message: "User role nedostaje" });
             }
 
             const storageService = this.serviceFactory.getService(userRole);
-
             const result = await storageService.sendPackages(req.body.brojAmbalaza);
             
             res.json({
                 success: true,
                 sentPackages: result,
                 totalSent: result.length,
-                serviceType: userRole.toUpperCase() === "SALES_MANAGER" || userRole.toUpperCase() === "ADMIN" ? "Distribution" : "Magazine"
+                serviceType: userRole.toUpperCase() === "SALES_MANAGER"  ? "Distribution" : "Magazine"
             });
         } catch (e) {
             console.error(" [Storage] sendPackages error:", (e as Error).message);
@@ -51,11 +45,10 @@ export class StorageController {
 
     private getInfo = async (req: Request, res: Response) => {
         try {
-            // Uzmi role iz custom headera koji Gateway šalje
             const userRole = req.headers['x-user-role'] as string || "";
             
             if (!userRole) {
-                return res.status(400).json({ message: "User role is missing" });
+                return res.status(400).json({ message: "User role nedostaje" });
             }
 
             const storageService = this.serviceFactory.getService(userRole);
@@ -64,7 +57,7 @@ export class StorageController {
                 role: userRole,
                 packagesPerShipment: storageService.getPackagesPerShipment(),
                 timePerPackage: storageService.getTimePerPackage(),
-                serviceType: userRole.toUpperCase() === "SALES_MANAGER" || userRole.toUpperCase() === "ADMIN" ? "Distribution" : "Magazine"
+                serviceType: userRole.toUpperCase() === "SALES_MANAGER" ? "Distribution" : "Magazine"
             });
         } catch (e) {
             console.error(" [Storage] getInfo error:", (e as Error).message);

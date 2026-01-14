@@ -1,29 +1,19 @@
 import { IAuditingService } from "../Domain/services/IAuditingService";
 import { AuditLogType } from "../Domain/enums/AuditLogType";
-import { StorageClient } from "./StorageClient";
-import {
-  AnalyticsClient,
-  CreateReceiptRequestDTO,
-  FiscalReceiptDTO,
-} from "./AnalyticsClient";
+import { FiscalReceiptDTO } from "../Domain/DTOs/FiscalReceiptDTO";
 import { CheckoutRequestDTO } from "../Domain/DTOs/CheckoutRequestDTO";
 import { ISalesService } from "../Domain/services/ISalesService";
-import { CatalogService } from "./CatalogService";
-
-export interface CheckoutResponseDTO {
-  success: boolean;
-  message?: string;
-  requestedPackages?: number;
-  receivedPackages?: number;
-  unpackedPerfumes?: number;
-  receipt?: FiscalReceiptDTO;
-}
+import { CreateReceiptRequestDTO } from "../Domain/DTOs/CreateReceiptRequestDTO";
+import { CheckoutResponseDTO } from "../Domain/DTOs/CheckoutResponseDTO";
+import { IStorageClient } from "../Domain/services/IStorageClient";
+import { IAnalyticsClient } from "../Domain/services/IAnalyticsClient";
+import { ICatalogService } from "../Domain/services/ICatalogService";
 
 export class SalesService implements ISalesService {
   constructor(
-    private readonly storageClient: StorageClient,
-    private readonly analyticsClient: AnalyticsClient,
-    private readonly catalogService: CatalogService,
+    private readonly storageClient: IStorageClient,
+    private readonly analyticsClient: IAnalyticsClient,
+    private readonly catalogService: ICatalogService,
     private readonly auditing: IAuditingService
   ) {}
 
@@ -36,10 +26,8 @@ async checkout(
     `[Sales] Checkout initiated by ${userRole}`
   );
 
-  // Dohvati katalog
   const catalog = await this.catalogService.getCatalog();
 
-  // Validacija - proveri da li parfemi postoje i ima ih dovoljno
   for (const item of dto.items) {
     const perfume = catalog.find((p) => p.id === item.parfemId);
 
@@ -66,7 +54,6 @@ async checkout(
   const PARFEMA_PO_AMBALAZI = 10;
   const brojAmbalaza = Math.ceil(ukupnaKolicina / PARFEMA_PO_AMBALAZI);
 
-  // Dohvati pakete iz skladišta
   const storageRes = await this.storageClient.sendPackages(
     brojAmbalaza,
     userRole
@@ -87,14 +74,12 @@ async checkout(
 
   const unpackedPerfumes = receivedPackages.length * PARFEMA_PO_AMBALAZI;
 
-  // 👇 GENERIŠI BROJ RAČUNA
   const timestamp = Date.now();
   const random = Math.random().toString(36).substr(2, 6).toUpperCase();
   const brojRacuna = `FR-${timestamp}-${random}`;
 
   console.log(`[SalesService] Generated receipt number: ${brojRacuna}`);
 
-  // 👇 TRANSFORMIŠI DTO.ITEMS U FORMAT ZA ANALYTICS
   const analyticsItems = dto.items.map((item) => {
     const perfume = catalog.find((p) => p.id === item.parfemId)!;
     
@@ -107,18 +92,16 @@ async checkout(
     };
   });
 
-  // 👇 KREIRAJ ZAHTEV ZA ANALYTICS
   const receiptRequest: CreateReceiptRequestDTO = {
     brojRacuna: brojRacuna,
     tipProdaje: dto.tipProdaje,
     nacinPlacanja: dto.nacinPlacanja,
-    items: analyticsItems,  // 👈 KORISTI TRANSFORMISANE ITEME
+    items: analyticsItems,  
     prodavac: userRole,
   };
 
   console.log("[SalesService] Sending receipt to Analytics:", JSON.stringify(receiptRequest, null, 2));
 
-  // Pošalji zahtev Analytics mikroservisu
   const analyticsRes = await this.analyticsClient.createFiscalReceipt(receiptRequest);
 
   console.log("[SalesService] Analytics response:", JSON.stringify(analyticsRes, null, 2));

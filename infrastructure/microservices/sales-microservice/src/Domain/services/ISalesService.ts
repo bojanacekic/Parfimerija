@@ -1,6 +1,6 @@
 
 import { CheckoutRequestDTO } from "../DTOs/CheckoutRequestDTO";
-import { FiscalReceiptDTO } from "../../Services/AnalyticsClient";
+import { FiscalReceiptDTO } from "../DTOs/FiscalReceiptDTO";
 
 export interface ISalesService {
   checkout(dto: CheckoutRequestDTO, userRole: string): Promise<{

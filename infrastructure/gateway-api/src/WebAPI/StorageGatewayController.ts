@@ -12,26 +12,25 @@ export class StorageGatewayController {
   }
 
   private initRoutes() {
-    this.router.get("/storage/warehouses", authenticate, this.getAllWarehouses);
-    this.router.get("/storage/warehouses/:id", authenticate, this.getWarehouseById);
-    this.router.post("/storage/warehouses", authenticate, authorize("admin", "sales_manager"), this.createWarehouse);
-    this.router.put("/storage/warehouses/:id", authenticate, authorize("admin", "sales_manager"), this.updateWarehouse);
-    this.router.delete("/storage/warehouses/:id", authenticate, authorize("admin"), this.deleteWarehouse);
-    this.router.get("/storage/warehouses/:id/capacity", authenticate, this.getWarehouseCapacity);
+    this.router.get("/storage/warehouses", authenticate, authorize("sales_manager", "seller"), this.getAllWarehouses);
+    this.router.get("/storage/warehouses/:id", authenticate, authorize("sales_manager", "seller"), this.getWarehouseById);
+    this.router.get("/storage/warehouses/:id/capacity", authenticate, authorize("sales_manager", "seller"), this.getWarehouseCapacity);
+    this.router.post("/storage/warehouses", authenticate, authorize("sales_manager"), this.createWarehouse);
+    this.router.put("/storage/warehouses/:id", authenticate, authorize("sales_manager"), this.updateWarehouse);
+    this.router.delete("/storage/warehouses/:id", authenticate, authorize("sales_manager"), this.deleteWarehouse);
 
-    this.router.get("/storage/packages", authenticate, this.getAllPackages);
-    this.router.get("/storage/packages/:id", authenticate, this.getPackageById);
-    this.router.post("/storage/packages", authenticate, authorize("admin", "sales_manager"), this.createPackage);
-    this.router.put("/storage/packages/:id", authenticate, authorize("admin", "sales_manager"), this.updatePackage);
-    this.router.delete("/storage/packages/:id", authenticate, authorize("admin"), this.deletePackage);
-    this.router.get("/storage/packages/status/:status", authenticate, this.getPackagesByStatus);
-    this.router.get("/storage/packages/warehouse/:warehouseId", authenticate, this.getPackagesByWarehouse);
+    this.router.get("/storage/packages", authenticate, authorize("sales_manager", "seller"), this.getAllPackages);
+    this.router.get("/storage/packages/:id", authenticate, authorize("sales_manager", "seller"), this.getPackageById);
+    this.router.get("/storage/packages/status/:status", authenticate, authorize("sales_manager", "seller"), this.getPackagesByStatus);
+    this.router.get("/storage/packages/warehouse/:warehouseId", authenticate, authorize("sales_manager", "seller"), this.getPackagesByWarehouse);
+    this.router.post("/storage/packages", authenticate, authorize("sales_manager"), this.createPackage);
+    this.router.put("/storage/packages/:id", authenticate, authorize("sales_manager"), this.updatePackage);
+    this.router.delete("/storage/packages/:id", authenticate, authorize("sales_manager"), this.deletePackage);
 
-    this.router.post("/storage/send", authenticate, authorize("admin", "sales_manager", "seller"), this.sendPackages);
-    this.router.get("/storage/info", authenticate, authorize("admin", "sales_manager", "seller"), this.getStorageInfo);
+    this.router.post("/storage/send", authenticate, authorize("sales_manager", "seller"), this.sendPackages);
+    this.router.get("/storage/info", authenticate, authorize("sales_manager", "seller"), this.getStorageInfo);
   }
 
-  // ===== Helper za greške =====
   private handleError(res: Response, error: unknown, fallback: string) {
     let message = fallback;
     let status = 500;

@@ -1,46 +1,9 @@
-import { CheckoutItemDTO, SaleType, PaymentMethod } from "../Domain/DTOs/CheckoutRequestDTO";
+import { CreateReceiptRequestDTO } from "../Domain/DTOs/CreateReceiptRequestDTO";
+import { AnalyticsClientResponse } from "../Domain/DTOs/AnalyticsClientResponseDTO";
+import { FiscalReceiptDTO } from "../Domain/DTOs/FiscalReceiptDTO";
+import { IAnalyticsClient } from "../Domain/services/IAnalyticsClient";
 
-export interface FiscalReceiptDTO {
-  id?: number;
-  brojRacuna: string;
-  tipProdaje: SaleType;
-  nacinPlacanja: PaymentMethod;
-  items: Array<{
-    perfumeId: number;
-    perfumeName: string;
-    quantity: number;
-    unitPrice: number;
-    lineTotal: number;
-  }>;
-  ukupnoStavki: number;
-  ukupnaKolicina: number;
-  iznosZaNaplatu: number;
-  createdAt: string;
-}
-
-export interface AnalyticsReceiptItemDTO {
-  perfumeId: number;
-  perfumeName: string;
-  quantity: number;
-  unitPrice: number;
-  lineTotal: number;
-}
-
-export interface CreateReceiptRequestDTO {
-  brojRacuna: string;
-  tipProdaje: SaleType;
-  nacinPlacanja: PaymentMethod;
-  items: AnalyticsReceiptItemDTO[];
-  prodavac?: string;
-}
-
-export interface AnalyticsClientResponse<T> {
-  success: boolean;
-  message?: string;
-  data?: T;
-}
-
-export class AnalyticsClient {
+export class AnalyticsClient implements IAnalyticsClient {
   constructor(private readonly baseUrl: string) {}
 
   private async parseErrorMessage(res: Response, fallback: string): Promise<string> {
@@ -51,9 +14,8 @@ export class AnalyticsClient {
         return errorData.message;
       }
     } catch {
-      // ignore
+      
     }
-
     return fallback;
   }
 
@@ -76,7 +38,6 @@ export class AnalyticsClient {
         );
         return { success: false, message: msg };
       }
-
       const receipt = (await res.json()) as FiscalReceiptDTO;
       return { success: true, data: receipt };
     } catch (error) {

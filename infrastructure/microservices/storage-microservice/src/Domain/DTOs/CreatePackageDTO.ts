@@ -4,6 +4,6 @@ export interface CreatePackageDTO {
     naziv: string;
     adresaPosiljaoca: string;
     skladisteId: number;
-    parfemiIds: string; // JSON format: "[1,2,3]"
+    parfemiIds: string; 
     status?: PackageStatus;
 }

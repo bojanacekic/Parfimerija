@@ -8,7 +8,7 @@ import { AuditLogType } from "../Domain/enums/AuditLogType";
 
 export class MagazineWarehouseService implements IStorageService {
     private readonly packagesPerShipment = 1;
-    private readonly timePerPackage = 2.5; // sekunde
+    private readonly timePerPackage = 2.5; 
 
     constructor(
         private readonly packageRepo: Repository<Package>,
@@ -55,10 +55,8 @@ export class MagazineWarehouseService implements IStorageService {
                     throw new Error("Greška pri nabavci ambalaže");
                 }
 
-                // Simulacija vremena nabavke (2.5 sekundi po ambalažи)
                 await this.delay(this.timePerPackage);
 
-                // Označi kao poslatu
                 availablePackage.status = PackageStatus.POSLAT;
                 const sent = await this.packageRepo.save(availablePackage);
                 sentPackages.push(sent);

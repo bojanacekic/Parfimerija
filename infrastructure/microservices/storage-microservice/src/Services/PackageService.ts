@@ -25,7 +25,7 @@ export class PackageService implements IPackageService {
         });
         if (!pkg) {
             await this.auditingService.log(AuditLogType.ERROR, `[STORAGE] Ambalaža sa ID ${id} nije pronađena`);
-            throw new Error("Package not found");
+            throw new Error("Ambalaža nije pronađena");
         }
         return pkg;
     }
@@ -56,7 +56,7 @@ export class PackageService implements IPackageService {
         const result = await this.repo.delete(id);
         if (!result.affected) {
             await this.auditingService.log(AuditLogType.ERROR, `[STORAGE] Brisanje ambalaže ID ${id} nije uspelo`);
-            throw new Error("Package not found");
+            throw new Error("Ambalaža nije pronađena");
         }
         await this.auditingService.log(
             AuditLogType.INFO, 

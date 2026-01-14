@@ -1,4 +1,6 @@
 import { CheckoutRequestDTO } from "../../Domain/DTOs/CheckoutRequestDTO";
+import { SALE_TYPES, SaleType } from "../../Domain/enums/SaleType";
+import { PAYMENT_METHODS, PaymentMethod } from "../../Domain/enums/PaymentMethod";
 
 type ValidationResult = { ok: boolean; message?: string };
 
@@ -29,28 +31,17 @@ export class CheckoutValidator {
       }
     }
 
-    const allowedSale: CheckoutRequestDTO["tipProdaje"][] = [
-      "MALOPRODAJA",
-      "VELEPRODAJA",
-    ];
-
-    const allowedPay: CheckoutRequestDTO["nacinPlacanja"][] = [
-      "GOTOVINA",
-      "UPLATA",
-      "KARTICA",
-    ];
-
-    if (!allowedSale.includes(b.tipProdaje)) {
+    if (!SALE_TYPES.includes(b.tipProdaje as SaleType)) {
       return {
         ok: false,
-        message: "tipProdaje mora biti MALOPRODAJA ili VELEPRODAJA.",
+        message: `tipProdaje mora biti ${SALE_TYPES.join(" ili ")}.`,
       };
     }
 
-    if (!allowedPay.includes(b.nacinPlacanja)) {
+    if (!PAYMENT_METHODS.includes(b.nacinPlacanja as PaymentMethod)) {
       return {
         ok: false,
-        message: "nacinPlacanja mora biti GOTOVINA, UPLATA ili KARTICA.",
+        message: `nacinPlacanja mora biti ${PAYMENT_METHODS.join(", ")}.`,
       };
     }
 

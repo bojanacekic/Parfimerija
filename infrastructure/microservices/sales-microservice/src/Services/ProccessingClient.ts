@@ -1,12 +1,8 @@
 import { PerfumeDTO } from "../Domain/DTOs/PerfumeDTO";
+import { IProcessingClient } from "../Domain/services/IProcessingClient";
+import { ProcessingClientResponse } from "../Domain/types/ProcessingClientResponse";
 
-export interface ProcessingClientResponse<T> {
-  success: boolean;
-  message?: string;
-  data?: T;
-}
-
-export class ProcessingClient {
+export class ProcessingClient implements IProcessingClient {
   constructor(private readonly baseUrl: string) {}
 
   private async parseErrorMessage(res: Response, fallback: string): Promise<string> {
@@ -17,9 +13,8 @@ export class ProcessingClient {
         return errorData.message;
       }
     } catch {
-      // ignore
+      
     }
-
     return fallback;
   }
 

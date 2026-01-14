@@ -39,7 +39,6 @@ export async function setupApp() {
         const warehouseService = new WarehouseService( warehouseRepo, auditingService);
         const packageService = new PackageService( packageRepo, auditingService);
         
-        // Factory za Storage servise (Dependency Injection)
         const storageServiceFactory = new StorageServiceFactory( packageRepo, auditingService);
 
         // Controllers

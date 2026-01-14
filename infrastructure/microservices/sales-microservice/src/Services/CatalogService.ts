@@ -1,34 +1,13 @@
-import { ProcessingClient } from "./ProccessingClient";
 import { PerfumeDTO } from "../Domain/DTOs/PerfumeDTO";
+import { ICatalogService } from "../Domain/services/ICatalogService";
+import { IProcessingClient } from "../Domain/services/IProcessingClient";
 
-export class CatalogService {
+export class CatalogService implements ICatalogService{
   private cache: PerfumeDTO[] = [];
   private lastFetchTime = 0;
   private readonly CACHE_TTL = 60000;
 
-  constructor(private readonly processingClient: ProcessingClient) {}
-
-  /*async getCatalog(): Promise<PerfumeDTO[]> {
-    const now = Date.now();
-
-    if (this.cache.length > 0 && now - this.lastFetchTime < this.CACHE_TTL) {
-      console.log("[CatalogService] Returning cached catalog");
-      return this.cache;
-    }
-
-    console.log("[CatalogService] Fetching fresh catalog from Processing service");
-    const result = await this.processingClient.getCatalog();
-
-    if (!result.success || !result.data) {
-      console.error("[CatalogService] Failed to fetch catalog:", result.message);
-      return this.cache.length > 0 ? this.cache : [];
-    }
-
-    this.cache = result.data;
-    this.lastFetchTime = now;
-
-    return this.cache;
-  }*/
+  constructor(private readonly processingClient: IProcessingClient) {}
 
   async getCatalog(): Promise<PerfumeDTO[]> {
   const now = Date.now();
@@ -39,11 +18,11 @@ export class CatalogService {
   }
 
   console.log("[CatalogService] Fetching fresh catalog from Processing service");
-  console.log("[CatalogService] URL:", this.processingClient); // 👈 DODAJ OVO
+  console.log("[CatalogService] URL:", this.processingClient); 
   
   const result = await this.processingClient.getCatalog();
   
-  console.log("[CatalogService] Result:", JSON.stringify(result, null, 2)); // 👈 DODAJ OVO
+  console.log("[CatalogService] Result:", JSON.stringify(result, null, 2)); 
 
   if (!result.success || !result.data) {
     console.error("[CatalogService] Failed to fetch catalog:", result.message);

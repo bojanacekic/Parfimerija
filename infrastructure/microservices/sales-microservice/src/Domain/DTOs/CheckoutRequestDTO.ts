@@ -1,10 +1,6 @@
-export type SaleType = "MALOPRODAJA" | "VELEPRODAJA";
-export type PaymentMethod = "GOTOVINA" | "UPLATA" | "KARTICA";
-
-export interface CheckoutItemDTO {
-  parfemId: number;
-  kolicina: number;
-}
+import { SaleType } from "../enums/SaleType";
+import { PaymentMethod } from "../enums/PaymentMethod";
+import { CheckoutItemDTO } from "./CheckoutItemDTO";
 
 export interface CheckoutRequestDTO {
   items: CheckoutItemDTO[];
