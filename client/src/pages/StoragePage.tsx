@@ -37,7 +37,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
   const { token, user } = useAuth();
   const navigate = useNavigate();
 
-  // State management
   const [activeTab, setActiveTab] = useState<TabType>("warehouses");
   const [warehouses, setWarehouses] = useState<WarehouseDTO[]>([]);
   const [packages, setPackages] = useState<PackageDTO[]>([]);
@@ -51,13 +50,11 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  // Modals state
   const [selectedWarehouse, setSelectedWarehouse] = useState<WarehouseDTO | null>(null);
   const [selectedPackage, setSelectedPackage] = useState<PackageDTO | null>(null);
   const [editingWarehouse, setEditingWarehouse] = useState<WarehouseDTO | null>(null);
   const [editingPackage, setEditingPackage] = useState<PackageDTO | null>(null);
 
-  // Create forms state
   const [showCreateWarehouse, setShowCreateWarehouse] = useState(false);
   const [showCreatePackage, setShowCreatePackage] = useState(false);
   const [newWarehouseData, setNewWarehouseData] = useState<CreateWarehouseDTO>({
@@ -155,7 +152,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
     }
   };
 
-  // Initial load
   useEffect(() => {
     if (token) {
       fetchProcessingBatches();
@@ -174,7 +170,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
     }
   }, [activeTab, token]);
 
-  // Warehouse operations
   const handleCreateWarehouse = async () => {
     if (!token) return;
     try {
@@ -236,7 +231,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
     }
   };
 
-  // Package operations
   const handleCreatePackage = async () => {
     if (!token) return;
     try {
@@ -307,7 +301,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
     }
   };
 
-  // Send packages operation
   const handleSendPackages = async (brojAmbalaza: number) => {
     if (!token) return;
     try {
@@ -328,7 +321,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
 
   return (
     <div style={{ minHeight: "100vh", padding: "30px" }}>
-      {/* Header */}
       <div
         style={{
           display: "flex",
@@ -348,7 +340,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
         </button>
       </div>
 
-      {/* Notifications */}
       {error && (
         <div
           className="card"
@@ -387,7 +378,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
         </div>
       )}
 
-      {/* Tabs */}
       <div style={{ display: "flex", gap: "10px", marginBottom: "20px" }}>
         <button
           onClick={() => setActiveTab("warehouses")}
@@ -414,9 +404,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
         </button>
       </div>
 
-      {/* Tab Content */}
       <div className="card">
-        {/* WAREHOUSES TAB */}
         {activeTab === "warehouses" && (
           <div>
             {(user?.role === "SALES_MANAGER" || user?.role === "ADMIN") && (
@@ -447,7 +435,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
           </div>
         )}
 
-        {/* PACKAGES TAB */}
         {activeTab === "packages" && (
           <div>
             {(user?.role === "SALES_MANAGER" || user?.role === "ADMIN") && (
@@ -477,7 +464,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
           </div>
         )}
 
-        {/* SEND TAB */}
         {activeTab === "send" && (
           <div style={{ padding: "20px" }}>
             <div
@@ -511,7 +497,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
         )}
       </div>
 
-      {/* MODALS - View Warehouse Details */}
       {selectedWarehouse && (
         <div
           style={{
@@ -589,7 +574,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
         </div>
       )}
 
-      {/* MODALS - View Package Details */}
       {selectedPackage && (
         <div
           style={{
@@ -717,7 +701,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
         </div>
       )}
 
-      {/* CREATE WAREHOUSE MODAL */}
       {showCreateWarehouse && (
         <div
           style={{
@@ -873,7 +856,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
         </div>
       )}
 
-      {/* EDIT WAREHOUSE MODAL */}
       {editingWarehouse && (
         <div
           style={{
@@ -1027,7 +1009,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
         </div>
       )}
 
-      {/* CREATE PACKAGE MODAL */}
       {showCreatePackage && (
         <div
           style={{
@@ -1125,7 +1106,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                 />
               </div>
 
-              {/* SKLADIŠTE - SA VALIDACIJOM */}
               <div style={{ marginBottom: "15px" }}>
                 <label
                   style={{
@@ -1173,7 +1153,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                   })}
                 </select>
                 
-                {/* Warning ako je izabrano puno skladište */}
                 {newPackageData.skladisteId > 0 && 
                  getWarehouseAvailableCapacity(newPackageData.skladisteId) <= 0 && (
                   <div
@@ -1193,7 +1172,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                 )}
               </div>
 
-              {/* BATCH-EVI PRERADE */}
               <div style={{ marginBottom: "15px" }}>
                 <label
                   style={{
@@ -1272,7 +1250,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                 )}
               </div>
 
-              {/* INFO - Automatski status */}
               <div
                 className="card"
                 style={{
@@ -1332,7 +1309,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
         </div>
       )}
 
-      {/* EDIT PACKAGE MODAL */}
       {editingPackage && (
         <div
           style={{
@@ -1428,7 +1404,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                 />
               </div>
 
-              {/* SKLADIŠTE - SA VALIDACIJOM */}
               <div style={{ marginBottom: "15px" }}>
                 <label
                   style={{
@@ -1479,7 +1454,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                   })}
                 </select>
                 
-                {/* Warning ako se prebacuje u puno skladište */}
                 {(() => {
                   const originalPackage = packages.find(p => p.id === editingPackage.id);
                   const isChangingWarehouse = originalPackage && editingPackage.skladisteId !== originalPackage.skladisteId;
@@ -1504,7 +1478,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                 })()}
               </div>
 
-              {/* BATCH-EVI PRERADE */}
               <div style={{ marginBottom: "15px" }}>
                 <label
                   style={{

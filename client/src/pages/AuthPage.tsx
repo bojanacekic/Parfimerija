@@ -33,7 +33,6 @@ export const AuthPage: React.FC<AuthPageProps> = ({ authAPI }) => {
         </div>
 
         <div className="window-content" style={{ padding: 0 }}>
-          {/* Tabs */}
           <div className="flex" style={{ borderBottom: "1px solid var(--win11-divider)" }}>
             <button
               className={`flex-1 ${activeTab === "login" ? "btn-accent" : "btn-ghost"}`}
@@ -63,7 +62,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ authAPI }) => {
             </button>
           </div>
 
-          {/* Content */}
+
           <div style={{ padding: "24px" }}>
             {activeTab === "login" ? (
               <LoginForm authAPI={authAPI} />

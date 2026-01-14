@@ -88,7 +88,7 @@ export const ProductionPage: React.FC<{
       <h2>Proizvodnja</h2>
 
       <div className="card" style={{ marginBottom: 16 }}>
-        <h3>Akcije</h3>
+        <h3>Unesite željene podatke:</h3>
 
         <div className="flex gap-2" style={{ marginTop: 12 }}>
           <input
@@ -143,9 +143,9 @@ export const ProductionPage: React.FC<{
               <tr>
                 <th style={{ textAlign: "left", padding: 8 }}>ID</th>
                 <th style={{ textAlign: "left", padding: 8 }}>Tip</th>
-                <th style={{ textAlign: "left", padding: 8 }}>Oil</th>
+                <th style={{ textAlign: "left", padding: 8 }}>Ulje</th>
                 <th style={{ textAlign: "left", padding: 8 }}>Status</th>
-                <th style={{ textAlign: "left", padding: 8 }}>Created</th>
+                <th style={{ textAlign: "left", padding: 8 }}>Vreme proizvodnje</th>
               </tr>
             </thead>
             <tbody>

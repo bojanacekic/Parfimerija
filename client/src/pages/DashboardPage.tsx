@@ -17,7 +17,6 @@ export const DashboardPage: React.FC = () => {
 
   return (
     <div style={{ padding: "40px" }}>
-      {/* HEADER */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <h1>Dobrodošli, {user?.username}!</h1>
 
@@ -31,14 +30,12 @@ export const DashboardPage: React.FC = () => {
       </div>
 
       <div style={{ marginTop: "30px" }}>
-        {/* PROFIL */}
         <div className="card" style={{ padding: "24px", marginBottom: "20px" }}>
           <h3>Profil</h3>
           <p style={{ marginTop: "5px" }}>Username: {user?.username}</p>
           <p style={{ marginTop: "5px" }}>Uloga: {user?.role}</p>
         </div>
 
-        {/* PROIZVODNJA */}
         {canAccessProduction && (
           <div className="card" style={{ padding: "24px", marginBottom: "20px" }}>
             <h3>Proizvodnja</h3>
@@ -56,7 +53,6 @@ export const DashboardPage: React.FC = () => {
           </div>
         )}
 
-        {/* PRERADA / PROCESSING */}
         {canAccessProduction && (
           <div className="card" style={{ padding: "24px", marginBottom: "20px" }}>
             <h3>Prerada parfema</h3>
@@ -73,7 +69,6 @@ export const DashboardPage: React.FC = () => {
             </Link>
           </div>
         )}
-        {/* SKLADIŠTENJE */}
         {canAccessProduction && (
           <div className="card" style={{ padding: "24px", marginBottom: "20px" }}>
             <h3>Skladištenje</h3>
@@ -91,7 +86,6 @@ export const DashboardPage: React.FC = () => {
           </div>
         )}
 
-        {/* PRODAJA */}
         {(user?.role === "SELLER" || user?.role === "SALES_MANAGER") && (
           <div className="card" style={{ padding: "24px", marginBottom: "20px" }}>
             <h3>Prodaja</h3>
@@ -110,41 +104,40 @@ export const DashboardPage: React.FC = () => {
         )}
 
         {user?.role === "ADMIN" && (
-        <div className="card" style={{ padding: "24px", marginBottom: "20px" }}>
-          <h3>Analiza prodaje</h3>
-          <p style={{ marginTop: "8px" }}>
-            Pregled summary statistika, trend prodaje, top 10 parfema i izvoz izveštaja u PDF.
-          </p>
+          <div className="card" style={{ padding: "24px", marginBottom: "20px" }}>
+            <h3>Analiza prodaje</h3>
+            <p style={{ marginTop: "8px" }}>
+              Pregled summary statistika, trend prodaje, top 10 parfema i izvoz izveštaja u PDF.
+            </p>
 
-          <Link
-            to="/analytics"
-            className="btn btn-accent"
-            style={{ marginTop: "15px", display: "inline-block" }}
-          >
-            Otvori analitiku
-          </Link>
-        </div>
-      )}
+            <Link
+              to="/analytics"
+              className="btn btn-accent"
+              style={{ marginTop: "15px", display: "inline-block" }}
+            >
+              Otvori analitiku
+            </Link>
+          </div>
+        )}
 
-      {user?.role === "ADMIN" && (
-  <div className="card" style={{ padding: "24px", marginBottom: "20px" }}>
-    <h3>Analiza performansi</h3>
-    <p style={{ marginTop: "8px" }}>
-      Pokretanje simulacija logističkih algoritama, pregled efikasnosti i izvoz
-      izveštaja o performansama u PDF.
-    </p>
+        {user?.role === "ADMIN" && (
+          <div className="card" style={{ padding: "24px", marginBottom: "20px" }}>
+            <h3>Analiza performansi</h3>
+            <p style={{ marginTop: "8px" }}>
+              Pokretanje simulacija logističkih algoritama, pregled efikasnosti i izvoz
+              izveštaja o performansama u PDF.
+            </p>
 
-    <Link
-      to="/performance"
-      className="btn btn-accent"
-      style={{ marginTop: "15px", display: "inline-block" }}
-    >
-      Otvori analizu performansi
-    </Link>
-  </div>
-)}
+            <Link
+              to="/performance"
+              className="btn btn-accent"
+              style={{ marginTop: "15px", display: "inline-block" }}
+            >
+              Otvori analizu performansi
+            </Link>
+          </div>
+        )}
 
-        {/* ADMIN PANEL */}
         {user?.role === "ADMIN" && (
           <div className="card" style={{ padding: "24px" }}>
             <h3>Admin panel</h3>

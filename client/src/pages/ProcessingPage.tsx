@@ -20,7 +20,7 @@ export const ProcessingPage: React.FC<Props> = ({
   const navigate = useNavigate();
   const { token, user } = useAuth();
 
-  const [perfumeType, setPerfumeType] = useState("Lavender");
+  const [perfumeType, setPerfumeType] = useState("Lavanda");
   const [bottleCount, setBottleCount] = useState(1);
   const [bottleVolumeMl, setBottleVolumeMl] = useState<150 | 250>(150);
 
@@ -107,13 +107,13 @@ export const ProcessingPage: React.FC<Props> = ({
       <h2>Prerada parfema</h2>
 
       <div className="card" style={{ marginBottom: 16 }}>
-        <h3>Pokretanje prerade</h3>
+        <h3>Upisite sta želite da preradite:</h3>
 
         <div className="flex gap-2" style={{ marginTop: 12 }}>
           <input
             value={perfumeType}
             onChange={e => setPerfumeType(e.target.value)}
-            placeholder="Tip parfema (npr Lavender)"
+            placeholder="Tip parfema (npr Lavanda)"
             style={{
               padding: "10px 12px",
               fontSize: 15,

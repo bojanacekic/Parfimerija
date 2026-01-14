@@ -97,10 +97,9 @@ export const SalesPage: React.FC<Props> = ({ salesAPI }) => {
       const result = await salesAPI.checkout(token, payload as any);
       console.log("[SalesPage] Checkout result:", result);
       
-      setCart([]); // isprazni korpu nakon uspjeha
+      setCart([]); 
       alert(`Kupovina uspešna!\nRačun: ${result.receipt?.brojRacuna || 'N/A'}\nIznos: ${result.receipt?.iznosZaNaplatu || totalPrice} RSD`);
-      
-      // Refresh katalog nakon kupovine
+
       const data = await salesAPI.getCatalog(token);
       setCatalog(data);
     } catch (e) {
