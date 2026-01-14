@@ -56,6 +56,10 @@ export const ProcessingPage: React.FC<Props> = ({
     );
   }, [logs]);
 
+  const translateProcessingLog = (text: string) => {
+    return text.replace("[PROCESSING]", "[PRERADA]");
+  }
+
   const onStartProcessing = async () => {
     if (!token) {
       setError("Niste ulogovani!");
@@ -225,7 +229,7 @@ export const ProcessingPage: React.FC<Props> = ({
                   {String(l.createdAt)} • {l.type}
                 </div>
                 <div style={{ whiteSpace: "pre-line" }}>
-                  {l.description}
+                  {translateProcessingLog(l.description ?? "")}
                 </div>
               </div>
             ))

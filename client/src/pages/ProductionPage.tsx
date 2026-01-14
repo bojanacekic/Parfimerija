@@ -52,6 +52,15 @@ export const ProductionPage: React.FC<{
     }
   };
 
+  const translateProductionLog = (text: string) =>{
+    return text.replace("[PRODUCTION]", "[PROIZVODNJA]");
+  }
+
+  const plantStatusSR: Record<string, string>={
+    PLANTED: "ZASADJENA",
+    HARVESTED: "UBRANA",
+  }
+
   useEffect(() => {
     refresh();
   }, [token]);
@@ -154,7 +163,7 @@ export const ProductionPage: React.FC<{
                   <td style={{ padding: 8 }}>{p.id}</td>
                   <td style={{ padding: 8 }}>{p.plantType}</td>
                   <td style={{ padding: 8 }}>{p.oilStrength}</td>
-                  <td style={{ padding: 8 }}>{p.status}</td>
+                  <td style={{ padding: 8 }}>{plantStatusSR[p.status] ?? p.status}</td>
                   <td style={{ padding: 8 }}>{String(p.createdAt)}</td>
                 </tr>
               ))}
@@ -175,7 +184,7 @@ export const ProductionPage: React.FC<{
               <div style={{ fontSize: 12, opacity: 0.8 }}>
                 {String(l.createdAt)} • {l.type}
               </div>
-              <div>{l.description}</div>
+              <div>{translateProductionLog(l.description ?? "" )}</div>
             </div>
           ))}
         </div>
