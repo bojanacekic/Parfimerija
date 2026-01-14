@@ -8,11 +8,11 @@ export class AuditingService implements IAuditingService{
         try{
             await axios.post(`${this.base}/audit`,{
                 type: level,
-                description: `[PROIZVODNJA] ${message}`,
+                description: `[PRODUCTION] ${message}`,
             });
             return true;
         }catch(e){
-            console.error("[PROIZVODNJA][Audit] Failed:", e);
+            console.error("[PRODUCTION][Audit] Failed:", e);
             return false;
         }
     }
