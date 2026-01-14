@@ -43,7 +43,6 @@ export const DashboardNavbar: React.FC<DashboardNavbarProps> = ({ userAPI }) => 
           <div className="spinner" style={{ width: "20px", height: "20px", borderWidth: "2px" }}></div>
         ) : user ? (
           <>
-            {/* Profile Image */}
             {user.profileImage ? (
               <img
                 src={user.profileImage}
@@ -75,7 +74,6 @@ export const DashboardNavbar: React.FC<DashboardNavbarProps> = ({ userAPI }) => 
               </div>
             )}
 
-            {/* User Info */}
             <div className="flex flex-col" style={{ gap: 0 }}>
               <span style={{ fontSize: "13px", fontWeight: 600, color: "var(--win11-text-primary)" }}>
                 {user.email}
@@ -85,7 +83,6 @@ export const DashboardNavbar: React.FC<DashboardNavbarProps> = ({ userAPI }) => 
               </span>
             </div>
 
-            {/* Logout Button */}
             <button className="btn btn-ghost" onClick={handleLogout} style={{ padding: "8px 16px" }}>
               <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
                 <path d="M6 2v2H3v8h3v2H2V2h4zm4 3l4 3-4 3V9H6V7h4V5z"/>

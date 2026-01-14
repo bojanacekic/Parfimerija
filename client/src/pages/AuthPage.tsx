@@ -45,7 +45,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ authAPI }) => {
               }}
               onClick={() => setActiveTab("login")}
             >
-              Login
+              Prijava
             </button>
             <button
               className={`flex-1 ${activeTab === "register" ? "btn-accent" : "btn-ghost"}`}
@@ -58,7 +58,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ authAPI }) => {
               }}
               onClick={() => setActiveTab("register")}
             >
-              Register
+              Registracija
             </button>
           </div>
 

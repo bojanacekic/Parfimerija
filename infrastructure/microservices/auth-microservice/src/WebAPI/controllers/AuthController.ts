@@ -27,26 +27,22 @@ export class AuthController {
     this.router.post('/auth/login', this.login.bind(this));
     this.router.post('/auth/register', this.register.bind(this));
     
-    // GOOGLE
+  //za gugl
   this.router.get('/auth/oauth/google', this.googleStart.bind(this));
   this.router.get('/auth/oauth/google/callback', this.googleCallback.bind(this));
 
-  // GITHUB (ako si dodao metode)
+  //za git
   this.router.get('/auth/oauth/github', this.githubStart.bind(this));
   this.router.get('/auth/oauth/github/callback', this.githubCallback.bind(this));
   }
 
-  /**
-   * POST /api/v1/auth/login
-   * Authenticates a userData?
-   */
+
   private async login(req: Request, res: Response): Promise<void> {
     try {
       this.logerService.log("Login request received");
 
       const data: LoginUserDTO = req.body as LoginUserDTO;
 
-      // Validate login input
       const validation = validateLoginData(data);
       if (!validation.success) {
         res.status(400).json({ success: false, message: validation.message });
@@ -72,17 +68,13 @@ export class AuthController {
     }
   }
 
-  /**
-   * POST /api/v1/auth/register
-   * Registers a new userData?
-   */
+
   private async register(req: Request, res: Response): Promise<void> {
     try {
       this.logerService.log("Registration request received");
 
       const data: RegistrationUserDTO = req.body as RegistrationUserDTO;
 
-      // Validate registration input
       const validation = validateRegistrationData(data);
       if (!validation.success) {
         res.status(400).json({ success: false, message: validation.message });
@@ -110,9 +102,7 @@ export class AuthController {
 
    
   // GOOGLE OAUTH
- 
-
-  private async googleStart(req: Request, res: Response): Promise<void> {
+   private async googleStart(req: Request, res: Response): Promise<void> {
     const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
 
     url.searchParams.set("client_id", process.env.GOOGLE_CLIENT_ID ?? "");
@@ -180,8 +170,6 @@ export class AuthController {
   }
 
   
-// GITHUB OAUTH
-
 
 private async githubStart(req: Request, res: Response): Promise<void> {
   const state = crypto.randomBytes(16).toString("hex");

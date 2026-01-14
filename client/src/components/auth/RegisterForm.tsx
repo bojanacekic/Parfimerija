@@ -69,7 +69,6 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
       if (response.success) {
         setSuccess(response.message || "Registration successful!");
         
-        // Auto-login if token is provided
         if (response.token) {
           login(response.token);
           setTimeout(() => {
@@ -97,7 +96,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
     reader.onloadend = () =>{
        setFormData((prev) => ({
       ...prev,
-      profileImage: reader.result as string, // BASE64
+      profileImage: reader.result as string, 
     }));
     }
       reader.readAsDataURL(file);
@@ -112,7 +111,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
         htmlFor="firstName"
         style={{ display: "block", marginBottom: "8px", fontSize: "14px", fontWeight: 600 }}
       >
-      First name
+      Ime
       </label>
       <input
          type="text"
@@ -120,7 +119,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
          name="firstName"
          value={formData.firstName}
          onChange={handleChange}
-         placeholder="Enter first name"
+         placeholder="Unesite ime"
          required
          disabled={isLoading}
        />
@@ -131,7 +130,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
         htmlFor="lastName"
         style={{ display: "block", marginBottom: "8px", fontSize: "14px", fontWeight: 600 }}
       >
-        Last name
+        Prezime
       </label>
       <input
         type="text"
@@ -139,7 +138,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
         name="lastName"
         value={formData.lastName}
         onChange={handleChange}
-        placeholder="Enter last name"
+        placeholder="Unesite prezime"
         required
         disabled={isLoading}
       />
@@ -147,7 +146,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
 
       <div>
         <label htmlFor="username" style={{ display: "block", marginBottom: "8px", fontSize: "14px", fontWeight: 600 }}>
-          Username
+          Korisničko ime
         </label>
         <input
           type="text"
@@ -155,7 +154,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
           name="username"
           value={formData.username}
           onChange={handleChange}
-          placeholder="Choose a username"
+          placeholder="Izaberite korisničko ime"
           required
           disabled={isLoading}
         />
@@ -179,7 +178,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
 
       <div>
         <label htmlFor="role" style={{ display: "block", marginBottom: "8px", fontSize: "14px", fontWeight: 600 }}>
-          Role
+          Uloga
         </label>
         <select
           id="role"
@@ -189,15 +188,15 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
           required
           disabled={isLoading}
         >
-          <option value={UserRole.SELLER}>Seller</option>
-          <option value={UserRole.SALES_MANAGER}>Sales Manager</option>
+          <option value={UserRole.SELLER}>Prodavač</option>
+          <option value={UserRole.SALES_MANAGER}>Menadžer prodaje</option>
           <option value={UserRole.ADMIN}>Admin</option>
         </select>
       </div>
 
       <div>
         <label htmlFor="password" style={{ display: "block", marginBottom: "8px", fontSize: "14px", fontWeight: 600 }}>
-          Password
+          Šifra
         </label>
         <input
           type="password"
@@ -205,7 +204,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
           name="password"
           value={formData.password}
           onChange={handleChange}
-          placeholder="Create a password (min 6 characters)"
+          placeholder="Napravite šifru (min 6 karaktera)"
           required
           disabled={isLoading}
         />
@@ -213,7 +212,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
 
       <div>
         <label htmlFor="confirmPassword" style={{ display: "block", marginBottom: "8px", fontSize: "14px", fontWeight: 600 }}>
-          Confirm Password
+          Potvrda šifre
         </label>
         <input
           type="password"
@@ -224,7 +223,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
             setConfirmPassword(e.target.value);
             setError("");
           }}
-          placeholder="Re-enter your password"
+          placeholder="Ponovo unesite vašu šifru"
           required
           disabled={isLoading}
         />
@@ -240,7 +239,8 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
       fontWeight: 600,
     }}
   >
-    Profile Image <span style={{ color: "var(--win11-text-tertiary)", fontWeight: 400 }}>(Optional)</span>
+    Profilna slika 
+    <span style={{ color: "var(--win11-text-tertiary)", fontWeight: 400 }}> (Opcionalno)</span>
   </label>
 
   <input
@@ -320,7 +320,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
             <span>Creating account...</span>
           </div>
         ) : (
-          "Register"
+          "Registracija"
         )}
       </button>
     </form>

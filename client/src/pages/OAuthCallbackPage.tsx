@@ -6,10 +6,9 @@ export function OAuthCallbackPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const { login } = useAuth();
-  const hasProcessed = useRef(false); // ✅ Prevent multiple executions
+  const hasProcessed = useRef(false);
 
   useEffect(() => {
-    // ✅ Guard: Run only once
     if (hasProcessed.current) return;
     hasProcessed.current = true;
 
@@ -18,30 +17,27 @@ export function OAuthCallbackPage() {
     console.log("URL params:", Object.fromEntries(params.entries()));
     
     const token = params.get("token");
-    console.log("Token from URL:", token ? "✅ FOUND" : "❌ MISSING");
+    console.log("Token from URL:", token ? "FOUND" : "MISSING");
 
     if (token) {
       console.log("Token length:", token.length);
       console.log("Token preview:", token.substring(0, 20) + "...");
       
-      // ✅ 1. Sačuvaj token u localStorage
       localStorage.setItem("token", token);
-      console.log("✅ Token saved to localStorage");
+      console.log("Token saved to localStorage");
       
-      // ✅ 2. Pozovi login iz useAuth da se ažurira globalno stanje
       login(token);
-      console.log("✅ login() called - useAuth state should be updated");
+      console.log("login() called - useAuth state should be updated");
       
-      // ✅ 3. Redirect na dashboard
       console.log("Redirecting to /dashboard...");
       navigate("/dashboard", { replace: true });
       
     } else {
-      console.error("❌ No token found in URL");
+      console.error("No token found in URL");
       console.log("Redirecting to login page...");
       navigate("/", { replace: true });
     }
-  }, []); // ✅ Empty dependency array - run once on mount
+  }, []); 
 
   return (
     <div className="overlay">

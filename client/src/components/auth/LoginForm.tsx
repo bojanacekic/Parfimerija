@@ -56,7 +56,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ authAPI }) => {
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div>
         <label htmlFor="username" style={{ display: "block", marginBottom: "8px", fontSize: "14px", fontWeight: 600 }}>
-          Username
+          Korisničko ime:
         </label>
         <input
           type="text"
@@ -64,7 +64,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ authAPI }) => {
           name="username"
           value={formData.username}
           onChange={handleChange}
-          placeholder="Enter your username"
+          placeholder="Unesite vaše korisničko ime"
           required
           disabled={isLoading}
         />
@@ -72,7 +72,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ authAPI }) => {
 
       <div>
         <label htmlFor="password" style={{ display: "block", marginBottom: "8px", fontSize: "14px", fontWeight: 600 }}>
-          Password
+          Šifra:
         </label>
         <input
           type="password"
@@ -80,7 +80,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ authAPI }) => {
           name="password"
           value={formData.password}
           onChange={handleChange}
-          placeholder="Enter your password"
+          placeholder="Unesite vašu šifru"
           required
           disabled={isLoading}
         />
@@ -116,7 +116,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ authAPI }) => {
             <span>Logging in...</span>
           </div>
         ) : (
-          "Login"
+          "Prijava"
         )}
       </button>
       
@@ -136,7 +136,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ authAPI }) => {
               `${import.meta.env.VITE_GATEWAY_URL}/auth/oauth/google`
           }
         >
-          Continue with Google
+          Nastavite sa Google-om
         </button>
 
         <button
@@ -147,7 +147,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ authAPI }) => {
               `${import.meta.env.VITE_GATEWAY_URL}/auth/oauth/github`
           }
         >
-          Continue with GitHub
+          Nastavite sa Github-om
         </button>
       </div>
     </form>

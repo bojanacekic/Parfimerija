@@ -23,9 +23,7 @@ export class AuthService implements IAuthService {
     private auditingService: IAuditingService
   ) {}
 
-  /**
-   * LOCAL login (username + password)
-   */
+
   async login(data: LoginUserDTO): Promise<AuthResponseType> {
     const user = await this.userRepository.findOne({
       where: { username: data.username },
@@ -64,9 +62,6 @@ export class AuthService implements IAuthService {
     };
   }
 
-  /**
-   * LOCAL registration
-   */
   async register(data: RegistrationUserDTO): Promise<AuthResponseType> {
     if (!data.password) {
       await this.auditingService.log(
@@ -119,9 +114,7 @@ export class AuthService implements IAuthService {
     };
   }
 
-  /**
-   * OAuth login/register (Google / GitHub)
-   */
+
   async oauthLogin(data: OAuthUserDTO): Promise<AuthResponseType> {
     let user = await this.userRepository.findOne({
       where: {
@@ -136,7 +129,6 @@ export class AuthService implements IAuthService {
       });
 
       if (user) {
-        // Link existing account
         user.authProvider = data.provider;
         user.providerId = data.providerId;
         if (!user.profileImage && data.profileImage) {

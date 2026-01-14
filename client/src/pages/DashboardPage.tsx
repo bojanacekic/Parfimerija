@@ -32,7 +32,7 @@ export const DashboardPage: React.FC = () => {
       <div style={{ marginTop: "30px" }}>
         <div className="card" style={{ padding: "24px", marginBottom: "20px" }}>
           <h3>Profil</h3>
-          <p style={{ marginTop: "5px" }}>Username: {user?.username}</p>
+          <p style={{ marginTop: "5px" }}>Korisničko ime: {user?.username}</p>
           <p style={{ marginTop: "5px" }}>Uloga: {user?.role}</p>
         </div>
 
