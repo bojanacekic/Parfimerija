@@ -146,17 +146,17 @@ async checkout(
         const savedReceipt = await receiptRepo.save(receipt);
 
         const items = analyticsItems.map((item) => {
-          const receiptItem = new SalesReceiptItem();
-          receiptItem.receiptId = savedReceipt.id;
-          receiptItem.perfumeId = item.perfumeId;
-          receiptItem.perfumeName = item.perfumeName;
-          receiptItem.quantity = item.quantity;
-          receiptItem.unitPrice = item.unitPrice;
-          receiptItem.lineTotal = item.lineTotal;
-          return receiptItem;
-        });
+  const receiptItem = new SalesReceiptItem();
+  receiptItem.receipt = savedReceipt;
+  receiptItem.perfumeId = item.perfumeId;
+  receiptItem.perfumeName = item.perfumeName;
+  receiptItem.quantity = item.quantity;
+  receiptItem.unitPrice = item.unitPrice;
+  receiptItem.lineTotal = item.lineTotal;
+  return receiptItem;
+});
 
-        await itemRepo.save(items);
+await itemRepo.save(items);
 
         console.log(`[SalesService] Local receipt saved with ID: ${savedReceipt.id}`);
       } catch (err) {
