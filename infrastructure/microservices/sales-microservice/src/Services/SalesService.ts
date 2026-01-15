@@ -9,6 +9,9 @@ import { IStorageClient } from "../Domain/services/IStorageClient";
 import { IAnalyticsClient } from "../Domain/services/IAnalyticsClient";
 import { ICatalogService } from "../Domain/services/ICatalogService";
 import { IProcessingClient } from "../Domain/services/IProcessingClient";
+import { Db } from "../Database/DbConnectionPool";
+import { SalesReceipt } from "../Domain/models/SalesReceipt";
+import { SalesReceiptItem } from "../Domain/models/SalesReceiptItem";
 
 export class SalesService implements ISalesService {
   constructor(
@@ -115,6 +118,8 @@ async checkout(
       };
     });
 
+    const ukupanIznos = analyticsItems.reduce((sum, item) => sum + item.lineTotal, 0);
+
     const receiptRequest: CreateReceiptRequestDTO = {
       brojRacuna: brojRacuna,
       tipProdaje: dto.tipProdaje,
@@ -122,6 +127,46 @@ async checkout(
       items: analyticsItems,
       prodavac: userRole,
     };
+
+    
+    if (Db.isInitialized) {
+      try {
+        const receiptRepo = Db.getRepository(SalesReceipt);
+        const itemRepo = Db.getRepository(SalesReceiptItem);
+
+        const receipt = new SalesReceipt();
+        receipt.brojRacuna = brojRacuna;
+        receipt.tipProdaje = dto.tipProdaje;
+        receipt.nacinPlacanja = dto.nacinPlacanja;
+        
+        receipt.ukupanIznos = ukupanIznos;
+        receipt.brojStavki = analyticsItems.length;
+        receipt.syncedWithAnalytics = false;
+
+        const savedReceipt = await receiptRepo.save(receipt);
+
+        const items = analyticsItems.map((item) => {
+          const receiptItem = new SalesReceiptItem();
+          receiptItem.receiptId = savedReceipt.id;
+          receiptItem.perfumeId = item.perfumeId;
+          receiptItem.perfumeName = item.perfumeName;
+          receiptItem.quantity = item.quantity;
+          receiptItem.unitPrice = item.unitPrice;
+          receiptItem.lineTotal = item.lineTotal;
+          return receiptItem;
+        });
+
+        await itemRepo.save(items);
+
+        console.log(`[SalesService] Local receipt saved with ID: ${savedReceipt.id}`);
+      } catch (err) {
+        console.error("[SalesService] Failed to save local receipt:", err);
+        await this.auditing.log(
+          AuditLogType.WARNING,
+          `[Sales] Failed to save local receipt: ${err instanceof Error ? err.message : "Unknown error"}`
+        );
+      }
+    }
 
     console.log("[SalesService] Sending receipt to Analytics:", JSON.stringify(receiptRequest, null, 2));
 
@@ -137,9 +182,25 @@ async checkout(
     if (!receipt) {
       await this.auditing.log(
         AuditLogType.WARNING,
-        `[Sales] Analytics unavailable – checkout completed without receipt. Error: ${analyticsRes.message}`
+        `[Sales] Analytics unavailable – checkout completed with local receipt only. Error: ${analyticsRes.message}`
       );
     } else {
+      
+      if (Db.isInitialized) {
+        try {
+          const receiptRepo = Db.getRepository(SalesReceipt);
+          const localReceipt = await receiptRepo.findOne({ where: { brojRacuna } });
+          
+          if (localReceipt) {
+            localReceipt.syncedWithAnalytics = true;
+            localReceipt.analyticsReceiptId = receipt.id;
+            await receiptRepo.save(localReceipt);
+          }
+        } catch (err) {
+          console.error("[SalesService] Failed to update sync status:", err);
+        }
+      }
+
       await this.auditing.log(
         AuditLogType.INFO,
         `[Sales] Checkout completed successfully. Receipt: ${brojRacuna}`
@@ -159,16 +220,81 @@ async checkout(
   }
 
   async getAllReceipts(): Promise<FiscalReceiptDTO[]> {
+    
     const result = await this.analyticsClient.getAllReceipts();
-    if (!result.success || !result.data) return [];
-    return result.data;
+    if (result.success && result.data) {
+      return result.data;
+    }
+
+    
+    if (Db.isInitialized) {
+      try {
+        const receipts = await Db.getRepository(SalesReceipt).find({
+          relations: ["items"],
+          order: { createdAt: "DESC" },
+        });
+
+        return receipts.map(this.toFiscalReceiptDTO);
+      } catch (err) {
+        console.error("[SalesService] Failed to fetch local receipts:", err);
+      }
+    }
+
+    return [];
   }
 
   async getReceiptById(
     id: number
   ): Promise<FiscalReceiptDTO | null> {
+    
     const result = await this.analyticsClient.getReceiptById(id);
-    if (!result.success || !result.data) return null;
-    return result.data;
+    if (result.success && result.data) {
+      return result.data;
+    }
+
+    
+    if (Db.isInitialized) {
+      try {
+        const receipt = await Db.getRepository(SalesReceipt).findOne({
+          where: { id },
+          relations: ["items"],
+        });
+
+        if (receipt) {
+          return this.toFiscalReceiptDTO(receipt);
+        }
+      } catch (err) {
+        console.error("[SalesService] Failed to fetch local receipt:", err);
+      }
+    }
+
+    return null;
   }
+
+  private toFiscalReceiptDTO(receipt: SalesReceipt): FiscalReceiptDTO {
+  const ukupnoStavki = receipt.items.length;
+  const ukupnaKolicina = receipt.items.reduce(
+    (sum, item) => sum + item.quantity,
+    0
+  );
+
+  return {
+    id: receipt.id,
+    brojRacuna: receipt.brojRacuna,
+    tipProdaje: receipt.tipProdaje as "MALOPRODAJA" | "VELEPRODAJA",
+    nacinPlacanja: receipt.nacinPlacanja as "GOTOVINA" | "UPLATA" | "KARTICA",
+    
+    iznosZaNaplatu: receipt.ukupanIznos,
+    ukupnoStavki,
+    ukupnaKolicina,
+    createdAt: receipt.createdAt.toISOString(),
+    items: receipt.items.map((item) => ({
+      perfumeId: item.perfumeId,
+      perfumeName: item.perfumeName,
+      quantity: item.quantity,
+      unitPrice: item.unitPrice,
+      lineTotal: item.lineTotal,
+    })),
+  };
+}
 }

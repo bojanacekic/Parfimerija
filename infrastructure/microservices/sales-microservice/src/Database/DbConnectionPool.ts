@@ -1,8 +1,10 @@
 import "reflect-metadata";
 import { DataSource } from "typeorm";
 import dotenv from "dotenv";
-import { Warehouse } from "../Domain/models/Warehouse";
-import { Package } from "../Domain/models/Package";
+
+import { SalesReceiptItem } from "../Domain/models/SalesReceiptItem";
+import { SalesReceipt } from "../Domain/models/SalesReceipt";
+import { CachedCatalogItem } from "../Domain/models/CachedCatalogItem";
 
 dotenv.config();
 
@@ -16,5 +18,5 @@ export const Db = new DataSource({
     ssl: { rejectUnauthorized: false },
     synchronize: true,
     logging: false,
-    entities: [Warehouse, Package],
+    entities: [CachedCatalogItem,SalesReceipt, SalesReceiptItem],
 });

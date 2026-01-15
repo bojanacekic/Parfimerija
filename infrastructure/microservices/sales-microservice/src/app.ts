@@ -10,6 +10,7 @@ import { StorageClient } from "./Services/StorageClient";
 import { ProcessingClient } from "./Services/ProccessingClient";
 import { AnalyticsClient } from "./Services/AnalyticsClient";
 import { AuditingService } from "./Services/AuditingService";
+import { initialize_database } from "./Database/InitializeConnection";
 
 dotenv.config();
 
@@ -25,6 +26,7 @@ export async function setupApp() {
   try {
     console.log("\x1b[33m[SalesService]\x1b[0m Starting app setup...");
 
+    await initialize_database();
     const storageBaseUrl = process.env.STORAGE_SERVICE_URL ?? "http://localhost:3006/api/v1";
     const processingBaseUrl = process.env.PROCESSING_SERVICE_URL ?? "http://localhost:3003/api/v1";
     const analyticsBaseUrl = process.env.ANALYTICS_SERVICE_URL ?? "http://localhost:3008/api/v1";
