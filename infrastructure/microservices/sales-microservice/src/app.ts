@@ -47,6 +47,7 @@ export async function setupApp() {
       storageClient,
       analyticsClient,
       catalogService,
+      processingClient,
       auditingService
     );
 

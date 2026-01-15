@@ -11,6 +11,9 @@ export class ProcessedBatch {
   @Column({ type: "int" })
   bottleCount!: number;
 
+  @Column({ type:"int",default: 0 })  
+  soldCount!: number;
+
   @Column({ type: "int" })
   bottleVolumeMl!: number;
 

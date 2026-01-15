@@ -9,7 +9,6 @@ import { useNavigate } from "react-router-dom";
 
 type Props = {
   salesAPI: ISalesAPI;
-  
 };
 
 export const SalesPage: React.FC<Props> = ({ salesAPI }) => {
@@ -37,7 +36,7 @@ export const SalesPage: React.FC<Props> = ({ salesAPI }) => {
         setCatalog(data);
       } catch (err) {
         console.error("[SalesPage] Error loading catalog:", err);
-        setError( "Greška pri učitavanju kataloga");
+        setError("Greška pri učitavanju kataloga");
       } finally {
         setLoading(false);
       }
@@ -84,54 +83,42 @@ export const SalesPage: React.FC<Props> = ({ salesAPI }) => {
   }, 0);
 
   const handleCheckout = async (
-  tipProdaje: "MALOPRODAJA" | "VELEPRODAJA",
-  nacinPlacanja: "GOTOVINA" | "UPLATA" | "KARTICA"
-) => {
-  if (!token) return;
+    tipProdaje: "MALOPRODAJA" | "VELEPRODAJA",
+    nacinPlacanja: "GOTOVINA" | "UPLATA" | "KARTICA"
+  ) => {
+    if (!token) return;
 
-  const payload = {
-    items: cart,
-    tipProdaje,
-    nacinPlacanja,
+    const payload = {
+      items: cart,
+      tipProdaje,
+      nacinPlacanja,
+    };
+
+    try {
+      console.log("[SalesPage] Checkout payload:", payload);
+
+      const result = await salesAPI.checkout(token, payload);
+      console.log("[SalesPage] Checkout result:", result);
+
+      // Očisti korpu
+      setCart([]);
+
+      alert(
+        `Kupovina uspešna!\nRačun: ${result.receipt?.brojRacuna || "N/A"}\nIznos: ${
+          result.receipt?.iznosZaNaplatu || totalPrice
+        } RSD`
+      );
+
+      
+      const freshCatalog = await salesAPI.getCatalog(token);
+      console.log("[SalesPage] Fresh catalog after checkout:", freshCatalog);
+      setCatalog(freshCatalog);
+
+    } catch (e) {
+      console.error("[SalesPage] Checkout error:", e);
+      alert("Greška pri checkout-u");
+    }
   };
-
-  try {
-    console.log("[SalesPage] Checkout payload:", payload);
-
-    const result = await salesAPI.checkout(token, payload);
-    console.log("[SalesPage] Checkout result:", result);
-
-    
-    setCatalog(prev =>
-      prev.map(p => {
-        const soldQty = cart.find(i => i.parfemId === p.id)?.kolicina ?? 0;
-        return soldQty > 0
-          ? { ...p, dostupno: Math.max(0, p.dostupno - soldQty) }
-          : p;
-      })
-    );
-
-    
-    setCart([]);
-
-    alert(
-      `Kupovina uspešna!\nRačun: ${result.receipt?.brojRacuna || "N/A"}\nIznos: ${
-        result.receipt?.iznosZaNaplatu || totalPrice
-      } RSD`
-    );
-
-   
-    //const fresh = await salesAPI.getCatalog(token);
-    //console.log(
-      //"[SalesPage] Catalog after checkout:",
-      //fresh.map(x => ({ id: x.id, dostupno: x.dostupno }))
-    //);
-    //setCatalog(fresh);
-  } catch (e) {
-    console.error("[SalesPage] Checkout error:", e);
-    alert("Greška pri checkout-u");
-  }
-};
 
   return (
     <div style={{ padding: 30 }}>

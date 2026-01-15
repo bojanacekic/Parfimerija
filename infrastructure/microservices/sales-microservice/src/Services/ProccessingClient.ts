@@ -57,7 +57,49 @@ export class ProcessingClient implements IProcessingClient {
       };
     }
   }
+  async registerSale(
+    perfumeId: number,
+    quantity: number
+  ): Promise<ProcessingClientResponse<void>> {
+    try {
+      const res = await fetch(
+        `${this.baseUrl}/processing/perfumes/${perfumeId}/sell`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ quantity }),
+        }
+      );
 
+      if (!res.ok) {
+        const msg = await this.parseErrorMessage(
+          res,
+          "Failed to register sale"
+        );
+
+        return {
+          success: false,
+          message: msg,
+        };
+      }
+
+      return {
+        success: true,
+      };
+    } catch (error) {
+      console.error("[ProcessingClient] Error registering sale:", error);
+
+      return {
+        success: false,
+        message:
+          error instanceof Error
+            ? error.message
+            : "Greška pri registraciji prodaje",
+      };
+    }
+  }
   async getPerfumeById(
     id: number
   ): Promise<ProcessingClientResponse<PerfumeDTO>> {

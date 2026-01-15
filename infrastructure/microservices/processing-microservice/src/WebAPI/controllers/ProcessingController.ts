@@ -10,6 +10,7 @@ export class ProcessingController {
     this.router.get("/batches/:id", this.getById);
     this.router.post("/start", this.start);
     this.router.get("/perfumes", this.getCatalog);
+    this.router.post("/perfumes/:id/sell", this.registerSale);
   }
 
   private getAll = async (_: Request, res: Response) => {
@@ -48,6 +49,23 @@ export class ProcessingController {
     }
   };
 
+  private registerSale = async (req: Request, res: Response) => {
+    try {
+      const perfumeId = Number(req.params.id);
+      const { quantity } = req.body;
+
+      if (!quantity || quantity <= 0) {
+        return res.status(400).json({ message: "Invalid quantity" });
+      }
+
+      await this.service.registerSale(perfumeId, quantity);
+      res.status(200).json({ success: true });
+    } catch (e) {
+      const message = e instanceof Error ? e.message : "Failed to register sale";
+      res.status(400).json({ message });
+    }
+  };
+  
   getRouter() {
     return this.router;
   }
