@@ -15,6 +15,13 @@ export const DashboardPage: React.FC = () => {
     user?.role === "SELLER" ||
     user?.role === "SALES_MANAGER";
 
+  const roleSrpski: Record<string, string> = {
+    ADMIN: "ADMINISTRATOR",
+    SALES_MANAGER: "MENADŽER PRODAJE",
+    SELLER: "PRODAVAC",
+  
+  }
+
   return (
     <div style={{ padding: "40px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -33,7 +40,7 @@ export const DashboardPage: React.FC = () => {
         <div className="card" style={{ padding: "24px", marginBottom: "20px" }}>
           <h3>Profil</h3>
           <p style={{ marginTop: "5px" }}>Korisničko ime: {user?.username}</p>
-          <p style={{ marginTop: "5px" }}>Uloga: {user?.role}</p>
+          <p style={{ marginTop: "5px" }}>Uloga: {user?.role ? roleSrpski[user.role] ?? user.role : "-"}</p>
         </div>
 
         {canAccessProduction && (
@@ -73,7 +80,7 @@ export const DashboardPage: React.FC = () => {
           <div className="card" style={{ padding: "24px", marginBottom: "20px" }}>
             <h3>Skladištenje</h3>
             <p style={{ marginTop: "8px" }}>
-              Upravljanje skladištima, ambalažama i slanje paketa (role-based).
+              Upravljanje skladištima, ambalažama i slanje paketa.
             </p>
 
             <Link
