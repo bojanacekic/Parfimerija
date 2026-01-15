@@ -5,8 +5,6 @@ import { IAuditAPI } from "../api/audit/IAuditAPI";
 import { useNavigate } from "react-router-dom";
 import { AuditLogDTO } from "../models/audit/AuditLogDTO";
 
-
-
 type ProductionPlant = {
   id: number;
   plantType: string;
@@ -14,8 +12,6 @@ type ProductionPlant = {
   status: string;
   createdAt: string | Date;
 };
-
-
 
 export const ProductionPage: React.FC<{
   productionAPI: IProductionAPI;
@@ -83,20 +79,6 @@ export const ProductionPage: React.FC<{
     await refresh();
   };
 
-  const onBalance = async() =>{
-    if(!token) return;
-
-    await productionAPI.balance(
-      token,
-      balanceType,
-      processedOil
-    );
-
-    setBalanceType("");
-    setProcessedOil(0);
-    await refresh();
-  };
-
   const onAdjustOil = async () => {
   if (!token) return;
   if (!adjustPlantId) return;
@@ -149,6 +131,7 @@ export const ProductionPage: React.FC<{
             Zasadi
           </button>
         </div>
+        
         <div className="flex gap-2" style={{ marginTop: 12 }}>  
 </div>
 <div className="flex gap-2" style={{ marginTop: 12 }}>
