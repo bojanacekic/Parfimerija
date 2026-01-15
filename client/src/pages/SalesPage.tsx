@@ -83,30 +83,55 @@ export const SalesPage: React.FC<Props> = ({ salesAPI }) => {
     return sum + perfume.cena * item.kolicina;
   }, 0);
 
-  const handleCheckout = async (tipProdaje: "MALOPRODAJA" | "VELEPRODAJA", nacinPlacanja: "GOTOVINA" | "UPLATA" | "KARTICA") => {
-    if (!token) return;
+  const handleCheckout = async (
+  tipProdaje: "MALOPRODAJA" | "VELEPRODAJA",
+  nacinPlacanja: "GOTOVINA" | "UPLATA" | "KARTICA"
+) => {
+  if (!token) return;
 
-    const payload = {
-      items: cart,
-      tipProdaje,
-      nacinPlacanja,
-    };
-
-    try {
-      console.log("[SalesPage] Checkout payload:", payload);
-      const result = await salesAPI.checkout(token, payload as any);
-      console.log("[SalesPage] Checkout result:", result);
-      
-      setCart([]); 
-      alert(`Kupovina uspešna!\nRačun: ${result.receipt?.brojRacuna || 'N/A'}\nIznos: ${result.receipt?.iznosZaNaplatu || totalPrice} RSD`);
-
-      const data = await salesAPI.getCatalog(token);
-      setCatalog(data);
-    } catch (e) {
-      console.error("[SalesPage] Checkout error:", e);
-      alert("Greška pri checkout-u");
-    }
+  const payload = {
+    items: cart,
+    tipProdaje,
+    nacinPlacanja,
   };
+
+  try {
+    console.log("[SalesPage] Checkout payload:", payload);
+
+    const result = await salesAPI.checkout(token, payload as any);
+    console.log("[SalesPage] Checkout result:", result);
+
+    
+    setCatalog(prev =>
+      prev.map(p => {
+        const soldQty = cart.find(i => i.parfemId === p.id)?.kolicina ?? 0;
+        return soldQty > 0
+          ? { ...p, dostupno: Math.max(0, p.dostupno - soldQty) }
+          : p;
+      })
+    );
+
+    
+    setCart([]);
+
+    alert(
+      `Kupovina uspešna!\nRačun: ${result.receipt?.brojRacuna || "N/A"}\nIznos: ${
+        result.receipt?.iznosZaNaplatu || totalPrice
+      } RSD`
+    );
+
+   
+    //const fresh = await salesAPI.getCatalog(token);
+    //console.log(
+      //"[SalesPage] Catalog after checkout:",
+      //fresh.map(x => ({ id: x.id, dostupno: x.dostupno }))
+    //);
+    //setCatalog(fresh);
+  } catch (e) {
+    console.error("[SalesPage] Checkout error:", e);
+    alert("Greška pri checkout-u");
+  }
+};
 
   return (
     <div style={{ padding: 30 }}>

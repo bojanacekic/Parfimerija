@@ -17,12 +17,14 @@ export const PerfumeCard: React.FC<Props> = ({ perfume, onAdd }) => {
       <p style={{ fontSize: 12 }}>Na stanju: {perfume.dostupno}</p>
 
       <button
-        className="btn btn-accent"
-        style={{ marginTop: 10, width: "100%" }}
-        onClick={() => onAdd(perfume.id)}
-      >
-        Dodaj u korpu
-      </button>
+  className="btn btn-accent"
+  style={{ marginTop: 10, width: "100%" }}
+  onClick={() => onAdd(perfume.id)}
+  disabled={perfume.dostupno <= 0}
+  title={perfume.dostupno <= 0 ? "Nema na stanju" : "Dodaj u korpu"}
+>
+  {perfume.dostupno <= 0 ? "Nema na stanju" : "Dodaj u korpu"}
+</button>
     </div>
   );
 };
