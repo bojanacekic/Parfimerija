@@ -10,7 +10,7 @@ import { PlantStatus } from "../Domain/enums/PlantStatus";
 import { AuditLogType } from "../Domain/enums/AuditLogType";
 
 export class ProductionService implements IProductionService {
-  constructor(private readonly audit: IAuditingService) {}
+  constructor(private readonly audit: IAuditingService) { }
 
   private repo() {
     return AppDataSource.getRepository(Plant);
@@ -54,8 +54,8 @@ export class ProductionService implements IProductionService {
   async adjustOilStrength(data: AdjustOilStrengthDTO): Promise<PlantDTO> {
     try {
       if (!data?.plantID) throw new Error("plantId is required");
-      if (data.percent < 0 || data.percent > 100)
-        throw new Error("percent must be 0–100");
+      if (data.percent < 0)
+        throw new Error("percent must be > 0");
 
       const plant = await this.repo().findOne({ where: { id: data.plantID } });
 
@@ -64,13 +64,17 @@ export class ProductionService implements IProductionService {
         throw new Error("Plant is not PLANTED");
 
       const old = plant.oilStrength;
-      plant.oilStrength = Math.round(old * (data.percent / 100) * 100) / 100;
-
+      if (data.percent < 100) {
+        plant.oilStrength = Math.round(old * (1 - data.percent / 100) * 100) / 100;
+      } else if (data.percent > 100) {
+        const inc = data.percent - 100
+        plant.oilStrength = Math.round(old * (1 + inc / 100) * 100) / 100;
+      }
       const saved = await this.repo().save(plant);
 
       await this.audit.log(
         AuditLogType.INFO,
-        `adjusted ${old} → ${saved.oilStrength} (${data.percent}%)`
+        `preradjeno ${old} → ${saved.oilStrength} (${data.percent}%)`
       );
 
       return saved;
@@ -184,10 +188,13 @@ export class ProductionService implements IProductionService {
 
       const updated = await this.repo().save(saved);
 
-      await this.audit.log(
-        AuditLogType.INFO,
-        `auto-balance (${plantType}): processed=${processedOilStrength}, reducedTo=${reductionPercent}% | newPlant=${updated.id} ${originalOil}→${updated.oilStrength}`
-      );
+      if (updated.oilStrength < originalOil) {
+        await this.audit.log(
+          AuditLogType.INFO,
+          `auto-balance (${plantType}): processed=${processedOilStrength}, reducedTo=${reductionPercent}% | newPlant=${updated.id} ${originalOil}→${updated.oilStrength}`
+        );
+      }
+
 
       return updated;
     } catch (e) {

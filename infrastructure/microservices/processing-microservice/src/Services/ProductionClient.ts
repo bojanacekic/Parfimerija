@@ -12,4 +12,18 @@ export class ProductionClient implements IProductionClient {
     );
     return res.data;
   }
+
+  async plantAndAdjust(
+  plantType: string,
+  processedOilStrength: number,
+  token?: string
+) {
+  const res = await axios.post(
+    `${this.base}/production/balance`,
+    { plantType, processedOilStrength },
+    { headers: token ? { Authorization: `Bearer ${token}` } : {} }
+  );
+  return res.data;
+}
+
 }

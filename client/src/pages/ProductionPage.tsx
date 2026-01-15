@@ -27,6 +27,11 @@ export const ProductionPage: React.FC<{
   const [plantType, setPlantType] = useState("");
   const [harvestType, setHarvestType] = useState("");
   const [harvestQty, setHarvestQty] = useState(1);
+  const [balanceType, setBalanceType] = useState("");
+  const [processedOil, setProcessedOil] = useState(0);
+  const [adjustPlantId, setAdjustPlantId] = useState<number | "">("");
+  const [adjustPercent, setAdjustPercent] = useState(100);
+
   const navigate = useNavigate();
 
   const refresh = async () => {
@@ -78,6 +83,36 @@ export const ProductionPage: React.FC<{
     await refresh();
   };
 
+  const onBalance = async() =>{
+    if(!token) return;
+
+    await productionAPI.balance(
+      token,
+      balanceType,
+      processedOil
+    );
+
+    setBalanceType("");
+    setProcessedOil(0);
+    await refresh();
+  };
+
+  const onAdjustOil = async () => {
+  if (!token) return;
+  if (!adjustPlantId) return;
+
+  await productionAPI.adjust(
+    token,
+    Number(adjustPlantId),
+    adjustPercent
+  );
+
+  setAdjustPlantId("");
+  setAdjustPercent(100);
+  await refresh();
+};
+
+
   return (
     <div style={{ padding: 24, position: "relative" }}>
       <button
@@ -105,6 +140,7 @@ export const ProductionPage: React.FC<{
             onChange={e => setPlantType(e.target.value)}
             placeholder="Tip biljke (npr Lavanda)"
           />
+          
           <button
             className="btn btn-accent"
             onClick={onPlant}
@@ -113,6 +149,44 @@ export const ProductionPage: React.FC<{
             Zasadi
           </button>
         </div>
+        <div className="flex gap-2" style={{ marginTop: 12 }}>  
+</div>
+<div className="flex gap-2" style={{ marginTop: 12 }}>
+  <select
+    value={adjustPlantId}
+    onChange={e =>
+      setAdjustPlantId(e.target.value ? Number(e.target.value) : "")
+    }
+  >
+    <option value="">Izaberi biljku</option>
+    {plants
+      .filter(p => p.status === "PLANTED")
+      .map(p => (
+        <option key={p.id} value={p.id}>
+          #{p.id} – {p.plantType} ({p.oilStrength})
+        </option>
+      ))}
+  </select>
+
+  <input
+    type="number"
+    min={0}
+    max={100}
+    value={adjustPercent}
+    onChange={e => setAdjustPercent(Number(e.target.value))}
+    placeholder="Procenat (0–100)"
+  />
+
+  <button
+    className="btn btn-standard"
+    onClick={onAdjustOil}
+    disabled={!adjustPlantId || adjustPercent < 0}
+  >
+    Promeni jačinu ulja
+  </button>
+</div>
+
+
 
         <div className="flex gap-2" style={{ marginTop: 12 }}>
           <input
@@ -134,13 +208,7 @@ export const ProductionPage: React.FC<{
           </button>
         </div>
 
-        <button
-          className="btn btn-ghost"
-          style={{ marginTop: 12 }}
-          onClick={refresh}
-        >
-          Osveži
-        </button>
+        
       </div>
 
       <div className="card" style={{ marginBottom: 16 }}>
@@ -162,7 +230,10 @@ export const ProductionPage: React.FC<{
                 <tr key={p.id}>
                   <td style={{ padding: 8 }}>{p.id}</td>
                   <td style={{ padding: 8 }}>{p.plantType}</td>
-                  <td style={{ padding: 8 }}>{p.oilStrength}</td>
+                  <td style={{ padding: 8 ,
+                    color: p.oilStrength > 4 ? "red" : "inherit",
+                    fontWeight: p.oilStrength > 4 ? 700 : "normal",
+                  }}>{p.oilStrength}</td>
                   <td style={{ padding: 8 }}>{plantStatusSR[p.status] ?? p.status}</td>
                   <td style={{ padding: 8 }}>{String(p.createdAt)}</td>
                 </tr>

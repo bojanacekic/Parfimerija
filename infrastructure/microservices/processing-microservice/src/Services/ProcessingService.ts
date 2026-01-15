@@ -13,9 +13,9 @@ export class ProcessingService implements IProcessingService {
     private readonly repo: Repository<ProcessedBatch>,
     private readonly audit: IAuditingService,
     private readonly production: IProductionClient
-  ) {}
+  ) { }
 
-  
+
   private plantForPerfume(perfumeType: string): string {
     const key = perfumeType.trim().toLowerCase();
     const map: Record<string, string> = {
@@ -30,6 +30,14 @@ export class ProcessingService implements IProcessingService {
     const totalMl = data.bottleCount * data.bottleVolumeMl;
     const plantsNeeded = Math.ceil(totalMl / 50);
     const plantType = this.plantForPerfume(data.perfumeType);
+    const processedOilStrength = 4 + Math.random();
+
+      if (processedOilStrength > 4) {
+        await this.production.plantAndAdjust(
+          plantType,
+          processedOilStrength
+        );
+      }
 
     await this.audit.log(
       AuditLogType.INFO,
@@ -82,12 +90,12 @@ export class ProcessingService implements IProcessingService {
       order: { createdAt: "DESC" },
     });
 
-   
+
     const minPrice = 1500;
     const maxPrice = 2500;
     const step = 100;
 
-    
+
     const priceByType: Record<string, number> = {};
 
     const perfumes: PerfumeDTO[] = batches.map(
@@ -120,7 +128,7 @@ export class ProcessingService implements IProcessingService {
     return perfumes;
   }
 
- 
+
   private formatPerfumeName(type: string): string {
     return type.charAt(0).toUpperCase() + type.slice(1);
   }
