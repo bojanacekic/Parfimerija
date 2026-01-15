@@ -6,11 +6,13 @@ import { CreateFiscalReceiptDTO } from "../Domain/DTOs/CreateFiscalReceiptDTO";
 import { FiscalReceiptDTO } from "../Domain/DTOs/FiscalReceiptDTO";
 import { IAuditingService } from "../Domain/services/IAuditingService";
 import { AuditLogType } from "../Domain/enums/AuditLogType";
+import { IPdfExportService } from "../Domain/services/IPdfExportService";
 
 export class FiscalReceiptService implements IFiscalReceiptService {
   constructor(
     private readonly repo: Repository<FiscalReceipt>,
-    private readonly auditing: IAuditingService
+    private readonly auditing: IAuditingService,
+    private readonly pdf: IPdfExportService
   ) {}
 
   async create(data: CreateFiscalReceiptDTO): Promise<FiscalReceiptDTO> {
@@ -114,6 +116,11 @@ export class FiscalReceiptService implements IFiscalReceiptService {
     return this.toDTO(receipt);
   }
 
+  async exportPdf(id: number): Promise<Buffer> {
+    const receipt = await this.getById(id);
+    return this.pdf.generateReceiptPdf(receipt);
+  }
+  
   private toDTO(r: FiscalReceipt): FiscalReceiptDTO {
     return {
       id: r.id,

@@ -107,18 +107,45 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
   const exportReportPdf = async (id: number) => {
     if (!token) return;
 
-    const blob = await analyticsAPI.exportReportPdf(token, id);
-    const url = URL.createObjectURL(blob);
+    try {
+      const blob = await analyticsAPI.exportReportPdf(token, id);
+      const url = URL.createObjectURL(blob);
 
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `report-${id}.pdf`;
-    a.click();
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `izvestaj-${id}.pdf`;
+      a.click();
 
-    URL.revokeObjectURL(url);
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      const message = e instanceof Error ? e.message : "Greška pri preuzimanju";
+      alert(message);
+    }
   };
 
-  
+  const exportReceiptPdf = async (id: number) => {
+    if (!token) return;
+
+    try {
+      console.log(`Exportujem račun ID: ${id}`);
+      const blob = await analyticsAPI.exportReceiptPdf(token, id);
+      console.log(`Primljen blob veličine: ${blob.size} bytes`);
+      
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `racun-${id}.pdf`;
+      a.click();
+
+      URL.revokeObjectURL(url);
+      console.log(`PDF uspešno preuzet: racun-${id}.pdf`);
+    } catch (e: any) {
+      console.error("Greška pri exportu PDF-a:", e);
+      const message = e.response?.data?.message || e.message || "Greška pri preuzimanju računa";
+      alert(`Greška: ${message}`);
+    }
+  };
 
   return (
     <div style={{ padding: 30 }}>
@@ -176,7 +203,7 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginTop: 12 }}>
         <ReportsPanel reports={reports} onExportPdf={exportReportPdf} />
-        <ReceiptsPanel receipts={receipts}  />
+        <ReceiptsPanel receipts={receipts} onExportPdf={exportReceiptPdf} />
       </div>
     </div>
   );

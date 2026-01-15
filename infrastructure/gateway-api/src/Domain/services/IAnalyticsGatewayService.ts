@@ -23,7 +23,7 @@ export interface IAnalyticsGatewayService {
   exportPdf(id: number, token?: string): Promise<{ buffer: Buffer; filename: string }>;
 
   createReceipt(body: ReceiptDTO, token?: string): Promise<ReceiptDTO>;
-
+  exportReceiptPdf(id: number, token?: string): Promise<{ buffer: Buffer; filename: string }>;
   getReceipts(token?: string): Promise<ReceiptDTO[]>;
 
   getReceiptById(id: number, token?: string): Promise<ReceiptDTO>;

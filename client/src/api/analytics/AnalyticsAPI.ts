@@ -95,4 +95,12 @@ export class AnalyticsAPI implements IAnalyticsAPI {
     });
     return res.data;
   }
+
+  async exportReceiptPdf(token: string, id: number): Promise<Blob> {
+    const res = await axios.get(`${this.baseUrl}/analytics/receipts/${id}/pdf`, {
+      headers: this.auth(token),
+      responseType: "blob",
+    });
+    return res.data;
+  }
 }

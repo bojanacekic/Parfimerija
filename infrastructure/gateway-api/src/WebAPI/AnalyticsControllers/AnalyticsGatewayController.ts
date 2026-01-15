@@ -11,20 +11,25 @@ export class AnalyticsGatewayController {
   }
 
   private initRoutes() {
+    console.log("[AnalyticsGatewayController] Initializing routes...");
+    
+    
     this.router.post("/reports", authenticate, this.createReport);
     this.router.get("/reports", authenticate, this.getReports);
-
     this.router.get("/reports/summary/:period", authenticate, this.getSummary);
     this.router.get("/reports/trend", authenticate, this.getTrend);
     this.router.get("/reports/top10/revenue", authenticate, this.getTop10Revenue);
     this.router.get("/reports/top10", authenticate, this.getTop10);
-
     this.router.get("/reports/:id/pdf", authenticate, this.exportPdf);
     this.router.get("/reports/:id", authenticate, this.getReportById);
 
+    
+    this.router.get("/receipts/:id/pdf", authenticate, this.exportReceiptPdf);
     this.router.post("/receipts", authenticate, this.createReceipt);
     this.router.get("/receipts", authenticate, this.getReceipts);
     this.router.get("/receipts/:id", authenticate, this.getReceiptById);
+    
+    console.log("[AnalyticsGatewayController] All routes initialized");
   }
 
   private handleError(res: Response, error: Error, fallback: string) {
@@ -180,6 +185,24 @@ export class AnalyticsGatewayController {
       if(error instanceof Error){
       console.error("Get receipt by id error:", error);
       this.handleError(res, error, "Greška pri čitanju računa");
+      }
+    }
+  };
+
+  private exportReceiptPdf = async (req: Request, res: Response) => {
+    try {
+      const { buffer, filename } = await this.service.exportReceiptPdf(
+        Number(req.params.id),
+        this.getToken(req)
+      );
+
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+      return res.status(200).send(buffer);
+    } catch (error) {
+      if(error instanceof Error){
+      console.error("Export receipt pdf error:", error);
+      this.handleError(res, error, "Greška pri PDF exportu računa");
       }
     }
   };
