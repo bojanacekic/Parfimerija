@@ -3,6 +3,13 @@ import { StorageGatewayService } from "../Services/StorageGatewayService";
 import { authenticate } from "../Middlewares/authentification/AuthMiddleware";
 import { authorize } from "../Middlewares/authorization/AuthorizeMiddleware";
 import axios from "axios";
+import { AxiosError } from "axios";
+
+interface ErrorResponseDTO {
+  message?: string;
+}
+
+type ApiError = AxiosError<ErrorResponseDTO> | Error;
 
 export class StorageGatewayController {
   private readonly router = Router();
@@ -31,7 +38,7 @@ export class StorageGatewayController {
     this.router.get("/storage/info", authenticate, authorize("sales_manager", "seller"), this.getStorageInfo);
   }
 
-  private handleError(res: Response, error: unknown, fallback: string) {
+  private handleError(res: Response, error: Error, fallback: string) {
     let message = fallback;
     let status = 500;
 
@@ -49,9 +56,11 @@ export class StorageGatewayController {
     try {
       const token = req.headers.authorization?.split(" ")[1];
       res.json(await this.service.getAllWarehouses(token));
-    } catch (error) {
+    } catch (error ) {
+      if(error instanceof Error){
       console.error("Get all warehouses error:", error);
       this.handleError(res, error, "Failed to fetch warehouses");
+      }
     }
   };
 
@@ -60,9 +69,11 @@ export class StorageGatewayController {
       const token = req.headers.authorization?.split(" ")[1];
       res.json(await this.service.getWarehouseById(Number(req.params.id), token));
     } catch (error) {
+      if(error instanceof Error){
       console.error("Get warehouse by ID error:", error);
       this.handleError(res, error, "Failed to fetch warehouse");
     }
+  }
   };
 
   private createWarehouse = async (req: Request, res: Response) => {
@@ -70,8 +81,10 @@ export class StorageGatewayController {
       const token = req.headers.authorization?.split(" ")[1];
       res.status(201).json(await this.service.createWarehouse(req.body, token));
     } catch (error) {
+      if(error instanceof Error){
       console.error("Create warehouse error:", error);
       this.handleError(res, error, "Failed to create warehouse");
+      }
     }
   };
 
@@ -80,8 +93,10 @@ export class StorageGatewayController {
       const token = req.headers.authorization?.split(" ")[1];
       res.json(await this.service.updateWarehouse(Number(req.params.id), req.body, token));
     } catch (error) {
+      if(error instanceof Error){
       console.error("Update warehouse error:", error);
       this.handleError(res, error, "Failed to update warehouse");
+      }
     }
   };
 
@@ -91,8 +106,10 @@ export class StorageGatewayController {
       await this.service.deleteWarehouse(Number(req.params.id), token);
       res.status(204).send();
     } catch (error) {
+      if(error instanceof Error){
       console.error("Delete warehouse error:", error);
       this.handleError(res, error, "Failed to delete warehouse");
+      }
     }
   };
 
@@ -101,9 +118,11 @@ export class StorageGatewayController {
       const token = req.headers.authorization?.split(" ")[1];
       res.json(await this.service.getWarehouseCapacity(Number(req.params.id), token));
     } catch (error) {
+      if(error instanceof Error){
       console.error("Get warehouse capacity error:", error);
       this.handleError(res, error, "Failed to fetch warehouse capacity");
     }
+  }
   };
 
   private getAllPackages = async (req: Request, res: Response) => {
@@ -111,8 +130,10 @@ export class StorageGatewayController {
       const token = req.headers.authorization?.split(" ")[1];
       res.json(await this.service.getAllPackages(token));
     } catch (error) {
+      if(error instanceof Error){
       console.error("Get all packages error:", error);
       this.handleError(res, error, "Failed to fetch packages");
+      }
     }
   };
 
@@ -121,8 +142,10 @@ export class StorageGatewayController {
       const token = req.headers.authorization?.split(" ")[1];
       res.json(await this.service.getPackageById(Number(req.params.id), token));
     } catch (error) {
-      console.error("Get package by ID error:", error);
-      this.handleError(res, error, "Failed to fetch package");
+      if(error instanceof Error){
+      console.error("Get package error:", error);
+      this.handleError(res, error, "Failed to fetch packages");
+      }
     }
   };
 
@@ -131,8 +154,10 @@ export class StorageGatewayController {
       const token = req.headers.authorization?.split(" ")[1];
       res.status(201).json(await this.service.createPackage(req.body, token));
     } catch (error) {
+      if(error instanceof Error){
       console.error("Create package error:", error);
       this.handleError(res, error, "Failed to create package");
+      }
     }
   };
 
@@ -141,8 +166,10 @@ export class StorageGatewayController {
       const token = req.headers.authorization?.split(" ")[1];
       res.json(await this.service.updatePackage(Number(req.params.id), req.body, token));
     } catch (error) {
+      if(error instanceof Error){
       console.error("Update package error:", error);
       this.handleError(res, error, "Failed to update package");
+      }
     }
   };
 
@@ -152,8 +179,10 @@ export class StorageGatewayController {
       await this.service.deletePackage(Number(req.params.id), token);
       res.status(204).send();
     } catch (error) {
+      if(error instanceof Error){
       console.error("Delete package error:", error);
       this.handleError(res, error, "Failed to delete package");
+      }
     }
   };
 
@@ -162,8 +191,10 @@ export class StorageGatewayController {
       const token = req.headers.authorization?.split(" ")[1];
       res.json(await this.service.getPackagesByStatus(req.params.status, token));
     } catch (error) {
+      if(error instanceof Error){
       console.error("Get packages by status error:", error);
       this.handleError(res, error, "Failed to fetch packages by status");
+      }
     }
   };
 
@@ -172,8 +203,10 @@ export class StorageGatewayController {
       const token = req.headers.authorization?.split(" ")[1];
       res.json(await this.service.getPackagesByWarehouse(Number(req.params.warehouseId), token));
     } catch (error) {
+      if(error instanceof Error){
       console.error("Get packages by warehouse error:", error);
       this.handleError(res, error, "Failed to fetch packages by warehouse");
+      }
     }
   };
 
@@ -183,8 +216,10 @@ export class StorageGatewayController {
       const userRole = req.user?.role;
       res.json(await this.service.getStorageInfo(token, userRole));
     } catch (error) {
+      if(error instanceof Error){
       console.error("Get storage info error:", error);
       this.handleError(res, error, "Failed to fetch storage info");
+      }
     }
   };
 
@@ -194,8 +229,10 @@ export class StorageGatewayController {
       const userRole = req.user?.role;
       res.json(await this.service.sendPackages(req.body, token, userRole));
     } catch (error) {
+      if(error instanceof Error){
       console.error("Send packages error:", error);
       this.handleError(res, error, "Failed to send packages");
+      }
     }
   };
 

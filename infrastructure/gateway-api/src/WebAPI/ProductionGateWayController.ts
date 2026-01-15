@@ -5,7 +5,7 @@ import { ProductionGatewayService } from "../Services/ProductionGatewayService";
 import axios from "axios";
 
 function handleGatewayError(
-  e: unknown,
+  e: Error,
   res: Response,
   fallbackMessage: string,
   defaultStatus = 400
@@ -66,6 +66,7 @@ export class ProductionGateWayController {
       const plants = await this.service.getAllPlants(token);
       res.status(200).json(plants);
     } catch (e) {
+      if(e instanceof Error)
       handleGatewayError(e, res, "Greška pri učitavanju biljaka", 500);
     }
   }
@@ -76,6 +77,7 @@ export class ProductionGateWayController {
       const result = await this.service.plant(req.body, token);
       res.status(201).json(result);
     } catch (e) {
+      if(e instanceof Error)
       handleGatewayError(e, res, "Greška pri sadnji biljke");
     }
   }
@@ -86,6 +88,7 @@ export class ProductionGateWayController {
       const result = await this.service.adjust(req.body, token);
       res.status(200).json(result);
     } catch (e) {
+      if(e instanceof Error)
       handleGatewayError(e, res, "Greška pri podešavanju proizvodnje");
     }
   }
@@ -96,6 +99,7 @@ export class ProductionGateWayController {
       const result = await this.service.harvest(req.body, token);
       res.status(200).json(result);
     } catch (e) {
+      if(e instanceof Error)
       handleGatewayError(e, res, "Greška pri žetvi");
     }
   }

@@ -6,11 +6,13 @@ import { AnalyticsSummaryCards } from "../components/analytics/AnalyticsSummaryC
 import { TrendChart } from "../components/analytics/TrendChart";
 import { Top10Table } from "../components/analytics/Top10Table";
 import { ReportsPanel } from "../components/analytics/ReportsPanel";
+import { ReceiptsPanel } from "../components/analytics/ReceiptsPanel";
 import { useNavigate } from "react-router-dom";
 import { SalesAnalysisReportDTO } from "../models/analytics/SalesAnalysisReportDTO";
 import { SalesPeriod, SalesSummaryDTO } from "../models/analytics/SalesSummaryDTO";
 import { SalesTrendDTO } from "../models/analytics/SalesTrendDTO";
 import { TopPerfumeDTO } from "../models/analytics/TopPerfumeDTO";
+import { FiscalReceiptDTO } from "../models/analytics/FiscalReceiptDTO";
 
 type Props = {
   analyticsAPI: IAnalyticsAPI;
@@ -26,6 +28,8 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
   const [top10, setTop10] = useState<TopPerfumeDTO[]>([]);
   const [top10Revenue, setTop10Revenue] = useState<number | null>(null);
   const [reports, setReports] = useState<SalesAnalysisReportDTO[]>([]);
+  const [receipts, setReceipts] = useState<FiscalReceiptDTO[]>([]);
+  const [totalReceipts, setTotalReceipts] = useState<number>(0);
   const [loading, setLoading] = useState(false);
   const [creating, setCreating] = useState(false);
 
@@ -47,12 +51,13 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
     setLoading(true);
 
     try {
-      const [s, t, top, rev, reps] = await Promise.all([
+      const [s, t, top, rev, reps, recs] = await Promise.all([
         analyticsAPI.getSummary(token, period),
         analyticsAPI.getTrend(token, period),
         analyticsAPI.getTop10(token),
         analyticsAPI.getTop10Revenue(token),
         analyticsAPI.getReports(token),
+        analyticsAPI.getReceipts(token),
       ]);
 
       setSummary(s);
@@ -60,6 +65,8 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
       setTop10(top);
       setTop10Revenue(typeof rev?.ukupno === "number" ? rev.ukupno : null);
       setReports(reps);
+      setReceipts(recs);
+      setTotalReceipts(recs.length);
     } catch (e) {
       const message =
         e instanceof Error ? e.message : "Nepoznata greška";
@@ -97,7 +104,7 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
     refreshAll();
   }, [token, period]);
 
-  const exportPdf = async (id: number) => {
+  const exportReportPdf = async (id: number) => {
     if (!token) return;
 
     const blob = await analyticsAPI.exportReportPdf(token, id);
@@ -110,6 +117,8 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
 
     URL.revokeObjectURL(url);
   };
+
+  
 
   return (
     <div style={{ padding: 30 }}>
@@ -144,7 +153,17 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
         </div>
       </div>
 
-      <AnalyticsSummaryCards summary={summary} top10Revenue={top10Revenue} />
+      <AnalyticsSummaryCards 
+        summary={summary ? {
+          period: summary.period,
+          ukupnaProdaja: summary.ukupnaProdaja,
+          ukupnaZarada: summary.ukupnaZarada,
+          ukupnoParfema: summary.ukupnoParfema,
+          najjaciDan: summary.najjaciDan,
+          totalReceipts: totalReceipts
+        } : null} 
+        top10Revenue={top10Revenue} 
+      />
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
         <TrendChart title="Broj prodatih parfema" data={trend} mode="prodato" />
@@ -155,8 +174,9 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
         <Top10Table title="Top10 prihod" data={top10} />
       </div>
 
-      <div style={{ marginTop: 12 }}>
-        <ReportsPanel reports={reports} onExportPdf={exportPdf} />
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginTop: 12 }}>
+        <ReportsPanel reports={reports} onExportPdf={exportReportPdf} />
+        <ReceiptsPanel receipts={receipts}  />
       </div>
     </div>
   );

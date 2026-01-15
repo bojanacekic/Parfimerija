@@ -99,9 +99,9 @@ export const TrendChart: React.FC<Props> = ({ title, data, mode }) => {
             <text
               x={p.x}
               y={h - 6}
-              fontSize="10"
+              fontSize="8"
               textAnchor="middle"
-              opacity="0.8"
+              opacity="0.7"
               fill="currentColor"
             >
               {p.label}

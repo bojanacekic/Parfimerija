@@ -3,7 +3,7 @@ import { authenticate } from "../Middlewares/authentification/AuthMiddleware";
 import { ProcessingGatewayService } from "../Services/ProcessingGatewayService";
 import axios from "axios";
 
-function handleError(e: unknown, res: Response, fallbackMessage: string) {
+function handleError(e: Error, res: Response, fallbackMessage: string) {
   if (axios.isAxiosError(e)) {
     return res
       .status(e.response?.status ?? 502)
@@ -35,6 +35,7 @@ export class ProcessingGatewayController {
       const result = await this.service.start(req.body, token);
       res.status(201).json(result);
     } catch (e) {
+      if(e instanceof Error)
       return handleError(e, res, "Greška pri pokretanju prerade");
     }
   };
@@ -45,6 +46,7 @@ export class ProcessingGatewayController {
       const result = await this.service.getBatches(token);
       res.json(result);
     } catch (e) {
+      if(e instanceof Error)
       return handleError(e, res, "Greška pri učitavanju batch-eva");
     }
   };

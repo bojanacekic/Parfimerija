@@ -30,14 +30,20 @@ export class AnalyticsAPI implements IAnalyticsAPI {
 
   
   async createReport(
-      token: string,
-      data: Omit<SalesAnalysisReportDTO, "id" | "createdAt">
-    ): Promise<SalesAnalysisReportDTO> {
-      const res = await axios.post(`${this.baseUrl}/analytics/reports`, data, {
-        headers: this.auth(token),
-      });
-      return res.data;
+    token: string,
+    data: {
+      nazivIzvestaja: string;
+      opis: string;
+      period: SalesPeriod;
+      ukupnaProdaja: number;
+      ukupnaZarada: number;
     }
+  ): Promise<SalesAnalysisReportDTO> {
+    const res = await axios.post(`${this.baseUrl}/analytics/reports`, data, {
+      headers: this.auth(token),
+    });
+    return res.data;
+  }
 
   async exportReportPdf(token: string, id: number): Promise<Blob> {
     const res = await axios.get(`${this.baseUrl}/analytics/reports/${id}/pdf`, {

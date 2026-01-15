@@ -28,6 +28,7 @@ export class AnalyticsGatewayService {
     return res.data;
   }
 
+  
   async getReports(token?: string): Promise<AnalyticsReportDTO[]> {
     const res = await axios.get<AnalyticsReportDTO[]>(
       `${this.baseUrl}/analytics/reports`,
@@ -103,12 +104,12 @@ export class AnalyticsGatewayService {
   }
 
   async getReceipts(token?: string): Promise<ReceiptDTO[]> {
-    const res = await axios.get<ReceiptDTO[]>(
-      `${this.baseUrl}/analytics/receipts`,
-      { headers: this.buildHeaders(token) }
-    );
-    return res.data;
-  }
+  const res = await axios.get<ReceiptDTO[]>(
+    `${this.baseUrl}/analytics/receipts`,
+    { headers: this.buildHeaders(token) }
+  );
+  return res.data;
+}
 
   async getReceiptById(id: number, token?: string): Promise<ReceiptDTO> {
     const res = await axios.get<ReceiptDTO>(

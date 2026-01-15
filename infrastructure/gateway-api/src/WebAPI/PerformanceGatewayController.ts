@@ -5,7 +5,7 @@ import axios from "axios";
 
 
 
-function getErrorPayload(e: unknown) {
+function getErrorPayload(e: Error) {
   if (axios.isAxiosError(e)) {
     return {
       status: e.response?.status ?? 502,
@@ -57,10 +57,12 @@ export class PerformanceGatewayController {
       const result = await this.service.health();
       res.json(result);
     }catch (e) {
+      if(e instanceof Error){
       const err = getErrorPayload(e);
-
+      
       if (err.data) return res.status(err.status).json(err.data);
       return res.status(err.status).json({ message: err.message });
+      }
     }
   };
 
@@ -70,10 +72,12 @@ export class PerformanceGatewayController {
       const result = await this.service.simulate(req.body, token);
       return res.json(result);
     } catch (e) {
+      if(e instanceof Error){
       const err = getErrorPayload(e);
 
       if (err.data) return res.status(err.status).json(err.data);
       return res.status(err.status).json({ message: err.message });
+      }
     }
   };
 
@@ -83,10 +87,12 @@ export class PerformanceGatewayController {
       const result = await this.service.createReport(req.body, token);
       return res.status(201).json(result);
     } catch (e) {
+      if(e instanceof Error){
         const err = getErrorPayload(e);
 
         if (err.data) return res.status(err.status).json(err.data);
         return res.status(err.status).json({ message: err.message });
+      }
       }
   };
 
@@ -96,10 +102,12 @@ export class PerformanceGatewayController {
       const result = await this.service.getReports(token);
       return res.json(result);
     } catch (e) {
+      if(e instanceof Error){
       const err = getErrorPayload(e);
 
       if (err.data) return res.status(err.status).json(err.data);
       return res.status(err.status).json({ message: err.message });
+      }
     }
   };
 
@@ -110,10 +118,13 @@ export class PerformanceGatewayController {
       const result = await this.service.getReportById(id, token);
       return res.json(result);
     } catch (e) {
+      if(e instanceof Error)
+      {
       const err = getErrorPayload(e);
 
       if (err.data) return res.status(err.status).json(err.data);
       return res.status(err.status).json({ message: err.message });
+      }
     }
   };
 
@@ -128,10 +139,12 @@ export class PerformanceGatewayController {
       res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
       return res.status(200).send(buffer);
     } catch (e) {
+      if(e instanceof Error){
       const err = getErrorPayload(e);
 
       if (err.data) return res.status(err.status).json(err.data);
       return res.status(err.status).json({ message: err.message });
+      }
     }
   };
 

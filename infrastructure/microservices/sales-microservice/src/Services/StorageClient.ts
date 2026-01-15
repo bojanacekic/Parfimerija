@@ -2,6 +2,10 @@ import { StorageClientResponse } from "../Domain/types/StorageClientResponse";
 import { IStorageClient } from "../Domain/services/IStorageClient";
 import { SendPackagesResponseDTO } from "../Domain/DTOs/SendPackagesResponseDTO";
 
+function hasMessage(obj: object): obj is { message: string } {
+  return "message" in obj && typeof (obj as { message?: string }).message === "string";
+}
+
 export class StorageClient implements IStorageClient {
   constructor(private readonly baseUrl: string) {}
 
@@ -9,6 +13,7 @@ export class StorageClient implements IStorageClient {
     brojAmbalaza: number,
     userRole: string
   ): Promise<StorageClientResponse<SendPackagesResponseDTO>> {
+
     const res = await fetch(`${this.baseUrl}/storage/send`, {
       method: "POST",
       headers: {
@@ -18,10 +23,10 @@ export class StorageClient implements IStorageClient {
       body: JSON.stringify({ brojAmbalaza }),
     });
 
-    let data: SendPackagesResponseDTO | null = null;
+    let data: SendPackagesResponseDTO | object;
 
     try {
-      data = await res.json() as SendPackagesResponseDTO; 
+      data = await res.json() as SendPackagesResponseDTO;
     } catch {
       return {
         success: false,
@@ -30,10 +35,9 @@ export class StorageClient implements IStorageClient {
     }
 
     if (!res.ok) {
-      const message = 
-        typeof (data as any)?.message === "string" 
-          ? (data as any).message 
-          : "Storage service error";
+      const message = hasMessage(data)
+        ? data.message
+        : "Storage service error";
 
       return {
         success: false,
@@ -43,7 +47,7 @@ export class StorageClient implements IStorageClient {
 
     return {
       success: true,
-      data, 
+      data: data as SendPackagesResponseDTO,
     };
   }
 }

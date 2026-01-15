@@ -27,15 +27,11 @@ export const AnalyticsSummaryCards: React.FC<Props> = ({
     asNumber(summary?.ukupnaZarada) ??
     asNumber(summary?.totalRevenue);
 
-  const totalSalesCount =
-    asNumber(summary?.totalReceipts);
+  const totalReceipts = asNumber(summary?.totalReceipts);
 
   const totalQuantity =
     asNumber(summary?.ukupnoParfema) ??
     asNumber(summary?.totalQuantity);
-
-  const ukupnaProdajaRsd =
-    asNumber(summary?.ukupnaProdaja);
 
   return (
     <div
@@ -46,14 +42,9 @@ export const AnalyticsSummaryCards: React.FC<Props> = ({
       }}
     >
       <div className="card" style={{ padding: 12 }}>
-        <div style={{ fontSize: 12, opacity: 0.8 }}>Ukupna prodaja</div>
-
+        <div style={{ fontSize: 12, opacity: 0.8 }}>Broj računa</div>
         <div style={{ fontSize: 22, fontWeight: 700 }}>
-          {ukupnaProdajaRsd !== null
-            ? formatRSD(ukupnaProdajaRsd)
-            : totalSalesCount !== null
-            ? `${totalSalesCount} računa`
-            : "-"}
+          {totalReceipts ?? "-"}
         </div>
       </div>
 

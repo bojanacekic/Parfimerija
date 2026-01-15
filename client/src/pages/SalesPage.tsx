@@ -35,9 +35,9 @@ export const SalesPage: React.FC<Props> = ({ salesAPI }) => {
         console.log("[SalesPage] Catalog loaded:", data);
         
         setCatalog(data);
-      } catch (err: any) {
+      } catch (err) {
         console.error("[SalesPage] Error loading catalog:", err);
-        setError(err?.response?.data?.message || "Greška pri učitavanju kataloga");
+        setError( "Greška pri učitavanju kataloga");
       } finally {
         setLoading(false);
       }
@@ -98,7 +98,7 @@ export const SalesPage: React.FC<Props> = ({ salesAPI }) => {
   try {
     console.log("[SalesPage] Checkout payload:", payload);
 
-    const result = await salesAPI.checkout(token, payload as any);
+    const result = await salesAPI.checkout(token, payload);
     console.log("[SalesPage] Checkout result:", result);
 
     

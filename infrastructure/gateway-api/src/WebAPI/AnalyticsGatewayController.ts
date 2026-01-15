@@ -28,7 +28,7 @@ export class AnalyticsGatewayController {
   }
 
   // ===== Central error handler =====
-  private handleError(res: Response, error: unknown, fallback: string) {
+  private handleError(res: Response, error: Error, fallback: string) {
     let status = 502;
     let message = fallback;
 
@@ -51,8 +51,10 @@ export class AnalyticsGatewayController {
       const result = await this.service.createReport(req.body, this.getToken(req));
       return res.status(201).json(result);
     } catch (error) {
+      if(error instanceof Error){
       console.error("Create report error:", error);
       this.handleError(res, error, "Greška pri kreiranju izveštaja");
+      }
     }
   };
 
@@ -61,8 +63,10 @@ export class AnalyticsGatewayController {
       const result = await this.service.getReports(this.getToken(req));
       return res.json(result);
     } catch (error) {
+      if(error instanceof Error){
       console.error("Get reports error:", error);
       this.handleError(res, error, "Greška pri čitanju izveštaja");
+      }
     }
   };
 
@@ -71,8 +75,10 @@ export class AnalyticsGatewayController {
       const result = await this.service.getReportById(Number(req.params.id), this.getToken(req));
       return res.json(result);
     } catch (error) {
+      if(error instanceof Error){
       console.error("Get report by id error:", error);
       this.handleError(res, error, "Greška pri čitanju izveštaja");
+      }
     }
   };
 
@@ -82,8 +88,10 @@ export class AnalyticsGatewayController {
       const result = await this.service.getSummary(period, this.getToken(req));
       return res.json(result);
     } catch (error) {
+      if(error instanceof Error){
       console.error("Get summary error:", error);
       this.handleError(res, error, "Greška pri summary analizi");
+      }
     }
   };
 
@@ -92,8 +100,10 @@ export class AnalyticsGatewayController {
       const result = await this.service.getTrend(this.getToken(req));
       return res.json(result);
     } catch (error) {
+      if(error instanceof Error){
       console.error("Get trend error:", error);
       this.handleError(res, error, "Greška pri trend analizi");
+      }
     }
   };
 
@@ -102,8 +112,10 @@ export class AnalyticsGatewayController {
       const result = await this.service.getTop10(this.getToken(req));
       return res.json(result);
     } catch (error) {
+      if(error instanceof Error){
       console.error("Get top10 error:", error);
       this.handleError(res, error, "Greška pri top10");
+      }
     }
   };
 
@@ -112,8 +124,10 @@ export class AnalyticsGatewayController {
       const result = await this.service.getTop10Revenue(this.getToken(req));
       return res.json(result);
     } catch (error) {
+      if(error instanceof Error){
       console.error("Get top10 revenue error:", error);
       this.handleError(res, error, "Greška pri top10 revenue");
+      }
     }
   };
 
@@ -128,9 +142,11 @@ export class AnalyticsGatewayController {
       res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
       return res.status(200).send(buffer);
     } catch (error) {
+      if(error instanceof Error){
       console.error("Export pdf error:", error);
       this.handleError(res, error, "Greška pri PDF exportu");
     }
+  }
   };
 
   private createReceipt = async (req: Request, res: Response) => {
@@ -138,8 +154,10 @@ export class AnalyticsGatewayController {
       const result = await this.service.createReceipt(req.body, this.getToken(req));
       return res.status(201).json(result);
     } catch (error) {
+      if(error instanceof Error){
       console.error("Create receipt error:", error);
       this.handleError(res, error, "Greška pri kreiranju računa");
+      }
     }
   };
 
@@ -148,8 +166,10 @@ export class AnalyticsGatewayController {
       const result = await this.service.getReceipts(this.getToken(req));
       return res.json(result);
     } catch (error) {
+      if(error instanceof Error){
       console.error("Get receipts error:", error);
       this.handleError(res, error, "Greška pri čitanju računa");
+      }
     }
   };
 
@@ -158,8 +178,10 @@ export class AnalyticsGatewayController {
       const result = await this.service.getReceiptById(Number(req.params.id), this.getToken(req));
       return res.json(result);
     } catch (error) {
+      if(error instanceof Error){
       console.error("Get receipt by id error:", error);
       this.handleError(res, error, "Greška pri čitanju računa");
+      }
     }
   };
 
