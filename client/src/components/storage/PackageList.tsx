@@ -18,16 +18,11 @@ export const PackageList: React.FC<PackageListProps> = ({
   onDelete,
 }) => {
   const [searchTerm, setSearchTerm] = useState("");
-  const [filterStatus, setFilterStatus] = useState<PackageStatus | "ALL">("ALL");
   const [sortBy, setSortBy] = useState<"id" | "naziv" | "status">("id");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
 
   const filteredAndSortedPackages = useMemo(() => {
     let filtered = packages;
-
-    if (filterStatus !== "ALL") {
-      filtered = filtered.filter((p) => p.status === filterStatus);
-    }
 
     if (searchTerm) {
       filtered = filtered.filter(
@@ -50,7 +45,7 @@ export const PackageList: React.FC<PackageListProps> = ({
 
       return sortOrder === "asc" ? comparison : -comparison;
     });
-  }, [packages, searchTerm, filterStatus, sortBy, sortOrder]);
+  }, [packages, searchTerm, sortBy, sortOrder]);
 
   const toggleSort = (column: "id" | "naziv" | "status") => {
     if (sortBy === column) {
@@ -117,42 +112,11 @@ export const PackageList: React.FC<PackageListProps> = ({
               {packages.filter((p) => p.status === PackageStatus.SPAKOVAN).length}
             </strong>
           </span>
-          <span style={{ color: "#66bb6a" }}>
-            POSLAT:{" "}
-            <strong>
-              {packages.filter((p) => p.status === PackageStatus.POSLAT).length}
-            </strong>
-          </span>
         </div>
       </div>
 
       {/* Filters */}
       <div style={{ padding: "20px", borderBottom: "1px solid rgba(255, 255, 255, 0.1)" }}>
-        <div style={{ display: "flex", gap: "16px", alignItems: "end" }}>
-          <div style={{ flex: "0 0 200px" }}>
-            <label
-              style={{
-                display: "block",
-                marginBottom: "6px",
-                fontSize: "14px",
-                fontWeight: 600,
-              }}
-            >
-              Status:
-            </label>
-            <select
-              value={filterStatus}
-              onChange={(e) =>
-                setFilterStatus(e.target.value as PackageStatus | "ALL")
-              }
-              style={{ width: "100%" }}
-            >
-              <option value="ALL">Svi</option>
-              <option value={PackageStatus.SPAKOVAN}>SPAKOVAN</option>
-              <option value={PackageStatus.POSLAT}>POSLAT</option>
-            </select>
-          </div>
-
           <div style={{ flex: 1 }}>
             <label
               style={{
@@ -172,7 +136,6 @@ export const PackageList: React.FC<PackageListProps> = ({
               style={{ width: "100%" }}
             />
           </div>
-        </div>
       </div>
 
       {/* Table */}

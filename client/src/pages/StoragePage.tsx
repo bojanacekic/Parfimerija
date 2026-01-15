@@ -264,8 +264,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
         adresaPosiljaoca: editingPackage.adresaPosiljaoca,
         skladisteId: editingPackage.skladisteId,
         parfemiIds: editingPackage.parfemiIds,
-        status: editingPackage.status,
-      };
+        };
       await storageAPI.updatePackage(token, editingPackage.id, updateData);
       setSuccess(`Ambalaža #${editingPackage.id} uspešno ažurirana`);
       setEditingPackage(null);
@@ -430,7 +429,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
               isLoading={isLoadingWarehouses}
               onView={setSelectedWarehouse}
               onEdit={(user?.role === "SALES_MANAGER" || user?.role === "ADMIN") ? setEditingWarehouse : undefined}
-              onDelete={user?.role === "ADMIN" ? handleDeleteWarehouse : undefined}
+              onDelete={user?.role === "SALES_MANAGER" ? handleDeleteWarehouse : undefined}
             />
           </div>
         )}
@@ -459,7 +458,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
               isLoading={isLoadingPackages}
               onView={setSelectedPackage}
               onEdit={(user?.role === "SALES_MANAGER" || user?.role === "ADMIN") ? setEditingPackage : undefined}
-              onDelete={user?.role === "ADMIN" ? handleDeletePackage : undefined}
+              onDelete={user?.role === "SALES_MANAGER" ? handleDeletePackage : undefined}
             />
           </div>
         )}
@@ -1554,31 +1553,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                 )}
               </div>
 
-              <div style={{ marginBottom: "15px" }}>
-                <label
-                  style={{
-                    display: "block",
-                    marginBottom: "8px",
-                    fontWeight: 700,
-                    fontSize: "14px",
-                  }}
-                >
-                  Status:
-                </label>
-                <select
-                  value={editingPackage.status}
-                  onChange={(e) =>
-                    setEditingPackage({
-                      ...editingPackage,
-                      status: e.target.value as PackageStatus,
-                    })
-                  }
-                  style={{ width: "100%" }}
-                >
-                  <option value={PackageStatus.SPAKOVAN}>SPAKOVAN</option>
-                  <option value={PackageStatus.POSLAT}>POSLAT</option>
-                </select>
-              </div>
 
               <div
                 style={{
