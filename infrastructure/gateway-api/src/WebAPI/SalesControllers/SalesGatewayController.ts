@@ -1,11 +1,11 @@
 import { Router, Request, Response } from "express";
-import { authenticate } from "../Middlewares/authentification/AuthMiddleware";
-import { SalesGatewayService } from "../Services/SalesGatewayService";
+import { authenticate } from "../../Middlewares/authentification/AuthMiddleware";
+import { ISalesGatewayService } from "../../Domain/services/ISalesGatewayService";
 
 export class SalesGatewayController {
   private readonly router = Router();
 
-  constructor(private readonly service: SalesGatewayService) {
+  constructor(private readonly service: ISalesGatewayService) {
     this.initRoutes();
   }
 

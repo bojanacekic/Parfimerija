@@ -1,6 +1,7 @@
 import axios, { AxiosHeaders, AxiosRequestHeaders } from "axios";
+import { IPerformanceGatewayService } from "../../Domain/services/IPerformanceGatewayService";
 
-export class PerformanceGatewayService {
+export class PerformanceGatewayService implements IPerformanceGatewayService{
   private readonly baseUrl =
     process.env.PERFORMANCE_SERVICE_API ?? "http://localhost:3009/api/v1";
 

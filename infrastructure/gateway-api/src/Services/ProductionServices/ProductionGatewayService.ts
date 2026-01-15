@@ -1,6 +1,7 @@
 import axios from "axios";
+import { IProductionGatewayService } from "../../Domain/services/IProductionGatewayService";
 
-export class ProductionGatewayService {
+export class ProductionGatewayService implements IProductionGatewayService{
   private readonly baseUrl: string;
 
   constructor() {

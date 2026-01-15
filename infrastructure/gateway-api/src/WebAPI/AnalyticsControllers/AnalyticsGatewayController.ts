@@ -1,12 +1,12 @@
 import { Router, Request, Response } from "express";
-import { authenticate } from "../Middlewares/authentification/AuthMiddleware";
-import { AnalyticsGatewayService } from "../Services/AnalyticsGatewayService";
+import { authenticate } from "../../Middlewares/authentification/AuthMiddleware";
+import { IAnalyticsGatewayService } from "../../Domain/services/IAnalyticsGatewayService";
 import axios from "axios";
 
 export class AnalyticsGatewayController {
   private readonly router = Router();
 
-  constructor(private readonly service: AnalyticsGatewayService) {
+  constructor(private readonly service: IAnalyticsGatewayService) {
     this.initRoutes();
   }
 

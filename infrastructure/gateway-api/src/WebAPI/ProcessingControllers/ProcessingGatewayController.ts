@@ -1,6 +1,6 @@
 import { Router, Request, Response } from "express";
-import { authenticate } from "../Middlewares/authentification/AuthMiddleware";
-import { ProcessingGatewayService } from "../Services/ProcessingGatewayService";
+import { authenticate } from "../../Middlewares/authentification/AuthMiddleware";
+import { IProcessingGatewayService } from "../../Domain/services/IProcessingGatewayService";
 import axios from "axios";
 
 function handleError(e: Error, res: Response, fallbackMessage: string) {
@@ -20,7 +20,7 @@ function handleError(e: Error, res: Response, fallbackMessage: string) {
 export class ProcessingGatewayController {
   private readonly router = Router();
 
-  constructor(private readonly service: ProcessingGatewayService) {
+  constructor(private readonly service: IProcessingGatewayService) {
     this.initRoutes();
   }
 

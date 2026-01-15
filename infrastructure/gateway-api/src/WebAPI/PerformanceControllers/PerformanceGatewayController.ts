@@ -1,6 +1,6 @@
 import { Router, Request, Response } from "express";
-import { authenticate } from "../Middlewares/authentification/AuthMiddleware";
-import { PerformanceGatewayService } from "../Services/PerformanceGatewayService";
+import { authenticate } from "../../Middlewares/authentification/AuthMiddleware";
+import { IPerformanceGatewayService } from "../../Domain/services/IPerformanceGatewayService";
 import axios from "axios";
 
 
@@ -33,7 +33,7 @@ function getErrorPayload(e: Error) {
 export class PerformanceGatewayController {
   private readonly router = Router();
 
-  constructor(private readonly service: PerformanceGatewayService) {
+  constructor(private readonly service: IPerformanceGatewayService) {
     this.initRoutes();
   }
 

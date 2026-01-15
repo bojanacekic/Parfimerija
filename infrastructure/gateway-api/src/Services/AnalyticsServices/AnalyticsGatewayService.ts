@@ -1,13 +1,14 @@
 import axios, { AxiosHeaders, AxiosRequestHeaders } from "axios";
-import { AnalyticsReportDTO } from "../Domain/DTOs/AnalyticsDTOs/AnalyticsReportDTO";
-import { AnalyticsSummaryDTO } from "../Domain/DTOs/AnalyticsDTOs/AnalyticsSummaryDTO";
-import { AnalyticsTrendDTO } from "../Domain/DTOs/AnalyticsDTOs/AnalyticsTrendDTO";
-import { TopProductDTO } from "../Domain/DTOs/AnalyticsDTOs/TopProductDTO";
-import { ReceiptDTO } from "../Domain/DTOs/AnalyticsDTOs/ReceiptDTO";
-import { CreateReportDTO } from "../Domain/DTOs/AnalyticsDTOs/CreateReportDTO";
+import { AnalyticsReportDTO } from "../../Domain/DTOs/AnalyticsDTOs/AnalyticsReportDTO";
+import { AnalyticsSummaryDTO } from "../../Domain/DTOs/AnalyticsDTOs/AnalyticsSummaryDTO";
+import { AnalyticsTrendDTO } from "../../Domain/DTOs/AnalyticsDTOs/AnalyticsTrendDTO";
+import { TopProductDTO } from "../../Domain/DTOs/AnalyticsDTOs/TopProductDTO";
+import { ReceiptDTO } from "../../Domain/DTOs/AnalyticsDTOs/ReceiptDTO";
+import { CreateReportDTO } from "../../Domain/DTOs/AnalyticsDTOs/CreateReportDTO";
+import { IAnalyticsGatewayService } from "../../Domain/services/IAnalyticsGatewayService";
 
 
-export class AnalyticsGatewayService {
+export class AnalyticsGatewayService implements IAnalyticsGatewayService{
   private readonly baseUrl =
     process.env.ANALYTICS_SERVICE_URL ?? "http://localhost:3008/api/v1";
 

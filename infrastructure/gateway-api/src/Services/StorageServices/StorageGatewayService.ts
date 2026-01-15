@@ -1,15 +1,15 @@
 import axios from "axios";
-import { IStorageGatewayService } from "../Domain/services/IStorageGatewayService";
-import { WarehouseDTO } from "../Domain/DTOs/WarehouseDTO";
-import { CreateWarehouseDTO } from "../Domain/DTOs/CreateWarehouseDTO";
-import { UpdateWarehouseDTO } from "../Domain/DTOs/UpdateWarehouseDTO";
-import { PackageDTO } from "../Domain/DTOs/PackageDTO";
-import { CreatePackageDTO } from "../Domain/DTOs/CreatePackageDTO";
-import { UpdatePackageDTO } from "../Domain/DTOs/UpdatePackageDTO";
-import { SendPackagesRequestDTO } from "../Domain/DTOs/SendPackagesRequestDTO";
-import { SendPackagesResponseDTO } from "../Domain/DTOs/SendPackagesResponseDTO";
-import { StorageInfoDTO } from "../Domain/DTOs/StorageInfoDTO";
-import { WarehouseCapacityDTO } from "../Domain/DTOs/WarehouseCapacityDTO";
+import { IStorageGatewayService } from "../../Domain/services/IStorageGatewayService";
+import { WarehouseDTO } from "../../Domain/DTOs/WarehouseDTO";
+import { CreateWarehouseDTO } from "../../Domain/DTOs/CreateWarehouseDTO";
+import { UpdateWarehouseDTO } from "../../Domain/DTOs/UpdateWarehouseDTO";
+import { PackageDTO } from "../../Domain/DTOs/PackageDTO";
+import { CreatePackageDTO } from "../../Domain/DTOs/CreatePackageDTO";
+import { UpdatePackageDTO } from "../../Domain/DTOs/UpdatePackageDTO";
+import { SendPackagesRequestDTO } from "../../Domain/DTOs/SendPackagesRequestDTO";
+import { SendPackagesResponseDTO } from "../../Domain/DTOs/SendPackagesResponseDTO";
+import { StorageInfoDTO } from "../../Domain/DTOs/StorageInfoDTO";
+import { WarehouseCapacityDTO } from "../../Domain/DTOs/WarehouseCapacityDTO";
 
 export class StorageGatewayService implements IStorageGatewayService {
     private readonly baseUrl: string;

@@ -5,27 +5,36 @@ import dotenv from "dotenv";
 import { AuditGatewayService } from "./Services/AuditServices/AuditGatewayService";
 import { AuditController } from "./WebAPI/AuditControllers/AuditController";
 
-import { ProductionGateWayController } from "./WebAPI/ProductionGateWayController";
-import { ProductionGatewayService } from "./Services/ProductionGatewayService";
+import { ProductionGateWayController } from "./WebAPI/ProductionControlers/ProductionGateWayController";
+import { ProductionGatewayService } from "./Services/ProductionServices/ProductionGatewayService";
 
-import { ProcessingGatewayService } from "./Services/ProcessingGatewayService";
-import { ProcessingGatewayController } from "./WebAPI/ProcessingGatewayController";
+import { ProcessingGatewayService } from "./Services/ProcessingServices/ProcessingGatewayService";
+import { ProcessingGatewayController } from "./WebAPI/ProcessingControllers/ProcessingGatewayController";
 
-import { StorageGatewayService } from "./Services/StorageGatewayService";
-import { StorageGatewayController } from "./WebAPI/StorageGatewayController";
+import { StorageGatewayService } from "./Services/StorageServices/StorageGatewayService";
+import { StorageGatewayController } from "./WebAPI/StorageControllers/StorageGatewayController";
 
-import { SalesGatewayService } from "./Services/SalesGatewayService";
-import { SalesGatewayController } from "./WebAPI/SalesGatewayController";
+import { SalesGatewayService } from "./Services/SalesServices/SalesGatewayService";
+import { SalesGatewayController } from "./WebAPI/SalesControllers/SalesGatewayController";
 
-import { AnalyticsGatewayService } from "./Services/AnalyticsGatewayService";
-import { AnalyticsGatewayController } from "./WebAPI/AnalyticsGatewayController";
+import { AnalyticsGatewayService } from "./Services/AnalyticsServices/AnalyticsGatewayService";
+import { AnalyticsGatewayController } from "./WebAPI/AnalyticsControllers/AnalyticsGatewayController";
 
-import { PerformanceGatewayService } from "./Services/PerformanceGatewayService";
-import { PerformanceGatewayController } from "./WebAPI/PerformanceGatewayController";
+import { PerformanceGatewayService } from "./Services/PerformanceServices/PerformanceGatewayService";
+import { PerformanceGatewayController } from "./WebAPI/PerformanceControllers/PerformanceGatewayController";
 import { AuthGatewayService } from "./Services/AuthServices/AuthGatewayService";
 import { UserGatewayService } from "./Services/UserServices/UserGatewayService";
 import { AuthGatewayController } from "./WebAPI/AuthControllers/AuthGatewayController";
 import { UserGatewayController } from "./WebAPI/UserControllers/UserGatewayController";
+import { IAuthGatewayService } from "./Domain/services/IAuthGatewayService";
+import { IUserGatewayService } from "./Domain/services/IUserGatewayService";
+import { IAuditGatewayService } from "./Domain/services/IAuditGatewayService";
+import { IProductionGatewayService } from "./Domain/services/IProductionGatewayService";
+import { IProcessingGatewayService } from "./Domain/services/IProcessingGatewayService";
+import { IStorageGatewayService } from "./Domain/services/IStorageGatewayService";
+import { ISalesGatewayService } from "./Domain/services/ISalesGatewayService";
+import { IAnalyticsGatewayService } from "./Domain/services/IAnalyticsGatewayService";
+import { IPerformanceGatewayService } from "./Domain/services/IPerformanceGatewayService";
 
 dotenv.config({ quiet: true });
 
@@ -71,15 +80,15 @@ app.get("/__debug", (_req, res) => {
   });
 });
 
-const authGatewayService = new AuthGatewayService();
-const userGatewayService = new UserGatewayService();
-const auditGatewayService = new AuditGatewayService();
-const productionGatewayService = new ProductionGatewayService();
-const processingGatewayService = new ProcessingGatewayService();
-const storageGatewayService = new StorageGatewayService();
-const salesGatewayService = new SalesGatewayService();
-const analyticsGatewayService = new AnalyticsGatewayService();
-const performanceGatewayService = new PerformanceGatewayService();
+const authGatewayService: IAuthGatewayService = new AuthGatewayService();
+const userGatewayService: IUserGatewayService = new UserGatewayService();
+const productionGatewayService: IProductionGatewayService = new ProductionGatewayService();
+const processingGatewayService: IProcessingGatewayService = new ProcessingGatewayService();
+const storageGatewayService: IStorageGatewayService = new StorageGatewayService();
+const salesGatewayService: ISalesGatewayService = new SalesGatewayService();
+const analyticsGatewayService:IAnalyticsGatewayService = new AnalyticsGatewayService();
+const performanceGatewayService: IPerformanceGatewayService = new PerformanceGatewayService();
+const auditGatewayService: IAuditGatewayService= new AuditGatewayService();
 
 const authController = new AuthGatewayController(authGatewayService);
 const userController = new UserGatewayController(userGatewayService);

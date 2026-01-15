@@ -1,7 +1,7 @@
 import { Router, Request, Response } from "express";
-import { authenticate } from "../Middlewares/authentification/AuthMiddleware";
-import { authorize } from "../Middlewares/authorization/AuthorizeMiddleware";
-import { ProductionGatewayService } from "../Services/ProductionGatewayService";
+import { authenticate } from "../../Middlewares/authentification/AuthMiddleware";
+import { authorize } from "../../Middlewares/authorization/AuthorizeMiddleware";
+import { IProductionGatewayService } from "../../Domain/services/IProductionGatewayService";
 import axios from "axios";
 
 function handleGatewayError(
@@ -26,7 +26,7 @@ function handleGatewayError(
 export class ProductionGateWayController {
   private readonly router: Router;
 
-  constructor(private readonly service: ProductionGatewayService) {
+  constructor(private readonly service: IProductionGatewayService) {
     this.router = Router();
     this.initializeRoutes();
   }

@@ -1,7 +1,7 @@
 import { Router, Request, Response } from "express";
-import { StorageGatewayService } from "../Services/StorageGatewayService";
-import { authenticate } from "../Middlewares/authentification/AuthMiddleware";
-import { authorize } from "../Middlewares/authorization/AuthorizeMiddleware";
+import { IStorageGatewayService } from "../../Domain/services/IStorageGatewayService";
+import { authenticate } from "../../Middlewares/authentification/AuthMiddleware";
+import { authorize } from "../../Middlewares/authorization/AuthorizeMiddleware";
 import axios from "axios";
 import { AxiosError } from "axios";
 
@@ -14,7 +14,7 @@ type ApiError = AxiosError<ErrorResponseDTO> | Error;
 export class StorageGatewayController {
   private readonly router = Router();
 
-  constructor(private readonly service: StorageGatewayService) {
+  constructor(private readonly service: IStorageGatewayService) {
     this.initRoutes();
   }
 

@@ -13,9 +13,7 @@ export class AuthGatewayController {
   }
 
   private initializeRoutes(): void {
-    // ==================
-    // AUTH ROUTES
-    // ==================
+    
     this.router.post("/auth/login", this.login.bind(this));
     this.router.post("/auth/register", this.register.bind(this));
 
@@ -29,8 +27,7 @@ export class AuthGatewayController {
   }
 
   
-  // AUTH - LOGIN & REGISTER
-  
+
   
   private async login(req: Request, res: Response): Promise<void> {
     try {
@@ -61,7 +58,7 @@ export class AuthGatewayController {
   }
 
   
-  // OAUTH - START (Redirect to Google/GitHub)
+
   
 
   private async oauthGoogleStart(_req: Request, res: Response): Promise<void> {
@@ -93,7 +90,7 @@ export class AuthGatewayController {
   }
 
   
-  // OAUTH - CALLBACK (From Google/GitHub)
+ 
  
 
   private async oauthGoogleCallback(req: Request, res: Response): Promise<void> {

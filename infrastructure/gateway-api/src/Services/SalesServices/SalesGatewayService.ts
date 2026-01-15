@@ -1,6 +1,7 @@
 import axios from "axios";
+import { ISalesGatewayService } from "../../Domain/services/ISalesGatewayService";
 
-export class SalesGatewayService {
+export class SalesGatewayService implements ISalesGatewayService{
   private readonly baseUrl =
     process.env.SALES_SERVICE_URL ?? "http://localhost:3007/api/v1";
 

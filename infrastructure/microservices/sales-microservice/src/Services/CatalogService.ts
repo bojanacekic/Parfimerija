@@ -7,7 +7,7 @@ import { CachedCatalogItem } from "../Domain/models/CachedCatalogItem";
 export class CatalogService implements ICatalogService {
   private memoryCache: PerfumeDTO[] = [];
   private lastFetchTime = 0;
-  private readonly CACHE_TTL = 60000; // 60 seconds
+  private readonly CACHE_TTL = 100; 
 
   constructor(private readonly processingClient: IProcessingClient) {}
 

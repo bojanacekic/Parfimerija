@@ -1,5 +1,6 @@
 import axios from "axios";
-export class ProcessingGatewayService {
+import { IProcessingGatewayService } from "../../Domain/services/IProcessingGatewayService";
+export class ProcessingGatewayService implements IProcessingGatewayService{
   private readonly baseUrl =
     (process.env.PROCESSING_SERVICE_API ?? "") + "/processing";
 

@@ -1,11 +1,11 @@
 import { Router, Request, Response } from "express";
-import { AuditGatewayService } from "../../Services/AuditServices/AuditGatewayService";
+import { IAuditGatewayService } from "../../Domain/services/IAuditGatewayService";
 import { authenticate } from "../../Middlewares/authentification/AuthMiddleware";
 
 export class AuditController {
   private readonly router = Router();
 
-  constructor(private readonly service: AuditGatewayService) {
+  constructor(private readonly service: IAuditGatewayService) {
     this.initRoutes();
   }
 
