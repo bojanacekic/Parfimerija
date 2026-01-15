@@ -10,7 +10,7 @@ export class SalesAnalysisController {
   }
 
   private initRoutes(): void {
-    // ✅ FIX: Trend sada prima period kao query parametar
+   
     this.router.get("/analytics/reports/summary/:period", this.summary);
     this.router.get("/analytics/reports/trend", this.trend);
     this.router.get("/analytics/reports/top10/revenue", this.top10Revenue);
@@ -57,15 +57,15 @@ export class SalesAnalysisController {
     }
   };
 
-  // ✅ Summary endpoint - pravi izveštaj i vraća summary
+ 
   private summary = async (req: Request, res: Response) => {
     try {
       const period = String(req.params.period);
 
-      // Prvo napravi/dohvati izveštaj
+      
       await this.service.getOrCreateReport(period);
 
-      // Zatim vrati summary podatke
+     
       const result = await this.service.getSummary(period);
       res.json(result);
     } catch (e) {
@@ -73,7 +73,7 @@ export class SalesAnalysisController {
     }
   };
 
-  // ✅ FIX: Trend sada prima period kao query parametar
+ 
   private trend = async (req: Request, res: Response) => {
     try {
       const period = String(req.query.period || "month");
