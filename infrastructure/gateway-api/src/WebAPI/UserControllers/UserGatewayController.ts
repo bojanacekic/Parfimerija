@@ -12,9 +12,7 @@ export class UserGatewayController {
   }
 
   private initializeRoutes(): void {
-    // ==================
-    // USER ROUTES
-    // ==================
+    
     this.router.get(
       "/users", 
       authenticate, 
@@ -30,9 +28,7 @@ export class UserGatewayController {
     );
   }
 
-  // ==========================================
-  // USERS
-  // ==========================================
+  
 
   private async getAllUsers(req: Request, res: Response): Promise<void> {
     try {
