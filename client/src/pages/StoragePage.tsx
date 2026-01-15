@@ -15,7 +15,7 @@ import { WarehouseList } from "../components/storage/WarehouseList";
 import { PackageList } from "../components/storage/PackageList";
 import { StorageSendPanel } from "../components/storage/StorageSendPanel";
 import { PackageStatus } from "../enums/PackageStatus";
-import axios,{ AxiosError } from "axios";
+import axios, { AxiosError } from "axios";
 
 const getErrorMessage = (
   err: Error | AxiosError | { message: string; response?: { data?: { message?: string } } }
@@ -73,32 +73,42 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
   const getWarehouseAvailableCapacity = (warehouseId: number): number => {
     const warehouse = warehouses.find(w => w.id === warehouseId);
     if (!warehouse) return 0;
-    
+
     const currentPackages = packages.filter(p => p.skladisteId === warehouseId).length;
     return warehouse.maksimalanBrojAmbalaza - currentPackages;
   };
 
   const getWarehouseCapacityInfo = (warehouseId: number) => {
     const warehouse = warehouses.find(w => w.id === warehouseId);
-    
+
     if (!warehouse) {
-      return { 
-        current: 0, 
-        max: 0, 
-        available: 0, 
-        isFull: true 
+      return {
+        current: 0,
+        max: 0,
+        available: 0,
+        isFull: true
       };
     }
-    
+
     const current = packages.filter(p => p.skladisteId === warehouseId).length;
     const max = warehouse.maksimalanBrojAmbalaza;
     const available = max - current;
     const isFull = available <= 0;
-    
+
     return { current, max, available, isFull };
   };
 
-
+  const isBatchAlreadyUsed = (batchId: number, excludePackageId?: number): boolean => {
+    return packages.some(pkg => {
+      if (excludePackageId && pkg.id === excludePackageId) return false;
+      try {
+        const batchIds = JSON.parse(pkg.parfemiIds || "[]");
+        return batchIds.includes(batchId);
+      } catch {
+        return false;
+      }
+    });
+  };
 
   const fetchProcessingBatches = async () => {
     if (!token) return;
@@ -147,7 +157,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
       setStorageInfo(data);
     } catch (err) {
       setError(getErrorMessage(err as Error));
-    }finally {
+    } finally {
       setIsLoadingInfo(false);
     }
   };
@@ -155,7 +165,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
   useEffect(() => {
     if (token) {
       fetchProcessingBatches();
-      fetchPackages(); 
+      fetchPackages();
     }
   }, [token]);
 
@@ -202,12 +212,12 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
       fetchWarehouses();
       setTimeout(() => setSuccess(null), 3000);
     } catch (err) {
-      if(err instanceof Error){
+      if (err instanceof Error) {
         setError(err.message);
-      }else{
+      } else {
         setError("Greška pri ažuriranju skladišta");
       }
-      
+
     }
   };
 
@@ -222,12 +232,12 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
       fetchWarehouses();
       setTimeout(() => setSuccess(null), 3000);
     } catch (err) {
-      if(err instanceof Error){
+      if (err instanceof Error) {
         setError(err.message);
-      }else{
+      } else {
         setError("Greška pri brisanju skladišta");
       }
-      
+
     }
   };
 
@@ -247,12 +257,12 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
       fetchPackages();
       setTimeout(() => setSuccess(null), 3000);
     } catch (err) {
-      if(err instanceof Error){
+      if (err instanceof Error) {
         setError(err.message);
-      }else{
+      } else {
         setError("Greška pri kreiranju ambalaže");
       }
-      
+
     }
   };
 
@@ -264,19 +274,19 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
         adresaPosiljaoca: editingPackage.adresaPosiljaoca,
         skladisteId: editingPackage.skladisteId,
         parfemiIds: editingPackage.parfemiIds,
-        };
+      };
       await storageAPI.updatePackage(token, editingPackage.id, updateData);
       setSuccess(`Ambalaža #${editingPackage.id} uspešno ažurirana`);
       setEditingPackage(null);
       fetchPackages();
       setTimeout(() => setSuccess(null), 3000);
     } catch (err) {
-      if(err instanceof Error){
+      if (err instanceof Error) {
         setError(err.message);
-      }else{
+      } else {
         setError("Greška pri azuriranju ambalaže");
       }
-      
+
     }
   };
 
@@ -291,12 +301,12 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
       fetchPackages();
       setTimeout(() => setSuccess(null), 3000);
     } catch (err) {
-      if(err instanceof Error){
+      if (err instanceof Error) {
         setError(err.message);
-      }else{
+      } else {
         setError("Greška pri brisanju ambalaže");
       }
-      
+
     }
   };
 
@@ -338,6 +348,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
           ← Nazad na Dashboard
         </button>
       </div>
+      
 
       {error && (
         <div
@@ -650,7 +661,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                       if (batchIds.length === 0) return "Nema dodeljenih batch-eva";
                       return batchIds.map((id: number) => {
                         const batch = processingBatches.find(b => b.id === id);
-                        return batch 
+                        return batch
                           ? `${batch.perfumeType} (${batch.bottleCount}×${batch.bottleVolumeMl}ml)`
                           : `Batch ID: ${id}`;
                       }).join(", ");
@@ -841,8 +852,8 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                   style={{
                     opacity:
                       !newWarehouseData.naziv.trim() ||
-                      !newWarehouseData.lokacija.trim() ||
-                      newWarehouseData.maksimalanBrojAmbalaza <= 0
+                        !newWarehouseData.lokacija.trim() ||
+                        newWarehouseData.maksimalanBrojAmbalaza <= 0
                         ? 0.5
                         : 1,
                   }}
@@ -994,8 +1005,8 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                   style={{
                     opacity:
                       !editingWarehouse.naziv.trim() ||
-                      !editingWarehouse.lokacija.trim() ||
-                      editingWarehouse.maksimalanBrojAmbalaza <= 0
+                        !editingWarehouse.lokacija.trim() ||
+                        editingWarehouse.maksimalanBrojAmbalaza <= 0
                         ? 0.5
                         : 1,
                   }}
@@ -1124,7 +1135,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                       skladisteId: Number(e.target.value),
                     })
                   }
-                  style={{ 
+                  style={{
                     width: "100%",
                     fontSize: "14px",
                   }}
@@ -1132,10 +1143,10 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                   <option value={0}>Izaberite skladište...</option>
                   {warehouses.map((w) => {
                     const capacity = getWarehouseCapacityInfo(w.id);
-                    
+
                     return (
-                      <option 
-                        key={w.id} 
+                      <option
+                        key={w.id}
                         value={w.id}
                         disabled={capacity.isFull}
                         style={{
@@ -1144,31 +1155,31 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                         }}
                       >
                         {capacity.isFull && "⚠️ PUNO | "}
-                        {w.naziv} (ID: {w.id}) - {w.lokacija} | 
+                        {w.naziv} (ID: {w.id}) - {w.lokacija} |
                         {capacity.current}/{capacity.max}
                         {!capacity.isFull && ` (Slobodno: ${capacity.available})`}
                       </option>
                     );
                   })}
                 </select>
-                
-                {newPackageData.skladisteId > 0 && 
-                 getWarehouseAvailableCapacity(newPackageData.skladisteId) <= 0 && (
-                  <div
-                    style={{
-                      marginTop: "8px",
-                      padding: "8px",
-                      backgroundColor: "rgba(244, 67, 54, 0.15)",
-                      borderLeft: "4px solid #ef5350",
-                      borderRadius: "4px",
-                      fontSize: "13px",
-                      color: "#ef5350",
-                      fontWeight: 600,
-                    }}
-                  >
-                    ⚠️ Izabrano skladište je popunjeno! Molimo izaberite drugo skladište.
-                  </div>
-                )}
+
+                {newPackageData.skladisteId > 0 &&
+                  getWarehouseAvailableCapacity(newPackageData.skladisteId) <= 0 && (
+                    <div
+                      style={{
+                        marginTop: "8px",
+                        padding: "8px",
+                        backgroundColor: "rgba(244, 67, 54, 0.15)",
+                        borderLeft: "4px solid #ef5350",
+                        borderRadius: "4px",
+                        fontSize: "13px",
+                        color: "#ef5350",
+                        fontWeight: 600,
+                      }}
+                    >
+                      ⚠️ Izabrano skladište je popunjeno! Molimo izaberite drugo skladište.
+                    </div>
+                  )}
               </div>
 
               <div style={{ marginBottom: "15px" }}>
@@ -1217,396 +1228,411 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                       }}
                       style={{ width: "100%" }}
                     >
-                      {processingBatches.map((batch) => (
-                        <option key={batch.id} value={batch.id}>
-                          {batch.perfumeType} - {batch.bottleCount} bočica ×{" "}
-                          {batch.bottleVolumeMl}ml (ID: {batch.id})
-                        </option>
-                      ))}
+                      {processingBatches.map((batch) => {
+                        const isUsed = isBatchAlreadyUsed(batch.id);
+                        return (
+                          <option
+                            key={batch.id}
+                            value={batch.id}
+                            style={{
+                              color: isUsed ? "#ef5350" : "inherit",
+                              fontWeight: isUsed ? 700 : 400,
+                            }}
+                          >
+                            {isUsed && "⚠️ VEĆ KORIŠĆEN | "}
+                            {batch.perfumeType} - {batch.bottleCount} bočica × {batch.bottleVolumeMl}ml (ID: {batch.id})
+                          </option>
+                        );
+                      })}
                     </select>
-                    <div
-                      style={{
-                        marginTop: "8px",
-                        fontSize: "12px",
-                        opacity: 0.7,
-                      }}
-                    >
-                      💡 Drži CTRL (ili CMD) i klikni da izabereš više batch-eva
-                    </div>
-                    <div
-                      style={{
-                        marginTop: "8px",
-                        fontSize: "13px",
-                        color: "#42a5f5",
-                      }}
-                    >
-                      Izabrano batch-eva:{" "}
-                      <strong>
-                        {JSON.parse(newPackageData.parfemiIds || "[]").length}
-                      </strong>
+
+                    {/* Upozorenje za već korišćene batch-eve */}
+                    {(() => {
+                      const selectedBatches = JSON.parse(newPackageData.parfemiIds || "[]");
+                      const usedBatches = selectedBatches.filter((id: number) => isBatchAlreadyUsed(id));
+
+                      return usedBatches.length > 0 && (
+                        <div
+                          style={{
+                            marginTop: "8px",
+                            padding: "8px",
+                            backgroundColor: "rgba(244, 67, 54, 0.15)",
+                            borderLeft: "4px solid #ef5350",
+                            borderRadius: "4px",
+                            fontSize: "13px",
+                            color: "#ef5350",
+                            fontWeight: 600,
+                          }}
+                        >
+                          ⚠️ Upozorenje: {usedBatches.length} batch{usedBatches.length === 1 ? '' : '-eva'} već korišćen{usedBatches.length === 1 ? '' : 'o'} u drugoj ambalaži! Jedan parfem može biti samo u jednoj ambalaži.
+                        </div>
+                      );
+                    })()}
+                    <div style={{ marginTop: "8px", fontSize: "13px", color: "#42a5f5" }}>
+                      Izabrano batch-eva: <strong>{JSON.parse(newPackageData.parfemiIds || "[]").length}</strong>
                     </div>
                   </>
                 )}
-              </div>
 
-              <div
-                className="card"
-                style={{
-                  padding: "12px",
-                  fontSize: "13px",
-                  marginBottom: "15px",
-                  backgroundColor: "rgba(33, 150, 243, 0.15)",
-                  borderLeft: "4px solid #42a5f5",
-                }}
-              >
-                <span style={{ color: "#42a5f5" }}>
-                  💡 <strong>Status:</strong> Nova ambalaža će automatski biti kreirana sa statusom{" "}
-                  <strong>SPAKOVAN</strong>. Status se menja u <strong>POSLAT</strong> kada pošaljete ambalažu na tab "Slanje".
-                </span>
-              </div>
-
-              <div
-                style={{
-                  marginTop: "20px",
-                  display: "flex",
-                  justifyContent: "flex-end",
-                  gap: "10px",
-                }}
-              >
-                <button
-                  onClick={() => setShowCreatePackage(false)}
-                  className="btn btn-ghost"
-                >
-                  Otkaži
-                </button>
-                <button
-                  onClick={handleCreatePackage}
-                  disabled={
-                    !newPackageData.naziv.trim() ||
-                    !newPackageData.adresaPosiljaoca.trim() ||
-                    newPackageData.skladisteId <= 0 ||
-                    JSON.parse(newPackageData.parfemiIds || "[]").length === 0 ||
-                    getWarehouseAvailableCapacity(newPackageData.skladisteId) <= 0
-                  }
-                  className="btn btn-accent"
+                <div
+                  className="card"
                   style={{
-                    opacity:
+                    padding: "12px",
+                    fontSize: "13px",
+                    marginBottom: "15px",
+                    backgroundColor: "rgba(33, 150, 243, 0.15)",
+                    borderLeft: "4px solid #42a5f5",
+                  }}
+                >
+                  <span style={{ color: "#42a5f5" }}>
+                    💡 <strong>Status:</strong> Nova ambalaža će automatski biti kreirana sa statusom{" "}
+                    <strong>SPAKOVAN</strong>. Status se menja u <strong>POSLAT</strong> kada pošaljete ambalažu na tab "Slanje".
+                  </span>
+                </div>
+
+                <div
+                  style={{
+                    marginTop: "20px",
+                    display: "flex",
+                    justifyContent: "flex-end",
+                    gap: "10px",
+                  }}
+                >
+                  <button
+                    onClick={() => setShowCreatePackage(false)}
+                    className="btn btn-ghost"
+                  >
+                    Otkaži
+                  </button>
+                  <button
+                    onClick={handleCreatePackage}
+                    disabled={
                       !newPackageData.naziv.trim() ||
                       !newPackageData.adresaPosiljaoca.trim() ||
                       newPackageData.skladisteId <= 0 ||
                       JSON.parse(newPackageData.parfemiIds || "[]").length === 0 ||
                       getWarehouseAvailableCapacity(newPackageData.skladisteId) <= 0
-                        ? 0.5
-                        : 1,
-                  }}
-                >
-                  Sačuvaj
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {editingPackage && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            background: "rgba(0, 0, 0, 0.8)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 1000,
-            overflow: "auto",
-          }}
-          onClick={() => setEditingPackage(null)}
-        >
-          <div
-            className="card"
-            style={{
-              width: "700px",
-              maxWidth: "90%",
-              maxHeight: "90vh",
-              overflowY: "auto",
-              padding: 0,
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div
-              style={{
-                padding: "16px 20px",
-                borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-              }}
-            >
-              <h3 style={{ margin: 0 }}>
-                ✏️ Izmeni ambalažu #{editingPackage.id}
-              </h3>
-              <button
-                onClick={() => setEditingPackage(null)}
-                className="btn btn-ghost"
-                style={{ padding: "4px 12px" }}
-              >
-                ✕
-              </button>
-            </div>
-
-            <div style={{ padding: "20px" }}>
-              <div style={{ marginBottom: "15px" }}>
-                <label
-                  style={{
-                    display: "block",
-                    marginBottom: "8px",
-                    fontWeight: 700,
-                    fontSize: "14px",
-                  }}
-                >
-                  Naziv ambalaže:
-                </label>
-                <input
-                  type="text"
-                  value={editingPackage.naziv}
-                  onChange={(e) =>
-                    setEditingPackage({ ...editingPackage, naziv: e.target.value })
-                  }
-                  style={{ width: "100%" }}
-                />
-              </div>
-
-              <div style={{ marginBottom: "15px" }}>
-                <label
-                  style={{
-                    display: "block",
-                    marginBottom: "8px",
-                    fontWeight: 700,
-                    fontSize: "14px",
-                  }}
-                >
-                  Adresa pošiljaoca:
-                </label>
-                <input
-                  type="text"
-                  value={editingPackage.adresaPosiljaoca}
-                  onChange={(e) =>
-                    setEditingPackage({
-                      ...editingPackage,
-                      adresaPosiljaoca: e.target.value,
-                    })
-                  }
-                  style={{ width: "100%" }}
-                />
-              </div>
-
-              <div style={{ marginBottom: "15px" }}>
-                <label
-                  style={{
-                    display: "block",
-                    marginBottom: "8px",
-                    fontWeight: 700,
-                    fontSize: "14px",
-                  }}
-                >
-                  Skladište:
-                </label>
-                <select
-                  value={editingPackage.skladisteId}
-                  onChange={(e) =>
-                    setEditingPackage({
-                      ...editingPackage,
-                      skladisteId: Number(e.target.value),
-                    })
-                  }
-                  style={{ 
-                    width: "100%",
-                    fontSize: "14px",
-                  }}
-                >
-                  {warehouses.map((w) => {
-                    const originalPackage = packages.find(p => p.id === editingPackage.id);
-                    const isCurrentWarehouse = w.id === originalPackage?.skladisteId;
-                    const capacity = getWarehouseCapacityInfo(w.id);
-                    const isFull = capacity.isFull && !isCurrentWarehouse;
-                    
-                    return (
-                      <option 
-                        key={w.id} 
-                        value={w.id}
-                        disabled={isFull}
-                        style={{
-                          color: isFull ? "#ef5350" : isCurrentWarehouse ? "#42a5f5" : "inherit",
-                          fontWeight: isFull || isCurrentWarehouse ? 700 : 400,
-                        }}
-                      >
-                        {isFull && "⚠️ PUNO | "}
-                        {isCurrentWarehouse && "📍 TRENUTNO | "}
-                        {w.naziv} (ID: {w.id}) - {w.lokacija} | 
-                        {capacity.current}/{capacity.max}
-                        {!isFull && !isCurrentWarehouse && ` (Slobodno: ${capacity.available})`}
-                      </option>
-                    );
-                  })}
-                </select>
-                
-                {(() => {
-                  const originalPackage = packages.find(p => p.id === editingPackage.id);
-                  const isChangingWarehouse = originalPackage && editingPackage.skladisteId !== originalPackage.skladisteId;
-                  const newWarehouseIsFull = getWarehouseAvailableCapacity(editingPackage.skladisteId) <= 0;
-                  
-                  return isChangingWarehouse && newWarehouseIsFull && (
-                    <div
-                      style={{
-                        marginTop: "8px",
-                        padding: "8px",
-                        backgroundColor: "rgba(244, 67, 54, 0.15)",
-                        borderLeft: "4px solid #ef5350",
-                        borderRadius: "4px",
-                        fontSize: "13px",
-                        color: "#ef5350",
-                        fontWeight: 600,
-                      }}
-                    >
-                      ⚠️ Izabrano skladište je popunjeno! Molimo izaberite drugo skladište.
-                    </div>
-                  );
-                })()}
-              </div>
-
-              <div style={{ marginBottom: "15px" }}>
-                <label
-                  style={{
-                    display: "block",
-                    marginBottom: "8px",
-                    fontWeight: 700,
-                    fontSize: "14px",
-                  }}
-                >
-                  Izaberite batch-eve prerade:
-                </label>
-
-                {processingBatches.length === 0 ? (
-                  <div
-                    className="card"
+                    }
+                    className="btn btn-accent"
                     style={{
-                      padding: "20px",
-                      textAlign: "center",
-                      backgroundColor: "rgba(255, 152, 0, 0.15)",
-                      borderLeft: "4px solid #ffa726",
+                      opacity:
+                        !newPackageData.naziv.trim() ||
+                          !newPackageData.adresaPosiljaoca.trim() ||
+                          newPackageData.skladisteId <= 0 ||
+                          JSON.parse(newPackageData.parfemiIds || "[]").length === 0 ||
+                          getWarehouseAvailableCapacity(newPackageData.skladisteId) <= 0
+                          ? 0.5
+                          : 1,
                     }}
                   >
-                    <span style={{ color: "#ffa726", fontSize: "14px" }}>
-                      ⚠️ Nema dostupnih batch-eva prerade.
-                    </span>
-                  </div>
-                ) : (
-                  <>
-                    <select
-                      multiple
-                      size={8}
-                      value={JSON.parse(editingPackage.parfemiIds || "[]")}
-                      onChange={(e) => {
-                        const selected = Array.from(
-                          e.target.selectedOptions,
-                          (option) => Number(option.value)
-                        );
-                        setEditingPackage({
-                          ...editingPackage,
-                          parfemiIds: JSON.stringify(selected),
-                        });
-                      }}
-                      style={{ width: "100%" }}
-                    >
-                      {processingBatches.map((batch) => (
-                        <option key={batch.id} value={batch.id}>
-                          {batch.perfumeType} - {batch.bottleCount} bočica ×{" "}
-                          {batch.bottleVolumeMl}ml (ID: {batch.id})
-                        </option>
-                      ))}
-                    </select>
-                    <div
-                      style={{
-                        marginTop: "8px",
-                        fontSize: "12px",
-                        opacity: 0.7,
-                      }}
-                    >
-                      💡 Drži CTRL (ili CMD) i klikni da izabereš više batch-eva
-                    </div>
-                    <div
-                      style={{
-                        marginTop: "8px",
-                        fontSize: "13px",
-                        color: "#42a5f5",
-                      }}
-                    >
-                      Izabrano batch-eva:{" "}
-                      <strong>
-                        {JSON.parse(editingPackage.parfemiIds || "[]").length}
-                      </strong>
-                    </div>
-                  </>
-                )}
-              </div>
-
-
-              <div
-                style={{
-                  marginTop: "20px",
-                  display: "flex",
-                  justifyContent: "flex-end",
-                  gap: "10px",
-                }}
-              >
-                <button
-                  onClick={() => setEditingPackage(null)}
-                  className="btn btn-ghost"
-                >
-                  Otkaži
-                </button>
-                <button
-                  onClick={handleUpdatePackage}
-                  disabled={(() => {
-                    const originalPackage = packages.find(p => p.id === editingPackage.id);
-                    const isChangingWarehouse = originalPackage && editingPackage.skladisteId !== originalPackage.skladisteId;
-                    const newWarehouseIsFull = isChangingWarehouse && getWarehouseAvailableCapacity(editingPackage.skladisteId) <= 0;
-                    
-                    return (
-                      !editingPackage.naziv.trim() ||
-                      !editingPackage.adresaPosiljaoca.trim() ||
-                      editingPackage.skladisteId <= 0 ||
-                      JSON.parse(editingPackage.parfemiIds || "[]").length === 0 ||
-                      newWarehouseIsFull
-                    );
-                  })()}
-                  className="btn btn-accent"
-                  style={{
-                    opacity: (() => {
-                      const originalPackage = packages.find(p => p.id === editingPackage.id);
-                      const isChangingWarehouse = originalPackage && editingPackage.skladisteId !== originalPackage.skladisteId;
-                      const newWarehouseIsFull = isChangingWarehouse && getWarehouseAvailableCapacity(editingPackage.skladisteId) <= 0;
-                      
-                      return (
-                        !editingPackage.naziv.trim() ||
-                        !editingPackage.adresaPosiljaoca.trim() ||
-                        editingPackage.skladisteId <= 0 ||
-                        JSON.parse(editingPackage.parfemiIds || "[]").length === 0 ||
-                        newWarehouseIsFull
-                      ) ? 0.5 : 1;
-                    })(),
-                  }}
-                >
-                  Sačuvaj
-                </button>
+                    Sačuvaj
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         </div>
       )}
-    </div>
-  );
+
+          {editingPackage && (
+            <div
+              style={{
+                position: "fixed",
+                top: 0,
+                left: 0,
+                right: 0,
+                bottom: 0,
+                background: "rgba(0, 0, 0, 0.8)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                zIndex: 1000,
+                overflow: "auto",
+              }}
+              onClick={() => setEditingPackage(null)}
+            >
+              <div
+                className="card"
+                style={{
+                  width: "700px",
+                  maxWidth: "90%",
+                  maxHeight: "90vh",
+                  overflowY: "auto",
+                  padding: 0,
+                }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div
+                  style={{
+                    padding: "16px 20px",
+                    borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                  }}
+                >
+                  <h3 style={{ margin: 0 }}>
+                    ✏️ Izmeni ambalažu #{editingPackage.id}
+                  </h3>
+                  <button
+                    onClick={() => setEditingPackage(null)}
+                    className="btn btn-ghost"
+                    style={{ padding: "4px 12px" }}
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                <div style={{ padding: "20px" }}>
+                  <div style={{ marginBottom: "15px" }}>
+                    <label
+                      style={{
+                        display: "block",
+                        marginBottom: "8px",
+                        fontWeight: 700,
+                        fontSize: "14px",
+                      }}
+                    >
+                      Naziv ambalaže:
+                    </label>
+                    <input
+                      type="text"
+                      value={editingPackage.naziv}
+                      onChange={(e) =>
+                        setEditingPackage({ ...editingPackage, naziv: e.target.value })
+                      }
+                      style={{ width: "100%" }}
+                    />
+                  </div>
+
+                  <div style={{ marginBottom: "15px" }}>
+                    <label
+                      style={{
+                        display: "block",
+                        marginBottom: "8px",
+                        fontWeight: 700,
+                        fontSize: "14px",
+                      }}
+                    >
+                      Adresa pošiljaoca:
+                    </label>
+                    <input
+                      type="text"
+                      value={editingPackage.adresaPosiljaoca}
+                      onChange={(e) =>
+                        setEditingPackage({
+                          ...editingPackage,
+                          adresaPosiljaoca: e.target.value,
+                        })
+                      }
+                      style={{ width: "100%" }}
+                    />
+                  </div>
+
+                  <div style={{ marginBottom: "15px" }}>
+                    <label
+                      style={{
+                        display: "block",
+                        marginBottom: "8px",
+                        fontWeight: 700,
+                        fontSize: "14px",
+                      }}
+                    >
+                      Skladište:
+                    </label>
+                    <select
+                      value={editingPackage.skladisteId}
+                      onChange={(e) =>
+                        setEditingPackage({
+                          ...editingPackage,
+                          skladisteId: Number(e.target.value),
+                        })
+                      }
+                      style={{
+                        width: "100%",
+                        fontSize: "14px",
+                      }}
+                    >
+                      {warehouses.map((w) => {
+                        const originalPackage = packages.find(p => p.id === editingPackage.id);
+                        const isCurrentWarehouse = w.id === originalPackage?.skladisteId;
+                        const capacity = getWarehouseCapacityInfo(w.id);
+                        const isFull = capacity.isFull && !isCurrentWarehouse;
+
+                        return (
+                          <option
+                            key={w.id}
+                            value={w.id}
+                            disabled={isFull}
+                            style={{
+                              color: isFull ? "#ef5350" : isCurrentWarehouse ? "#42a5f5" : "inherit",
+                              fontWeight: isFull || isCurrentWarehouse ? 700 : 400,
+                            }}
+                          >
+                            {isFull && "⚠️ PUNO | "}
+                            {isCurrentWarehouse && "📍 TRENUTNO | "}
+                            {w.naziv} (ID: {w.id}) - {w.lokacija} |
+                            {capacity.current}/{capacity.max}
+                            {!isFull && !isCurrentWarehouse && ` (Slobodno: ${capacity.available})`}
+                          </option>
+                        );
+                      })}
+                    </select>
+
+                    {(() => {
+                      const originalPackage = packages.find(p => p.id === editingPackage.id);
+                      const isChangingWarehouse = originalPackage && editingPackage.skladisteId !== originalPackage.skladisteId;
+                      const newWarehouseIsFull = getWarehouseAvailableCapacity(editingPackage.skladisteId) <= 0;
+
+                      return isChangingWarehouse && newWarehouseIsFull && (
+                        <div
+                          style={{
+                            marginTop: "8px",
+                            padding: "8px",
+                            backgroundColor: "rgba(244, 67, 54, 0.15)",
+                            borderLeft: "4px solid #ef5350",
+                            borderRadius: "4px",
+                            fontSize: "13px",
+                            color: "#ef5350",
+                            fontWeight: 600,
+                          }}
+                        >
+                          ⚠️ Izabrano skladište je popunjeno! Molimo izaberite drugo skladište.
+                        </div>
+                      );
+                    })()}
+                  </div>
+
+                  <div style={{ marginBottom: "15px" }}>
+                    <label
+                      style={{
+                        display: "block",
+                        marginBottom: "8px",
+                        fontWeight: 700,
+                        fontSize: "14px",
+                      }}
+                    >
+                      Izaberite batch-eve prerade:
+                    </label>
+
+                    {processingBatches.length === 0 ? (
+                      <div
+                        className="card"
+                        style={{
+                          padding: "20px",
+                          textAlign: "center",
+                          backgroundColor: "rgba(255, 152, 0, 0.15)",
+                          borderLeft: "4px solid #ffa726",
+                        }}
+                      >
+                        <span style={{ color: "#ffa726", fontSize: "14px" }}>
+                          ⚠️ Nema dostupnih batch-eva prerade.
+                        </span>
+                      </div>
+                    ) : (
+                      <>
+                        <select
+                          multiple
+                          size={8}
+                          value={JSON.parse(editingPackage.parfemiIds || "[]")}
+                          onChange={(e) => {
+                            const selected = Array.from(
+                              e.target.selectedOptions,
+                              (option) => Number(option.value)
+                            );
+                            setEditingPackage({
+                              ...editingPackage,
+                              parfemiIds: JSON.stringify(selected),
+                            });
+                          }}
+                          style={{ width: "100%" }}
+                        >
+                          {processingBatches.map((batch) => (
+                            <option key={batch.id} value={batch.id}>
+                              {batch.perfumeType} - {batch.bottleCount} bočica ×{" "}
+                              {batch.bottleVolumeMl}ml (ID: {batch.id})
+                            </option>
+                          ))}
+                        </select>
+                        <div
+                          style={{
+                            marginTop: "8px",
+                            fontSize: "12px",
+                            opacity: 0.7,
+                          }}
+                        >
+                          💡 Drži CTRL (ili CMD) i klikni da izabereš više batch-eva
+                        </div>
+                        <div
+                          style={{
+                            marginTop: "8px",
+                            fontSize: "13px",
+                            color: "#42a5f5",
+                          }}
+                        >
+                          Izabrano batch-eva:{" "}
+                          <strong>
+                            {JSON.parse(editingPackage.parfemiIds || "[]").length}
+                          </strong>
+                        </div>
+                      </>
+                    )}
+                  </div>
+
+
+                  <div
+                    style={{
+                      marginTop: "20px",
+                      display: "flex",
+                      justifyContent: "flex-end",
+                      gap: "10px",
+                    }}
+                  >
+                    <button
+                      onClick={() => setEditingPackage(null)}
+                      className="btn btn-ghost"
+                    >
+                      Otkaži
+                    </button>
+                    <button
+                      onClick={handleUpdatePackage}
+                      disabled={(() => {
+                        const originalPackage = packages.find(p => p.id === editingPackage.id);
+                        const isChangingWarehouse = originalPackage && editingPackage.skladisteId !== originalPackage.skladisteId;
+                        const newWarehouseIsFull = isChangingWarehouse && getWarehouseAvailableCapacity(editingPackage.skladisteId) <= 0;
+
+                        return (
+                          !editingPackage.naziv.trim() ||
+                          !editingPackage.adresaPosiljaoca.trim() ||
+                          editingPackage.skladisteId <= 0 ||
+                          JSON.parse(editingPackage.parfemiIds || "[]").length === 0 ||
+                          newWarehouseIsFull
+                        );
+                      })()}
+                      className="btn btn-accent"
+                      style={{
+                        opacity: (() => {
+                          const originalPackage = packages.find(p => p.id === editingPackage.id);
+                          const isChangingWarehouse = originalPackage && editingPackage.skladisteId !== originalPackage.skladisteId;
+                          const newWarehouseIsFull = isChangingWarehouse && getWarehouseAvailableCapacity(editingPackage.skladisteId) <= 0;
+
+                          return (
+                            !editingPackage.naziv.trim() ||
+                            !editingPackage.adresaPosiljaoca.trim() ||
+                            editingPackage.skladisteId <= 0 ||
+                            JSON.parse(editingPackage.parfemiIds || "[]").length === 0 ||
+                            newWarehouseIsFull
+                          ) ? 0.5 : 1;
+                        })(),
+                      }}
+                    >
+                      Sačuvaj
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
 };
