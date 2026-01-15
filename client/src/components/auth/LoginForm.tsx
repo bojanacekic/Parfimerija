@@ -55,7 +55,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({ authAPI }) => {
       [fieldName]: value,
     });
     
-    // Clear error for this field when user types
     setErrors(prev => ({
       ...prev,
       [fieldName]: undefined,

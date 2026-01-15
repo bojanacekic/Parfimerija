@@ -27,7 +27,6 @@ export class AnalyticsGatewayController {
     this.router.get("/receipts/:id", authenticate, this.getReceiptById);
   }
 
-  // ===== Central error handler =====
   private handleError(res: Response, error: Error, fallback: string) {
     let status = 502;
     let message = fallback;

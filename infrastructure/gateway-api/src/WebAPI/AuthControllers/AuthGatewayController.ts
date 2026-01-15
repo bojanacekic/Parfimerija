@@ -17,11 +17,9 @@ export class AuthGatewayController {
     this.router.post("/auth/login", this.login.bind(this));
     this.router.post("/auth/register", this.register.bind(this));
 
-    // OAuth start (redirect to provider)
     this.router.get("/auth/oauth/google", this.oauthGoogleStart.bind(this));
     this.router.get("/auth/oauth/github", this.oauthGithubStart.bind(this));
 
-    // OAuth callback (from provider)
     this.router.get("/auth/oauth/google/callback", this.oauthGoogleCallback.bind(this));
     this.router.get("/auth/oauth/github/callback", this.oauthGithubCallback.bind(this));
   }

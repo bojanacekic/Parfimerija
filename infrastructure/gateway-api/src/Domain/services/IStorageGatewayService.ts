@@ -10,7 +10,6 @@ import { StorageInfoDTO } from "../DTOs/StorageInfoDTO";
 import { WarehouseCapacityDTO } from "../DTOs/WarehouseCapacityDTO";
 
 export interface IStorageGatewayService {
-    // Warehouses
     getAllWarehouses(token?: string): Promise<WarehouseDTO[]>;
     getWarehouseById(id: number, token?: string): Promise<WarehouseDTO>;
     createWarehouse(data: CreateWarehouseDTO, token?: string): Promise<WarehouseDTO>;
@@ -18,7 +17,6 @@ export interface IStorageGatewayService {
     deleteWarehouse(id: number, token?: string): Promise<void>;
     getWarehouseCapacity(id: number, token?: string): Promise<WarehouseCapacityDTO>;
 
-    // Packages
     getAllPackages(token?: string): Promise<PackageDTO[]>;
     getPackageById(id: number, token?: string): Promise<PackageDTO>;
     createPackage(data: CreatePackageDTO, token?: string): Promise<PackageDTO>;
@@ -27,7 +25,6 @@ export interface IStorageGatewayService {
     getPackagesByStatus(status: string, token?: string): Promise<PackageDTO[]>;
     getPackagesByWarehouse(warehouseId: number, token?: string): Promise<PackageDTO[]>;
 
-    // Storage Operations
-sendPackages(data: SendPackagesRequestDTO, token?: string, userRole?: string): Promise<SendPackagesResponseDTO>;
+    sendPackages(data: SendPackagesRequestDTO, token?: string, userRole?: string): Promise<SendPackagesResponseDTO>;
     getStorageInfo(token?: string, userRole?: string): Promise<StorageInfoDTO>;
 }

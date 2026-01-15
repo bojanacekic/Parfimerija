@@ -13,7 +13,6 @@ export class PerformanceGatewayService implements IPerformanceGatewayService{
     return headers;
   }
 
-  // SIMULACIJA
   async simulate<TRequest, TResponse>(
     body: TRequest,
     token?: string
@@ -27,7 +26,6 @@ export class PerformanceGatewayService implements IPerformanceGatewayService{
     return res.data;
   }
 
-  // REPORTS
   async createReport<TRequest, TResponse>(
     body: TRequest,
     token?: string
@@ -62,7 +60,6 @@ export class PerformanceGatewayService implements IPerformanceGatewayService{
     return res.data;
   }
 
-  // PDF: mora binary
   async exportPdf(
     id: number,
     token?: string

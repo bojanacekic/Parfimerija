@@ -23,7 +23,6 @@ export const WarehouseList: React.FC<WarehouseListProps> = ({
   const [sortBy, setSortBy] = useState<"naziv" | "lokacija" | "kapacitet">("naziv");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
 
-  // Računanje broja ambalaža po skladištu
   const warehouseCapacities = useMemo(() => {
     const capacities: Record<number, number> = {};
     packages.forEach(pkg => {
@@ -67,7 +66,6 @@ export const WarehouseList: React.FC<WarehouseListProps> = ({
     }
   };
 
-  // Funkcija za boju kapaciteta
   const getCapacityColor = (current: number, max: number) => {
     const percentage = (current / max) * 100;
     if (percentage >= 90) return "#ef5350"; // Crvena

@@ -23,7 +23,6 @@ export class StorageGatewayService implements IStorageGatewayService {
         }
     }
 
-    // ==================== WAREHOUSE OPERATIONS ====================
 
     async getAllWarehouses(token?: string): Promise<WarehouseDTO[]> {
         const res = await axios.get(`${this.baseUrl}/warehouses`, {
@@ -66,7 +65,6 @@ export class StorageGatewayService implements IStorageGatewayService {
         return res.data;
     }
 
-    // ==================== PACKAGE OPERATIONS ====================
 
     async getAllPackages(token?: string): Promise<PackageDTO[]> {
         const res = await axios.get(`${this.baseUrl}/packages`, {
@@ -116,7 +114,6 @@ export class StorageGatewayService implements IStorageGatewayService {
         return res.data;
     }
 
-    // ==================== STORAGE OPERATIONS ====================
 
     async sendPackages(data: SendPackagesRequestDTO, token?: string, userRole?: string): Promise<SendPackagesResponseDTO> {
     const res = await axios.post(`${this.baseUrl}/storage/send`, data, {

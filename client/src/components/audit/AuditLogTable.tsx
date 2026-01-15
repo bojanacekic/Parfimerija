@@ -114,7 +114,6 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
       await onUpdate(editingLog.id, editFormData);
       setEditingLog(null);
     } catch (error) {
-      // Error se handleuje u parent komponenti
     } finally {
       setIsSubmitting(false);
     }

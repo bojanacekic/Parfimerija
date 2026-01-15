@@ -21,7 +21,6 @@ export class StorageAPI implements IStorageAPI {
     });
   }
 
-  // ==================== WAREHOUSE OPERATIONS ====================
 
   async getAllWarehouses(token: string): Promise<WarehouseDTO[]> {
     return (
@@ -69,7 +68,6 @@ export class StorageAPI implements IStorageAPI {
     ).data;
   }
 
-  // ==================== PACKAGE OPERATIONS ====================
 
   async getAllPackages(token: string): Promise<PackageDTO[]> {
     return (
@@ -125,7 +123,6 @@ export class StorageAPI implements IStorageAPI {
     ).data;
   }
 
-  // ==================== STORAGE SEND OPERATIONS ====================
 
   async sendPackages(token: string, data: SendPackagesRequestDTO): Promise<SendPackagesResponseDTO> {
     return (

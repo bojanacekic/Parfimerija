@@ -94,7 +94,7 @@ export class AnalyticsGatewayService implements IAnalyticsGatewayService{
     };
   }
 
-  // Receipts
+
   async createReceipt(body: ReceiptDTO, token?: string): Promise<ReceiptDTO> {
     const res = await axios.post<ReceiptDTO>(
       `${this.baseUrl}/analytics/receipts`,
