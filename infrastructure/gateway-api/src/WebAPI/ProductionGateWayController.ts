@@ -41,21 +41,21 @@ export class ProductionGateWayController {
     this.router.post(
       "/production/plant",
       authenticate,
-      authorize("admin", "seller", "sales_menager"),
+      authorize("admin", "seller", "sales_manager"),
       this.plant.bind(this)
     );
 
     this.router.post(
       "/production/adjust",
       authenticate,
-      authorize("admin", "seller", "sales_menager"),
+      authorize("admin", "seller", "sales_manager"),
       this.adjust.bind(this)
     );
 
     this.router.post(
       "/production/harvest",
       authenticate,
-      authorize("admin", "seller", "sales_menager"),
+      authorize("admin", "seller", "sales_manager"),
       this.harvest.bind(this)
     );
   }

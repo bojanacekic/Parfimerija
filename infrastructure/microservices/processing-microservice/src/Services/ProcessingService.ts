@@ -136,7 +136,14 @@ export class ProcessingService implements IProcessingService {
   private determinePerfumeType(
     type: string
   ): "PARFEM" | "KOLONJSKA_VODA" {
-    const parfemTypes = ["ruza", "rose", "jasmine"];
+    const parfemTypes = [
+      "ruza",
+      "jasmin",
+      "ljiljan",
+      "lala",
+      "vanila",
+      "orhideja"
+];
     return parfemTypes.includes(type.toLowerCase())
       ? "PARFEM"
       : "KOLONJSKA_VODA";
