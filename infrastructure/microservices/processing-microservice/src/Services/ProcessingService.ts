@@ -33,7 +33,7 @@ export class ProcessingService implements IProcessingService {
 
     await this.audit.log(
       AuditLogType.INFO,
-      `start: perfume=${data.perfumeType}, bottles=${data.bottleCount}x${data.bottleVolumeMl}ml => total=${totalMl}ml, plantsNeeded=${plantsNeeded} (${plantType})`
+      `početak prerade: parfem=${data.perfumeType}, bočice=${data.bottleCount}x${data.bottleVolumeMl}ml => ukupno=${totalMl}ml, potrebno biljaka=${plantsNeeded} (${plantType})`
     );
 
     const harvestRes = await this.production.harvest(
@@ -61,7 +61,7 @@ export class ProcessingService implements IProcessingService {
 
     await this.audit.log(
       AuditLogType.INFO,
-      `success: batchId=${saved.id}, harvested=${harvestRes.harvested}/${plantsNeeded}`
+      `uspešno: batchId=${saved.id}, ubrano=${harvestRes.harvested}/${plantsNeeded}`
     );
 
     return saved;

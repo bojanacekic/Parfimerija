@@ -40,7 +40,7 @@ export class ProductionService implements IProductionService {
 
       await this.audit.log(
         AuditLogType.INFO,
-        `planted ${saved.plantType} (id=${saved.id}, oil=${saved.oilStrength})`
+        `zasađeno ${saved.plantType} (id=${saved.id}, ulje=${saved.oilStrength})`
       );
 
       return saved;
@@ -134,7 +134,7 @@ export class ProductionService implements IProductionService {
 
       await this.audit.log(
         AuditLogType.INFO,
-        `harvest summary (${data.plantType}): requested=${data.quantity}, harvested=${readyToHarvest.length}, autoPlanted=${missing}`
+        `sažetak berbe (${data.plantType}): zatraženo=${data.quantity}, ubrano=${readyToHarvest.length}, automatski_zasađeno=${missing}`
       );
 
       return { harvested: readyToHarvest.length };
