@@ -1,7 +1,8 @@
 import PDFDocument from "pdfkit";
 import { PerformanceReportDTO } from "../Domain/DTOs/PerformanceReportDTO";
+import { IPdfExportService } from "../Domain/services/IPdfExportService";
 
-export class PdfExportService {
+export class PdfExportService implements IPdfExportService{
   // ASCII konverzija – da nema hijeroglifa
   private toAscii(text: string): string {
     return text
@@ -27,21 +28,21 @@ export class PdfExportService {
       doc.on("data", (c) => chunks.push(c));
       doc.on("end", () => resolve(Buffer.concat(chunks)));
 
-      // ===== NASLOV =====
+     
       doc.fontSize(18).text(
         this.toAscii("Izvestaj analize performansi"),
         { align: "center" }
       );
       doc.moveDown();
 
-      // ===== OSNOVNI PODACI =====
+     
       doc.fontSize(12).text(this.toAscii(`ID: ${report.id}`));
       doc.text(this.toAscii(`Naziv: ${report.nazivIzvestaja}`));
       doc.text(this.toAscii(`Algoritam: ${report.algoritam}`));
       doc.text(this.toAscii(`Kreirano: ${report.createdAt}`));
       doc.moveDown();
 
-      // ===== REZULTATI =====
+     
       doc.fontSize(14).text(
         this.toAscii("Rezultati simulacije")
       );
@@ -63,7 +64,7 @@ export class PdfExportService {
       );
       doc.moveDown();
 
-      // ===== ZAKLJUCAK =====
+    
       if (report.zakljucak) {
         doc.fontSize(14).text(this.toAscii("Zakljucak"));
         doc.moveDown(0.5);
@@ -73,7 +74,7 @@ export class PdfExportService {
         doc.moveDown();
       }
 
-      // ===== FOOTER =====
+   
       doc.moveDown();
       doc.fontSize(10).text(
         this.toAscii(

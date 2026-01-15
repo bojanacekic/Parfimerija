@@ -1,7 +1,8 @@
 import PDFDocument from "pdfkit";
 import { SalesAnalysisReportDTO } from "../Domain/DTOs/SalesAnalysisReportDTO";
+import { IPdfExportService } from "../Domain/services/IPdfExportService";
 
-export class PdfExportService {
+export class PdfExportService implements IPdfExportService{
   async generateReportPdf(report: SalesAnalysisReportDTO): Promise<Buffer> {
     return new Promise((resolve) => {
       const doc = new PDFDocument({ margin: 40 });

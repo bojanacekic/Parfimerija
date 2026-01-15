@@ -1,4 +1,5 @@
-export type SalesPeriod = "NEDELJA" | "MESEC" | "GODINA" | "UKUPNO";
+import { SalesPeriod } from "../types/SalesPeriod";
+
 
 export interface SalesSummaryDTO {
   period: SalesPeriod;

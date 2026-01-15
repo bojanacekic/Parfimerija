@@ -1,0 +1,1 @@
+export type SalesPeriod = "NEDELJA" | "MESEC" | "GODINA" | "UKUPNO";

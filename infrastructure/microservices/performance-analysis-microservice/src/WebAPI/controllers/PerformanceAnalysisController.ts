@@ -10,26 +10,20 @@ export class PerformanceAnalysisController {
   }
 
   private initRoutes(): void {
-    // Simulacije - specifične rute prvo
+   
     this.router.post("/performance/simulate", this.simulate);
-
-    // PDF export
     this.router.get("/performance/reports/:id/pdf", this.pdf);
-
-    // CRUD operacije - generičke rute na kraju
     this.router.post("/performance/reports", this.create);
     this.router.get("/performance/reports", this.getAll);
     this.router.get("/performance/reports/:id", this.getById);
   }
 
-  // =========================
-  // SIMULACIJE
-  // =========================
+ 
   private simulate = async (req: Request, res: Response) => {
     try {
       const dto: RunSimulationDTO = req.body;
 
-      // Validacija
+     
       if (!dto.algoritam || !["distribucioni_centar", "magacinski_centar"].includes(dto.algoritam)) {
         return res.status(400).json({ 
           message: "Algoritam mora biti 'distribucioni_centar' ili 'magacinski_centar'" 
@@ -55,9 +49,7 @@ export class PerformanceAnalysisController {
     }
   };
 
-  // =========================
-  // CRUD
-  // =========================
+
   private create = async (req: Request, res: Response) => {
     try {
       const dto: CreatePerformanceReportDTO = req.body;
@@ -91,9 +83,7 @@ export class PerformanceAnalysisController {
     }
   };
 
-  // =========================
-  // PDF EXPORT
-  // =========================
+
   private pdf = async (req: Request, res: Response) => {
     try {
       const id = Number(req.params.id);

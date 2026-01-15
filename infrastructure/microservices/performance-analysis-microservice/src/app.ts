@@ -42,21 +42,21 @@ app.use(express.json());
 export async function setupApp() {
   await Db.initialize();
 
-  // SERVICES
+  
   const auditingService = new AuditingService();
   const pdfService = new PdfExportService();
 
-  // REPOSITORY
+  
   const reportRepo = Db.getRepository(PerformanceReport);
 
-  // MAIN SERVICE
+ 
   const performanceService = new PerformanceAnalysisService(
     reportRepo,
     auditingService,
     pdfService
   );
 
-  // CONTROLLER
+  
   const performanceController = new PerformanceAnalysisController(performanceService);
 
   app.use("/api/v1", performanceController.getRouter());
