@@ -120,7 +120,7 @@ export class SalesAnalysisService implements ISalesAnalysisService {
       .addSelect("SUM(i.quantity)", "prodaja")
       .addSelect("SUM(i.lineTotal)", "prihod")
       .groupBy("i.perfumeName")
-      .orderBy("prodaja", "DESC")
+      .orderBy("prihod", "DESC")
       .limit(10)
       .getRawMany();
 
@@ -132,13 +132,22 @@ export class SalesAnalysisService implements ISalesAnalysisService {
   }
 
   async getTop10Revenue(): Promise<{ ukupno: number }> {
-    const rows = await this.receiptRepo
-      .createQueryBuilder("r")
-      .select("COALESCE(SUM(r.iznosZaNaplatu),0)", "ukupno")
-      .getRawOne();
+  const rows = await this.receiptRepo
+    .createQueryBuilder("r")
+    .innerJoin("r.items", "i")
+    .select("SUM(i.lineTotal)", "prihod")
+    .groupBy("i.perfumeName")
+    .orderBy("prihod", "DESC")
+    .limit(10)
+    .getRawMany();
 
-    return { ukupno: Number(rows.ukupno) };
-  }
+  const ukupno = rows.reduce(
+    (sum, r) => sum + Number(r.prihod),
+    0
+  );
+
+  return { ukupno };
+}
 
   async exportPdf(id: number): Promise<Buffer> {
     const report = await this.getReportById(id);
