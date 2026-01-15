@@ -80,6 +80,7 @@ app.get("/__debug", (_req, res) => {
   });
 });
 
+console.log("[APP] Creating services...");
 const authGatewayService: IAuthGatewayService = new AuthGatewayService();
 const userGatewayService: IUserGatewayService = new UserGatewayService();
 const productionGatewayService: IProductionGatewayService = new ProductionGatewayService();
@@ -90,6 +91,7 @@ const analyticsGatewayService:IAnalyticsGatewayService = new AnalyticsGatewaySer
 const performanceGatewayService: IPerformanceGatewayService = new PerformanceGatewayService();
 const auditGatewayService: IAuditGatewayService= new AuditGatewayService();
 
+console.log("[APP] Creating controllers...");
 const authController = new AuthGatewayController(authGatewayService);
 const userController = new UserGatewayController(userGatewayService);
 const auditController = new AuditController(auditGatewayService);
@@ -100,6 +102,7 @@ const salesController = new SalesGatewayController(salesGatewayService);
 const analyticsController = new AnalyticsGatewayController(analyticsGatewayService);
 const performanceController = new PerformanceGatewayController(performanceGatewayService);
 
+console.log("[APP] Registering routes...");
 app.use("/api/v1/processing", processingController.getRouter());
 app.use('/api/v1', authController.getRouter());
 app.use('/api/v1', userController.getRouter());
@@ -107,7 +110,11 @@ app.use("/api/v1", auditController.getRouter());
 app.use("/api/v1", productionController.getRouter());
 app.use("/api/v1", storageController.getRouter());
 app.use("/api/v1/sales", salesController.getRouter());
+
+console.log("[APP] Registering ANALYTICS router at /api/v1/analytics...");
 app.use("/api/v1/analytics", analyticsController.getRouter());
+console.log("[APP] Analytics router registered!");
+
 app.use("/api/v1/performance", performanceController.getRouter());
 
 app.use((_req, res) => {
@@ -126,5 +133,7 @@ app.use((err: Error, _req: express.Request, res: express.Response, _next: expres
     error: process.env.NODE_ENV === "development" ? err.message : undefined
   });
 });
+
+console.log("[APP] All routes registered successfully");
 
 export default app;

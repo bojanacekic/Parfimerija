@@ -14,6 +14,9 @@ import { PdfExportService } from "./Services/PdfExportService";
 
 import { SalesAnalysisController } from "./WebAPI/controllers/SalesAnalysisController";
 import { FiscalReceiptController } from "./WebAPI/controllers/FiscalReceiptController";
+import { IPdfExportService } from "./Domain/services/IPdfExportService";
+import { ISalesAnalysisService } from "./Domain/services/ISalesAnalysisService";
+import { IFiscalReceiptService } from "./Domain/services/IFiscalReceiptService";
 
 dotenv.config();
 
@@ -42,9 +45,9 @@ export async function setupApp() {
   const receiptRepo = Db.getRepository(FiscalReceipt);
 
   // Services
-  const pdf = new PdfExportService();
-  const analysisService = new SalesAnalysisService(reportRepo, receiptRepo, auditing, pdf);
-  const receiptService = new FiscalReceiptService(receiptRepo, auditing);
+  const pdf:IPdfExportService = new PdfExportService();
+  const analysisService:ISalesAnalysisService = new SalesAnalysisService(reportRepo, receiptRepo, auditing, pdf);
+  const receiptService:IFiscalReceiptService = new FiscalReceiptService(receiptRepo, auditing,pdf);
 
   // Controllers
   const analysisController = new SalesAnalysisController(analysisService);
