@@ -13,7 +13,7 @@ export class ProcessingService implements IProcessingService {
     private readonly repo: Repository<ProcessedBatch>,
     private readonly audit: IAuditingService,
     private readonly production: IProductionClient
-  ) {}
+  ) { }
 
   private plantForPerfume(perfumeType: string): string {
     const key = perfumeType.trim().toLowerCase();
@@ -70,29 +70,32 @@ export class ProcessingService implements IProcessingService {
   async getAll(): Promise<ProcessedBatchDTO[]> {
     return this.repo.find({ order: { createdAt: "DESC" } });
   }
+
   async registerSale(perfumeId: number, quantity: number): Promise<void> {
-    const batch = await this.repo.findOne({ where: { id: perfumeId } });
-    
-    if (!batch) {
-      throw new Error(`Batch ${perfumeId} not found`);
-    }
+  const batch = await this.repo.findOne({ where: { id: perfumeId } });
 
-    const available = batch.bottleCount - batch.soldCount;
-    
-    if (available < quantity) {
-      throw new Error(
-        `Insufficient bottles. Available: ${available}, requested: ${quantity}`
-      );
-    }
+  if (!batch) {
+    throw new Error(`Batch ${perfumeId} not found`);
+  }
 
-    batch.soldCount += quantity;
-    await this.repo.save(batch);
+  const available = batch.bottleCount - batch.soldCount;
 
-    await this.audit.log(
-      AuditLogType.INFO,
-      `Prodaja: batchId=${perfumeId}, količina=${quantity}, preostalo=${batch.bottleCount - batch.soldCount}`
+  if (available < quantity) {
+    throw new Error(
+      `Insufficient bottles. Available: ${available}, requested: ${quantity}`
     );
   }
+
+  batch.soldCount += quantity;
+  await this.repo.save(batch);
+
+  await this.audit.log(
+    AuditLogType.INFO,
+    `Prodato: batchId=${perfumeId}, kolicina=${quantity}, preostalo=${batch.bottleCount - batch.soldCount}`
+  );
+}
+
+
   async getById(id: number): Promise<ProcessedBatchDTO> {
     const batch = await this.repo.findOne({ where: { id } });
     if (!batch) throw new Error("Batch not found");
@@ -108,32 +111,33 @@ export class ProcessingService implements IProcessingService {
     const maxPrice = 2500;
     const step = 100;
 
-    const priceByType: Record<string, number> = {};
+    const priceForType = (type: string): number => {
+      let hash = 0;
+      for (let i = 0; i < type.length; i++) {
+        hash = type.charCodeAt(i) + ((hash << 5) - hash);
+      }
+
+      const steps = Math.floor((maxPrice - minPrice) / step) + 1;
+      const index = Math.abs(hash) % steps;
+
+      return minPrice + index * step;
+    };
 
     return batches.map((batch) => {
-      let price = priceByType[batch.perfumeType];
+      const price = priceForType(batch.perfumeType);
 
-      if (!price) {
-        const steps = Math.floor((maxPrice - minPrice) / step) + 1;
-        const rnd = Math.floor(Math.random() * steps);
-        price = minPrice + rnd * step;
-        priceByType[batch.perfumeType] = price;
-      }
-      const available = batch.bottleCount - batch.soldCount;
       return {
         id: batch.id,
-        naziv: this.formatPerfumeName(batch.perfumeType),
+        naziv: batch.perfumeType,
         tip: this.determinePerfumeType(batch.perfumeType),
         netoMl: batch.bottleVolumeMl,
         serijskiBroj: `PP-2025-${batch.id}`,
         cena: price,
-        dostupno: available,
+        dostupno: batch.bottleCount - batch.soldCount,
       };
     });
-  }
 
-  private formatPerfumeName(type: string): string {
-    return type.charAt(0).toUpperCase() + type.slice(1);
+
   }
 
   private determinePerfumeType(

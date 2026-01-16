@@ -1,83 +1,116 @@
+// sales/src/Services/CatalogService.ts
 import { PerfumeDTO, PerfumeType } from "../Domain/DTOs/PerfumeDTO";
 import { ICatalogService } from "../Domain/services/ICatalogService";
 import { IProcessingClient } from "../Domain/services/IProcessingClient";
+import { IStorageClient } from "../Domain/services/IStorageClient";
+import { PackageStatus } from "../Domain/enums/PackageStatus";
 import { Db } from "../Database/DbConnectionPool";
 import { CachedCatalogItem } from "../Domain/models/CachedCatalogItem";
 
 export class CatalogService implements ICatalogService {
   private memoryCache: PerfumeDTO[] = [];
   private lastFetchTime = 0;
-  private readonly CACHE_TTL = 100; 
+  private readonly CACHE_TTL = 100;
 
-  constructor(private readonly processingClient: IProcessingClient) {}
+  constructor(
+    private readonly processingClient: IProcessingClient,
+    private readonly storageClient: IStorageClient
+  ) { }
 
   async getCatalog(): Promise<PerfumeDTO[]> {
     const now = Date.now();
 
-    
-    if (this.memoryCache.length > 0 && now - this.lastFetchTime < this.CACHE_TTL) {
-      console.log("[CatalogService] Returning memory cached catalog");
+    if (
+      this.memoryCache.length > 0 &&
+      now - this.lastFetchTime < this.CACHE_TTL
+    ) {
       return this.memoryCache;
     }
 
-    
     if (Db.isInitialized) {
       try {
-        const dbCache = await Db.getRepository(CachedCatalogItem)
-          .find({ order: { lastSyncedAt: "DESC" } });
+        const dbCache = await Db.getRepository(CachedCatalogItem).find({
+          order: { lastSyncedAt: "DESC" },
+        });
 
         if (dbCache.length > 0) {
           const latestSync = dbCache[0].lastSyncedAt;
           if (latestSync) {
             const ageMs = now - latestSync.getTime();
             if (ageMs < this.CACHE_TTL) {
-              console.log("[CatalogService] Returning DB cached catalog");
               this.memoryCache = dbCache.map(this.toPerfumeDTO);
               this.lastFetchTime = now;
               return this.memoryCache;
             }
           }
         }
-      } catch (err) {
-        console.error("[CatalogService] DB cache read error:", err);
+      } catch {
+        // ignore
       }
     }
 
-    
-    
-
-    const result = await this.processingClient.getCatalog();
-
-    if (!result.success || !result.data) {
-      console.error("[CatalogService] Failed to fetch catalog:", result.message);
-
-     
+    const processingRes = await this.processingClient.getCatalog();
+    if (!processingRes.success || !processingRes.data) {
       if (Db.isInitialized) {
         try {
           const dbCache = await Db.getRepository(CachedCatalogItem).find();
           if (dbCache.length > 0) {
-            console.log("[CatalogService] Using stale DB cache as fallback");
             return dbCache.map(this.toPerfumeDTO);
           }
-        } catch (err) {
-          console.error("[CatalogService] Fallback DB read error:", err);
+        } catch {
+          // ignore
         }
       }
 
       return this.memoryCache.length > 0 ? this.memoryCache : [];
     }
 
-    
-    this.memoryCache = result.data;
+    const packagedRes = await this.storageClient.getPackagesByStatus(
+      PackageStatus.SPAKOVAN
+    );
+
+    const packagedCountById = new Map<number, number>();
+
+    const PARFEMA_PO_AMBALAZI = 10;
+
+    if (packagedRes.success && packagedRes.data) {
+      for (const pkg of packagedRes.data) {
+        const ids = this.parseParfemiIds(pkg.parfemiIds);
+        for (const id of ids) {
+          packagedCountById.set(
+            id,
+            (packagedCountById.get(id) ?? 0) + PARFEMA_PO_AMBALAZI
+          );
+        }
+      }
+    }
+
+
+    const computed: PerfumeDTO[] = processingRes.data.map((p) => {
+      const packaged = packagedCountById.get(p.id) ?? 0;
+      const availableInProcessing = p.dostupno ?? 0;
+
+      return {
+        id: p.id,
+        naziv: p.naziv,
+        tip: p.tip as PerfumeType,
+        netoMl: p.netoMl,
+        serijskiBroj: p.serijskiBroj,
+        cena: p.cena,
+        dostupno: Math.min(packaged, availableInProcessing),
+      };
+    });
+
+
+    this.memoryCache = computed;
     this.lastFetchTime = now;
 
-    
     if (Db.isInitialized) {
       try {
         const repo = Db.getRepository(CachedCatalogItem);
-        await repo.clear(); 
+        await repo.clear();
 
-        const cacheItems = result.data.map((p) => {
+        const cacheItems = computed.map((p) => {
           const item = new CachedCatalogItem();
           item.parfemId = p.id;
           item.naziv = p.naziv;
@@ -92,10 +125,9 @@ export class CatalogService implements ICatalogService {
 
         if (cacheItems.length > 0) {
           await repo.save(cacheItems);
-          console.log("[CatalogService] Saved to DB cache");
         }
-      } catch (err) {
-        console.error("[CatalogService] DB cache save error:", err);
+      } catch {
+        // ignore
       }
     }
 
@@ -109,8 +141,8 @@ export class CatalogService implements ICatalogService {
     if (Db.isInitialized) {
       try {
         await Db.getRepository(CachedCatalogItem).clear();
-      } catch (err) {
-        console.error("[CatalogService] DB cache clear error:", err);
+      } catch {
+        // ignore
       }
     }
 
@@ -132,5 +164,24 @@ export class CatalogService implements ICatalogService {
       cena: item.cena,
       dostupno: item.dostupno,
     };
+  }
+
+  private parseParfemiIds(raw: string): number[] {
+    if (!raw) return [];
+
+    let parsed: number[] = [];
+    try {
+      parsed = JSON.parse(raw) as number[];
+    } catch {
+      return [];
+    }
+
+    if (!Array.isArray(parsed)) return [];
+
+    const out: number[] = [];
+    for (const v of parsed) {
+      if (typeof v === "number" && Number.isFinite(v)) out.push(v);
+    }
+    return out;
   }
 }
