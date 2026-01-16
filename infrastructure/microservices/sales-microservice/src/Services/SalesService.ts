@@ -33,7 +33,7 @@ export class SalesService implements ISalesService {
 
     const catalog = await this.catalogService.getCatalog();
 
-    // STRIKTNA PROVERA - SVE ILI NIŠTA
+   
     const unavailableItems: Array<{
       parfemId: number;
       naziv: string;
@@ -54,7 +54,7 @@ export class SalesService implements ISalesService {
         continue;
       }
 
-      // STRIKTNA PROVERA: Mora biti TAČNO tražena količina ili više
+      
       if (perfume.dostupno < item.kolicina) {
         unavailableItems.push({
           parfemId: item.parfemId,
@@ -65,7 +65,7 @@ export class SalesService implements ISalesService {
       }
     }
 
-    // Ako bilo šta nedostaje, ODBIJ CELU TRANSAKCIJU
+    
     if (unavailableItems.length > 0) {
       await this.auditing.log(
         AuditLogType.WARNING,
@@ -84,7 +84,7 @@ export class SalesService implements ISalesService {
       };
     }
 
-    // SVE JE DOSTUPNO - nastavi sa prodajom
+    
     const ukupnaKolicina = dto.items.reduce((s, i) => s + i.kolicina, 0);
     const PARFEMA_PO_AMBALAZI = 10;
     const brojAmbalaza = Math.ceil(ukupnaKolicina / PARFEMA_PO_AMBALAZI);

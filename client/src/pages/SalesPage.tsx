@@ -61,7 +61,7 @@ export const SalesPage: React.FC<Props> = ({ salesAPI }) => {
       if (found) {
         const newQuantity = found.kolicina + 1;
 
-        // Proveri da li prelazi dostupnost
+        
         if (newQuantity > perfume.dostupno) {
           alert(
             `Nije moguće dodati više. Dostupno samo ${perfume.dostupno} komada.`
@@ -118,7 +118,7 @@ export const SalesPage: React.FC<Props> = ({ salesAPI }) => {
   ) => {
     if (!token) return;
 
-    // Pre slanja, proveri još jednom da li su svi parfemi dostupni
+    
     const validationErrors: string[] = [];
 
     for (const item of cart) {
@@ -143,7 +143,7 @@ export const SalesPage: React.FC<Props> = ({ salesAPI }) => {
         )}\n\nOsvežite katalog i pokušajte ponovo.`
       );
 
-      // Osveži katalog
+      
       try {
         const freshCatalog = await salesAPI.getCatalog(token);
         setCatalog(freshCatalog);
@@ -170,7 +170,7 @@ export const SalesPage: React.FC<Props> = ({ salesAPI }) => {
       console.log("[SalesPage] Checkout result:", result);
 
       if (!result.success) {
-        // Prikaz detaljne greške
+        
         let errorMessage = result.message || "Greška pri checkout-u";
 
         if (result.unavailableItems && result.unavailableItems.length > 0) {
@@ -186,7 +186,7 @@ export const SalesPage: React.FC<Props> = ({ salesAPI }) => {
 
         alert(errorMessage);
 
-        // Osveži katalog da vidiš trenutnu dostupnost
+       
         const freshCatalog = await salesAPI.getCatalog(token);
         setCatalog(freshCatalog);
 
@@ -202,7 +202,7 @@ export const SalesPage: React.FC<Props> = ({ salesAPI }) => {
         }\nIznos: ${result.receipt?.iznosZaNaplatu || totalPrice} RSD`
       );
 
-      // Osveži katalog
+      
       const freshCatalog = await salesAPI.getCatalog(token);
       console.log("[SalesPage] Fresh catalog after checkout:", freshCatalog);
       setCatalog(freshCatalog);
@@ -213,7 +213,7 @@ export const SalesPage: React.FC<Props> = ({ salesAPI }) => {
         e instanceof Error ? e.message : "Greška pri checkout-u";
       alert(`Greška: ${errorMsg}`);
 
-      // Osveži katalog i nakon greške
+      
       try {
         const freshCatalog = await salesAPI.getCatalog(token);
         setCatalog(freshCatalog);

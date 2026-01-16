@@ -24,7 +24,7 @@ export class StorageClient implements IStorageClient {
       requestedPerfumeIds?: number[];
     } = { brojAmbalaza };
 
-    // Dodaj IDs traženih parfema ako su prosleđeni
+    
     if (requestedPerfumeIds && requestedPerfumeIds.length > 0) {
       requestBody.requestedPerfumeIds = requestedPerfumeIds;
     }

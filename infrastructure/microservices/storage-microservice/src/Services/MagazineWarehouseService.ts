@@ -42,7 +42,7 @@ export class MagazineWarehouseService implements IStorageService {
                 );
             }
 
-            // Sortiraj pakete - prioritet imaju oni koji sadrže tražene parfeme
+            
             let sortedPackages = availablePackages;
             
             if (requestedPerfumeIds && requestedPerfumeIds.length > 0) {
@@ -92,9 +92,7 @@ export class MagazineWarehouseService implements IStorageService {
         }
     }
 
-    /**
-     * Sortira pakete tako da oni koji sadrže tražene parfeme budu na prvom mestu
-     */
+    
     private sortPackagesByPriority(packages: Package[], requestedPerfumeIds: number[]): Package[] {
         return packages.sort((a, b) => {
             const aPerfumeIds = this.parseParfemiIds(a.parfemiIds);
@@ -103,12 +101,12 @@ export class MagazineWarehouseService implements IStorageService {
             const aMatchCount = this.countMatchingPerfumes(aPerfumeIds, requestedPerfumeIds);
             const bMatchCount = this.countMatchingPerfumes(bPerfumeIds, requestedPerfumeIds);
 
-            // Paketi sa više traženih parfema imaju veći prioritet
+           
             if (bMatchCount !== aMatchCount) {
                 return bMatchCount - aMatchCount;
             }
 
-            // Ako imaju isti broj matcheva, sortiraj po ID-u (stariji paketi prvi)
+            
             return a.id - b.id;
         });
     }

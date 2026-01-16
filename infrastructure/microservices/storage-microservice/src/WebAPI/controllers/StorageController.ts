@@ -30,7 +30,7 @@ export class StorageController {
 
             const storageService = this.serviceFactory.getService(userRole);
             
-            // Izvuci requestedPerfumeIds iz body-ja ako postoje
+            
             const requestedPerfumeIds = req.body.requestedPerfumeIds as number[] | undefined;
             
             const result = await storageService.sendPackages(
