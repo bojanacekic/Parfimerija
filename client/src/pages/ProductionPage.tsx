@@ -23,8 +23,6 @@ export const ProductionPage: React.FC<{
   const [plantType, setPlantType] = useState("");
   const [harvestType, setHarvestType] = useState("");
   const [harvestQty, setHarvestQty] = useState(1);
-  const [balanceType, setBalanceType] = useState("");
-  const [processedOil, setProcessedOil] = useState(0);
   const [adjustPlantId, setAdjustPlantId] = useState<number | "">("");
   const [adjustPercent, setAdjustPercent] = useState(100);
 

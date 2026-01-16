@@ -1,8 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { FiscalReceiptDTO } from "../../models/analytics/FiscalReceiptDTO";
 
-
-
 type Props = {
   receipts: FiscalReceiptDTO[];
   onExportPdf?: (id: number) => void;

@@ -303,9 +303,8 @@ export const StorageSendPanel: React.FC<StorageSendPanelProps> = ({
         {isSending
           ? "Slanje u toku..."
           : availablePackagesCount === 0
-          ? "🚫 Nema dostupnih ambalaža"
-          : `🚚 Pošalji ${brojAmbalaza} ambalaž${
-              brojAmbalaza === 1 ? "u" : "e/a"
+            ? "🚫 Nema dostupnih ambalaža"
+            : `🚚 Pošalji ${brojAmbalaza} ambalaž${brojAmbalaza === 1 ? "u" : "e/a"
             }`}
       </button>
 

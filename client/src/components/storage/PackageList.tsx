@@ -117,25 +117,25 @@ export const PackageList: React.FC<PackageListProps> = ({
 
       {/* Filters */}
       <div style={{ padding: "20px", borderBottom: "1px solid rgba(255, 255, 255, 0.1)" }}>
-          <div style={{ flex: 1 }}>
-            <label
-              style={{
-                display: "block",
-                marginBottom: "6px",
-                fontSize: "14px",
-                fontWeight: 600,
-              }}
-            >
-              Pretraga:
-            </label>
-            <input
-              type="text"
-              placeholder="Pretraži po nazivu ili adresi..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              style={{ width: "100%" }}
-            />
-          </div>
+        <div style={{ flex: 1 }}>
+          <label
+            style={{
+              display: "block",
+              marginBottom: "6px",
+              fontSize: "14px",
+              fontWeight: 600,
+            }}
+          >
+            Pretraga:
+          </label>
+          <input
+            type="text"
+            placeholder="Pretraži po nazivu ili adresi..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            style={{ width: "100%" }}
+          />
+        </div>
       </div>
 
       {/* Table */}
