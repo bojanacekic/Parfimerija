@@ -89,10 +89,6 @@ export const ProcessingPage: React.FC<Props> = ({
 
   return (
     <div style={{ padding: 24, position: "relative" }}>
-      <div style={{ position: "absolute", top: 50, right: 16, fontSize: 12, color: "#666" }}>
-        Token: {token ? " Učitan" : " Nedostaje"}
-        {user && ` | User: ${user.username}`}
-      </div>
 
       <button
         onClick={() => navigate(-1)}
