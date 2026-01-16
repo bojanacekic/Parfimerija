@@ -19,90 +19,60 @@ export class CatalogService implements ICatalogService {
   async getCatalog(): Promise<PerfumeDTO[]> {
     const now = Date.now();
 
-    if (
-      this.memoryCache.length > 0 &&
-      now - this.lastFetchTime < this.CACHE_TTL
-    ) {
+    if (this.memoryCache.length > 0 && now - this.lastFetchTime < this.CACHE_TTL) {
       return this.memoryCache;
-    }
-
-    if (Db.isInitialized) {
-      try {
-        const dbCache = await Db.getRepository(CachedCatalogItem).find({
-          order: { lastSyncedAt: "DESC" },
-        });
-
-        if (dbCache.length > 0) {
-          const latestSync = dbCache[0].lastSyncedAt;
-          if (latestSync) {
-            const ageMs = now - latestSync.getTime();
-            if (ageMs < this.CACHE_TTL) {
-              this.memoryCache = dbCache.map(this.toPerfumeDTO);
-              this.lastFetchTime = now;
-              return this.memoryCache;
-            }
-          }
-        }
-      } catch {}
     }
 
     const processingRes = await this.processingClient.getCatalog();
     if (!processingRes.success || !processingRes.data) {
-      if (Db.isInitialized) {
-        try {
-          const dbCache = await Db.getRepository(CachedCatalogItem).find();
-          if (dbCache.length > 0) {
-            return dbCache.map(this.toPerfumeDTO);
-          }
-        } catch {}
-      }
-
-      return this.memoryCache.length > 0 ? this.memoryCache : [];
-    }
-
-    // 🔹 MAPA: ID → NAZIV
-    const idToName = new Map<number, string>();
-    for (const p of processingRes.data) {
-      idToName.set(p.id, p.naziv);
+      return this.memoryCache;
     }
 
     const packagedRes = await this.storageClient.getPackagesByStatus(
       PackageStatus.SPAKOVAN
     );
 
-    // 🔹 BROJANJE PO NAZIVU
-    const packagedCountByName = new Map<string, number>();
+   const bottleCountByKey = new Map<string, number>();
 
-    if (packagedRes.success && packagedRes.data) {
-      for (const pkg of packagedRes.data) {
-        const ids = this.parseParfemiIds(pkg.parfemiIds);
+if (packagedRes.success && packagedRes.data) {
+  for (const pkg of packagedRes.data) {
+    const ids = this.parseParfemiIds(pkg.parfemiIds);
 
-        for (const id of ids) {
-          const name = idToName.get(id);
-          if (!name) continue;
+    for (const id of ids) {
+      const p = processingRes.data.find(x => x.id === id);
+      if (!p) continue;
 
-          packagedCountByName.set(
-            name,
-            (packagedCountByName.get(name) ?? 0) + 1
-          );
-        }
-      }
+      const key = this.normalizeKey(`${p.naziv}|${p.tip}|${p.netoMl}`);
+
+      bottleCountByKey.set(
+        key,
+        (bottleCountByKey.get(key) ?? 0) + 1
+      );
     }
+  }
+}
+  
+    const grouped = new Map<string, PerfumeDTO>();
+    
+for (const p of processingRes.data) {
+  const key = this.normalizeKey(`${p.naziv}|${p.tip}|${p.netoMl}`);
 
-    const computed: PerfumeDTO[] = processingRes.data.map((p) => {
-      const packaged = packagedCountByName.get(p.naziv) ?? 0;
-      const availableInProcessing = p.dostupno ?? 0;
+  const dostupno = bottleCountByKey.get(key) ?? 0;
 
-      return {
-        id: p.id,
-        naziv: p.naziv,
-        tip: p.tip as PerfumeType,
-        netoMl: p.netoMl,
-        serijskiBroj: p.serijskiBroj,
-        cena: p.cena,
-        dostupno: Math.min(packaged, availableInProcessing),
-      };
+  if (!grouped.has(key)) {
+    grouped.set(key, {
+      id: p.id,
+      naziv: p.naziv,
+      tip: p.tip as PerfumeType,
+      netoMl: p.netoMl,
+      serijskiBroj: p.serijskiBroj,
+      cena: p.cena,
+      dostupno, 
     });
+  }
+}
+
+    const computed = Array.from(grouped.values());
 
     this.memoryCache = computed;
     this.lastFetchTime = now;
@@ -162,6 +132,14 @@ export class CatalogService implements ICatalogService {
       cena: item.cena,
       dostupno: item.dostupno,
     };
+  }
+
+  
+  private normalizeKey(value: string): string {
+    return value
+      .toLowerCase()
+      .replace(/\s+/g, "")
+      .trim();
   }
 
   private parseParfemiIds(raw: string): number[] {
