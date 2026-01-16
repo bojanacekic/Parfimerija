@@ -2,6 +2,7 @@ import axios, { AxiosInstance } from "axios";
 import { ISalesAPI } from "./ISalesAPI";
 import { PerfumeDTO } from "../../models/sales/PerfumeDTO";
 import { CheckoutRequestDTO } from "../../models/sales/CheckoutRequestDTO";
+import { CheckoutResponseDTO } from "../../models/sales/CheckoutResponseDTO";
 
 export class SalesAPI implements ISalesAPI {
   private readonly axiosInstance: AxiosInstance;
@@ -37,12 +38,12 @@ export class SalesAPI implements ISalesAPI {
     }
   }
 
-  async checkout<T>(
+  async checkout(
     token: string,
     data: CheckoutRequestDTO
-  ): Promise<T> {
+  ): Promise<CheckoutResponseDTO> {
     try {
-      const response = await this.axiosInstance.post<T>(
+      const response = await this.axiosInstance.post<CheckoutResponseDTO>(
         "/sales/checkout",
         data,
         {

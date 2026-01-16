@@ -1,4 +1,3 @@
-// sales/src/Services/CatalogService.ts
 import { PerfumeDTO, PerfumeType } from "../Domain/DTOs/PerfumeDTO";
 import { ICatalogService } from "../Domain/services/ICatalogService";
 import { IProcessingClient } from "../Domain/services/IProcessingClient";
@@ -15,7 +14,7 @@ export class CatalogService implements ICatalogService {
   constructor(
     private readonly processingClient: IProcessingClient,
     private readonly storageClient: IStorageClient
-  ) { }
+  ) {}
 
   async getCatalog(): Promise<PerfumeDTO[]> {
     const now = Date.now();
@@ -44,9 +43,7 @@ export class CatalogService implements ICatalogService {
             }
           }
         }
-      } catch {
-        // ignore
-      }
+      } catch {}
     }
 
     const processingRes = await this.processingClient.getCatalog();
@@ -57,37 +54,43 @@ export class CatalogService implements ICatalogService {
           if (dbCache.length > 0) {
             return dbCache.map(this.toPerfumeDTO);
           }
-        } catch {
-          // ignore
-        }
+        } catch {}
       }
 
       return this.memoryCache.length > 0 ? this.memoryCache : [];
+    }
+
+    // 🔹 MAPA: ID → NAZIV
+    const idToName = new Map<number, string>();
+    for (const p of processingRes.data) {
+      idToName.set(p.id, p.naziv);
     }
 
     const packagedRes = await this.storageClient.getPackagesByStatus(
       PackageStatus.SPAKOVAN
     );
 
-    const packagedCountById = new Map<number, number>();
-
-    const PARFEMA_PO_AMBALAZI = 10;
+    // 🔹 BROJANJE PO NAZIVU
+    const packagedCountByName = new Map<string, number>();
 
     if (packagedRes.success && packagedRes.data) {
       for (const pkg of packagedRes.data) {
         const ids = this.parseParfemiIds(pkg.parfemiIds);
+
         for (const id of ids) {
-          packagedCountById.set(
-            id,
-            (packagedCountById.get(id) ?? 0) + PARFEMA_PO_AMBALAZI
+          const name = idToName.get(id);
+          if (!name) continue;
+
+          packagedCountByName.set(
+            name,
+            (packagedCountByName.get(name) ?? 0) + 1
           );
         }
       }
     }
 
-
     const computed: PerfumeDTO[] = processingRes.data.map((p) => {
-      const packaged = packagedCountById.get(p.id) ?? 0;
+      const packaged = packagedCountByName.get(p.naziv) ?? 0;
       const availableInProcessing = p.dostupno ?? 0;
 
       return {
@@ -100,7 +103,6 @@ export class CatalogService implements ICatalogService {
         dostupno: Math.min(packaged, availableInProcessing),
       };
     });
-
 
     this.memoryCache = computed;
     this.lastFetchTime = now;
@@ -126,9 +128,7 @@ export class CatalogService implements ICatalogService {
         if (cacheItems.length > 0) {
           await repo.save(cacheItems);
         }
-      } catch {
-        // ignore
-      }
+      } catch {}
     }
 
     return this.memoryCache;
@@ -141,9 +141,7 @@ export class CatalogService implements ICatalogService {
     if (Db.isInitialized) {
       try {
         await Db.getRepository(CachedCatalogItem).clear();
-      } catch {
-        // ignore
-      }
+      } catch {}
     }
 
     return this.getCatalog();

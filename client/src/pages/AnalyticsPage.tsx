@@ -140,10 +140,12 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
 
       URL.revokeObjectURL(url);
       console.log(`PDF uspešno preuzet: racun-${id}.pdf`);
-    } catch (e: any) {
+    } catch (e) {
+      if(e instanceof Error){
       console.error("Greška pri exportu PDF-a:", e);
-      const message = e.response?.data?.message || e.message || "Greška pri preuzimanju računa";
+      const message =  e.message || "Greška pri preuzimanju računa";
       alert(`Greška: ${message}`);
+      }
     }
   };
 

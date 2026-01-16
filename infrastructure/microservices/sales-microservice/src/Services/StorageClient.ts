@@ -1,4 +1,3 @@
-// sales/src/Services/StorageClient.ts
 import { StorageClientResponse } from "../Domain/types/StorageClientResponse";
 import { IStorageClient } from "../Domain/services/IStorageClient";
 import { SendPackagesResponseDTO } from "../Domain/DTOs/SendPackagesResponseDTO";
@@ -17,15 +16,26 @@ export class StorageClient implements IStorageClient {
 
   async sendPackages(
     brojAmbalaza: number,
-    userRole: string
+    userRole: string,
+    requestedPerfumeIds?: number[]
   ): Promise<StorageClientResponse<SendPackagesResponseDTO>> {
+    const requestBody: {
+      brojAmbalaza: number;
+      requestedPerfumeIds?: number[];
+    } = { brojAmbalaza };
+
+    // Dodaj IDs traženih parfema ako su prosleđeni
+    if (requestedPerfumeIds && requestedPerfumeIds.length > 0) {
+      requestBody.requestedPerfumeIds = requestedPerfumeIds;
+    }
+
     const res = await fetch(`${this.baseUrl}/storage/send`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "x-user-role": userRole,
       },
-      body: JSON.stringify({ brojAmbalaza }),
+      body: JSON.stringify(requestBody),
     });
 
     let data: SendPackagesResponseDTO | object;
