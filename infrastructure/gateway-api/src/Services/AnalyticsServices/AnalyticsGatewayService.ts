@@ -19,7 +19,6 @@ export class AnalyticsGatewayService implements IAnalyticsGatewayService {
     return headers;
   }
 
-  
   async createReport(body: CreateReportDTO, token?: string): Promise<AnalyticsReportDTO> {
     const res = await axios.post<AnalyticsReportDTO>(
       `${this.baseUrl}/analytics/reports`,
@@ -92,7 +91,6 @@ export class AnalyticsGatewayService implements IAnalyticsGatewayService {
     };
   }
 
-  // 
   async createReceipt(body: ReceiptDTO, token?: string): Promise<ReceiptDTO> {
     const res = await axios.post<ReceiptDTO>(
       `${this.baseUrl}/analytics/receipts`,

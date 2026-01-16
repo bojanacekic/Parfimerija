@@ -19,7 +19,6 @@ export class FiscalReceiptService implements IFiscalReceiptService {
     try {
       console.log("[FiscalReceiptService] Received data:", JSON.stringify(data, null, 2));
 
-      // Validacija
       if (!data.brojRacuna || data.brojRacuna.trim() === "") {
         throw new Error("Broj računa je obavezan.");
       }

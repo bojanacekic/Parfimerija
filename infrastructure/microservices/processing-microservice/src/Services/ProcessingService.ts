@@ -136,8 +136,6 @@ export class ProcessingService implements IProcessingService {
         dostupno: batch.bottleCount - batch.soldCount,
       };
     });
-
-
   }
 
   private determinePerfumeType(

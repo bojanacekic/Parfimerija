@@ -2,16 +2,13 @@ import "reflect-metadata";
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
-
 import { Db } from "./Database/DbConnectionPool";
 import { SalesAnalysisReport } from "./Domain/models/SalesAnalysisReport";
 import { FiscalReceipt } from "./Domain/models/FiscalReceipt";
-
 import { SalesAnalysisService } from "./Services/SalesAnalysisService";
 import { FiscalReceiptService } from "./Services/FiscalReceiptService";
 import { AuditingService } from "./Services/AuditingService";
 import { PdfExportService } from "./Services/PdfExportService";
-
 import { SalesAnalysisController } from "./WebAPI/controllers/SalesAnalysisController";
 import { FiscalReceiptController } from "./WebAPI/controllers/FiscalReceiptController";
 import { IPdfExportService } from "./Domain/services/IPdfExportService";

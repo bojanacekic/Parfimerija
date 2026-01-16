@@ -1,7 +1,7 @@
 export class CreateSalesAnalysisReportDTO {
   nazivIzvestaja!: string;
   opis!: string;
-  period!: string; // MESEC/GODINA/NEDELJA/UKUPNO
+  period!: string; 
   ukupnaProdaja!: number;
   ukupnaZarada!: number;
 }

@@ -45,18 +45,12 @@ export async function setupApp() {
   
   const auditingService = new AuditingService();
   const pdfService = new PdfExportService();
-
-  
   const reportRepo = Db.getRepository(PerformanceReport);
-
- 
   const performanceService = new PerformanceAnalysisService(
     reportRepo,
     auditingService,
     pdfService
   );
-
-  
   const performanceController = new PerformanceAnalysisController(performanceService);
 
   app.use("/api/v1", performanceController.getRouter());

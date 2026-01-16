@@ -8,8 +8,8 @@ export class AuditingService implements IAuditingService {
     async log(level: AuditLogType, message: string): Promise<boolean> {
         try {
             await axios.post(this.auditUrl, {
-                type: level,        // tip loga
-                description: message // opis loga
+                type: level,        
+                description: message 
             });
             return true;
         } catch (err) {

@@ -55,8 +55,6 @@ export class PdfExportService implements IPdfExportService{
       doc.text(`Tip prodaje: ${receipt.tipProdaje}`);
       doc.text(`Nacin placanja: ${receipt.nacinPlacanja}`);
       doc.moveDown(1.5);
-
-      // Tabela stavki
       doc.fontSize(14).text("Stavke:", { underline: true });
       doc.moveDown(0.5);
 
@@ -66,7 +64,6 @@ export class PdfExportService implements IPdfExportService{
       const priceX = 380;
       const totalX = 480;
 
-      // Zaglavlje tabele
       doc.fontSize(10);
       doc.text("Parfem", itemX, tableTop);
       doc.text("Kolicina", qtyX, tableTop);
@@ -79,7 +76,6 @@ export class PdfExportService implements IPdfExportService{
 
       let currentY = tableTop + 25;
 
-      // Stavke
       receipt.items.forEach((item) => {
         doc.fontSize(9);
         doc.text(item.perfumeName, itemX, currentY, { width: 250 });
@@ -92,14 +88,12 @@ export class PdfExportService implements IPdfExportService{
 
       doc.moveDown(2);
 
-      // Linija razdvajanja
       doc.moveTo(itemX, currentY)
          .lineTo(550, currentY)
          .stroke();
 
       currentY += 15;
 
-      // Sumarni podaci
       doc.fontSize(11);
       doc.text(`Ukupno stavki: ${receipt.ukupnoStavki}`, itemX, currentY);
       currentY += 20;
@@ -113,7 +107,6 @@ export class PdfExportService implements IPdfExportService{
         currentY
       );
 
-      // Footer
       doc.fontSize(8).font("Helvetica");
       doc.text(
         "Generisano iz Analytics mikroservisa.",

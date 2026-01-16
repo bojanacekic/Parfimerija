@@ -15,7 +15,6 @@ const app = express();
 const corsOrigin = process.env.CORS_ORIGIN ?? "*";
 const corsMethods = process.env.CORS_METHODS?.split(",").map(m => m.trim()) ?? ["GET"];
 app.use(cors({ origin: corsOrigin, methods: corsMethods }));
-
 app.use(express.json());
 
 export async function setupApp() {

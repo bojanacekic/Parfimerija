@@ -3,8 +3,6 @@ import { authenticate } from "../../Middlewares/authentification/AuthMiddleware"
 import { IPerformanceGatewayService } from "../../Domain/services/IPerformanceGatewayService";
 import axios from "axios";
 
-
-
 function getErrorPayload(e: Error) {
   if (axios.isAxiosError(e)) {
     return {
@@ -29,7 +27,6 @@ function getErrorPayload(e: Error) {
   };
 }
 
-
 export class PerformanceGatewayController {
   private readonly router = Router();
 
@@ -40,15 +37,10 @@ export class PerformanceGatewayController {
   private initRoutes() {
     
     this.router.post("/simulate", authenticate, this.simulate);
-
     this.router.get("/reports/:id/pdf", authenticate, this.exportPdf);
-
-    
     this.router.post("/reports", authenticate, this.createReport);
     this.router.get("/reports", authenticate, this.getReports);
     this.router.get("/reports/:id", authenticate, this.getReportById);
-
-    
     this.router.get("/health", this.health);
   }
 

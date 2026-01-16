@@ -4,44 +4,44 @@ import { validateCreateAuditLog } from "../validators/CreateAuditLogValidator";
 import { validateUpdateAuditLog } from "../validators/UpdateAuditLogValidator";
 
 export class AuditLogController {
-    private readonly router = Router();
+  private readonly router = Router();
 
-constructor(private readonly service: IAuditLogService) {
+  constructor(private readonly service: IAuditLogService) {
     this.initRoutes();
-}
+  }
 
-private initRoutes(): void {
+  private initRoutes(): void {
     this.router.get("/audit", this.getAll);
     this.router.get("/audit/:id", this.getById);
     this.router.post("/audit", this.create);
     this.router.put("/audit/:id", this.update);
     this.router.delete("/audit/:id", this.delete);
-} 
+  }
 
-private getAll = async (_: Request, res: Response) => {
+  private getAll = async (_: Request, res: Response) => {
     res.json(await this.service.getAll());
-};
+  };
 
-private getById = async (req: Request, res: Response) => {
+  private getById = async (req: Request, res: Response) => {
     try {
-res.json(await this.service.getById(Number(req.params.id)));
-} catch (e) {
-    res.status(404).json({ message: (e as Error).message });
-}
-};
+      res.json(await this.service.getById(Number(req.params.id)));
+    } catch (e) {
+      res.status(404).json({ message: (e as Error).message });
+    }
+  };
 
-private create = async (req: Request, res: Response) => {
+  private create = async (req: Request, res: Response) => {
     const validation = validateCreateAuditLog(req.body);
 
-     if (!validation.success) {
+    if (!validation.success) {
       return res.status(400).json({ message: validation.message });
     }
 
     const result = await this.service.create(req.body);
     res.status(201).json(result);
-};
+  };
 
-private update = async (req: Request, res: Response) => {
+  private update = async (req: Request, res: Response) => {
     const validation = validateUpdateAuditLog(req.body);
 
     if (!validation.success) {
@@ -56,7 +56,7 @@ private update = async (req: Request, res: Response) => {
     res.json(result);
   };
 
-private delete = async (req: Request, res: Response) => {
+  private delete = async (req: Request, res: Response) => {
     try {
       await this.service.delete(Number(req.params.id));
       res.status(204).send();
@@ -65,7 +65,7 @@ private delete = async (req: Request, res: Response) => {
     }
   };
 
-getRouter(): Router {
-return this.router;
-}
+  getRouter(): Router {
+    return this.router;
+  }
 }

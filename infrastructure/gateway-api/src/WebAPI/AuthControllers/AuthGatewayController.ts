@@ -16,16 +16,11 @@ export class AuthGatewayController {
     
     this.router.post("/auth/login", this.login.bind(this));
     this.router.post("/auth/register", this.register.bind(this));
-
     this.router.get("/auth/oauth/google", this.oauthGoogleStart.bind(this));
     this.router.get("/auth/oauth/github", this.oauthGithubStart.bind(this));
-
     this.router.get("/auth/oauth/google/callback", this.oauthGoogleCallback.bind(this));
     this.router.get("/auth/oauth/github/callback", this.oauthGithubCallback.bind(this));
   }
-
-  
-
   
   private async login(req: Request, res: Response): Promise<void> {
     try {
@@ -54,10 +49,6 @@ export class AuthGatewayController {
       });
     }
   }
-
-  
-
-  
 
   private async oauthGoogleStart(_req: Request, res: Response): Promise<void> {
     try {
@@ -88,9 +79,6 @@ export class AuthGatewayController {
   }
 
   
- 
- 
-
   private async oauthGoogleCallback(req: Request, res: Response): Promise<void> {
     try {
       const code = String(req.query.code ?? "");

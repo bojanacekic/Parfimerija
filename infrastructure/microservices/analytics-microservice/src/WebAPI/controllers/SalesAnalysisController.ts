@@ -15,10 +15,7 @@ export class SalesAnalysisController {
     this.router.get("/analytics/reports/trend", this.trend);
     this.router.get("/analytics/reports/top10/revenue", this.top10Revenue);
     this.router.get("/analytics/reports/top10", this.top10);
-
-    // PDF
     this.router.get("/analytics/reports/:id/pdf", this.pdf);
-
     this.router.post("/analytics/reports", this.create);
     this.router.get("/analytics/reports", this.getAll);
     this.router.get("/analytics/reports/:id", this.getById);

@@ -1,24 +1,17 @@
 import { Repository } from "typeorm";
 import { IPerformanceAnalysisService } from "../Domain/services/IPerformanceAnalysisService";
 import { PerformanceReport } from "../Domain/models/PerformanceReport";
-import {
-  CreatePerformanceReportDTO,
-  PerformanceReportDTO,
-  RunSimulationDTO,
-  SimulationResultDTO,
-} from "../Domain/DTOs/PerformanceDTOs";
+import { CreatePerformanceReportDTO, PerformanceReportDTO, RunSimulationDTO, SimulationResultDTO, } from "../Domain/DTOs/PerformanceDTOs";
 import { IAuditingService } from "../Domain/services/IAuditingService";
 import { AuditLogType } from "../Domain/enums/AuditLogType";
 import { PdfExportService } from "./PdfExportService";
 
-export class PerformanceAnalysisService
-  implements IPerformanceAnalysisService
-{
+export class PerformanceAnalysisService implements IPerformanceAnalysisService {
   constructor(
     private readonly reportRepo: Repository<PerformanceReport>,
     private readonly auditing: IAuditingService,
     private readonly pdf: PdfExportService
-  ) {}
+  ) { }
 
   async createReport(
     data: CreatePerformanceReportDTO
@@ -44,18 +37,18 @@ export class PerformanceAnalysisService
 
       return this.toDTO(saved);
     } catch (e) {
-        const message =
-          e instanceof Error
-            ? e.message
-            : "Greška pri kreiranju izveštaja performansi";
+      const message =
+        e instanceof Error
+          ? e.message
+          : "Greška pri kreiranju izveštaja performansi";
 
-        await this.auditing.log(
-          AuditLogType.ERROR,
-          `[PERFORMANCE] Greška pri kreiranju izveštaja: ${message}`
-        );
+      await this.auditing.log(
+        AuditLogType.ERROR,
+        `[PERFORMANCE] Greška pri kreiranju izveštaja: ${message}`
+      );
 
-        throw new Error(message);
-      }
+      throw new Error(message);
+    }
   }
 
   async getAllReports(): Promise<PerformanceReportDTO[]> {
@@ -80,15 +73,14 @@ export class PerformanceAnalysisService
         `[PERFORMANCE] Pokrenuta simulacija: ${data.algoritam}, ${data.brojSimulacija} simulacija`
       );
 
-      // Parameters of alghorytm
       const config = {
         distribucioni_centar: {
           maxAmbalaze: 3,
-          vremePakovanja: 0.5, // s
+          vremePakovanja: 0.5,
         },
         magacinski_centar: {
           maxAmbalaze: 1,
-          vremePakovanja: 2.5, // s
+          vremePakovanja: 2.5,
         },
       };
 
@@ -105,7 +97,6 @@ export class PerformanceAnalysisService
 
       let ukupnoVreme = 0;
 
-      // Simulation
       for (let i = 1; i <= data.brojSimulacija; i++) {
         const brojSlanja = Math.ceil(
           data.brojAmbalaža / algo.maxAmbalaze
@@ -113,7 +104,6 @@ export class PerformanceAnalysisService
 
         const baseVreme = brojSlanja * algo.vremePakovanja;
 
-        // factor
         const jitterFactor = 0.8 + Math.random() * 0.4;
         const vreme = Number(
           (baseVreme * jitterFactor).toFixed(2)
@@ -132,7 +122,6 @@ export class PerformanceAnalysisService
         (ukupnoVreme / data.brojSimulacija).toFixed(2)
       );
 
-      // Efikasnost
       const referentnoVreme = 10;
       const efikasnost = Math.min(
         100,
@@ -169,18 +158,18 @@ export class PerformanceAnalysisService
         detalji,
       };
     } catch (e) {
-        const message =
-          e instanceof Error
-            ? e.message
-            : "Greška pri simulaciji performansi";
+      const message =
+        e instanceof Error
+          ? e.message
+          : "Greška pri simulaciji performansi";
 
-        await this.auditing.log(
-          AuditLogType.ERROR,
-          `[PERFORMANCE] Greška pri simulaciji: ${message}`
-        );
+      await this.auditing.log(
+        AuditLogType.ERROR,
+        `[PERFORMANCE] Greška pri simulaciji: ${message}`
+      );
 
-        throw new Error(message);
-      }
+      throw new Error(message);
+    }
 
   }
 

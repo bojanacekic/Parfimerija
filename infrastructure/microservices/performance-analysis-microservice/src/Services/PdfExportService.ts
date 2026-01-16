@@ -3,7 +3,6 @@ import { PerformanceReportDTO } from "../Domain/DTOs/PerformanceReportDTO";
 import { IPdfExportService } from "../Domain/services/IPdfExportService";
 
 export class PdfExportService implements IPdfExportService{
-  // ASCII konverzija – da nema hijeroglifa
   private toAscii(text: string): string {
     return text
       .replace(/č/g, "c")

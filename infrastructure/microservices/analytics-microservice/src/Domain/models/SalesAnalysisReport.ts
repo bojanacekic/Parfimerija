@@ -12,7 +12,7 @@ export class SalesAnalysisReport {
   opis!: string;
 
   @Column({ type: "varchar", length: 50 })
-  period!: string; // MESEC, GODINA, NEDELJA, UKUPNO
+  period!: string; 
 
   @Column({ type: "decimal", precision: 12, scale: 2 })
   ukupnaProdaja!: number;

@@ -27,9 +27,7 @@ export class UserGatewayController {
       this.getUserById.bind(this)
     );
   }
-
   
-
   private async getAllUsers(req: Request, res: Response): Promise<void> {
     try {
       const users = await this.userService.getAllUsers();

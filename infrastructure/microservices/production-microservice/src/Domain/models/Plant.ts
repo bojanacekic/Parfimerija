@@ -7,10 +7,10 @@ export class Plant {
   id!: number;
 
   @Column({ type: "varchar", length: 120 })
-  plantType!: string; // npr: "Lavender", "Rose"
+  plantType!: string; 
 
   @Column({ type: "float" })
-  oilStrength!: number; // npr: 0.0 - 10.0
+  oilStrength!: number; 
 
   @Column({ type: "enum", enum: PlantStatus, default: PlantStatus.PLANTED })
   status!: PlantStatus;

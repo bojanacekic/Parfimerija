@@ -16,7 +16,6 @@ export interface IStorageGatewayService {
     updateWarehouse(id: number, data: UpdateWarehouseDTO, token?: string): Promise<WarehouseDTO>;
     deleteWarehouse(id: number, token?: string): Promise<void>;
     getWarehouseCapacity(id: number, token?: string): Promise<WarehouseCapacityDTO>;
-
     getAllPackages(token?: string): Promise<PackageDTO[]>;
     getPackageById(id: number, token?: string): Promise<PackageDTO>;
     createPackage(data: CreatePackageDTO, token?: string): Promise<PackageDTO>;
@@ -24,7 +23,6 @@ export interface IStorageGatewayService {
     deletePackage(id: number, token?: string): Promise<void>;
     getPackagesByStatus(status: string, token?: string): Promise<PackageDTO[]>;
     getPackagesByWarehouse(warehouseId: number, token?: string): Promise<PackageDTO[]>;
-
     sendPackages(data: SendPackagesRequestDTO, token?: string, userRole?: string): Promise<SendPackagesResponseDTO>;
     getStorageInfo(token?: string, userRole?: string): Promise<StorageInfoDTO>;
 }

@@ -1,10 +1,4 @@
-export type CreateFiscalReceiptItemDTO = {
-  perfumeId: number;
-  perfumeName: string;
-  quantity: number;
-  unitPrice: number;
-  lineTotal: number;
-};
+import { CreateFiscalReceiptItemDTO } from "./CreateFiscalReceiptItemDTO";
 
 export class CreateFiscalReceiptDTO {
   brojRacuna!: string;

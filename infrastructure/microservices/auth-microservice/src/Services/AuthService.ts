@@ -10,7 +10,7 @@ import { AuthProvider } from "../Domain/enums/AuthProvider";
 import { IAuditingService } from "../Domain/services/IAuditingService";
 import { AuditLogType } from "../Domain/enums/AuditLogType";
 import { UserRole } from "../Domain/enums/UserRole";
-import { UsernameHelper } from "../Domain/helpers/UsernameHelper"; // ← DODATO
+import { UsernameHelper } from "../Domain/helpers/UsernameHelper"; 
 
 export class AuthService implements IAuthService {
   private readonly saltRounds: number = parseInt(
@@ -113,7 +113,6 @@ export class AuthService implements IAuthService {
       },
     };
   }
-
 
   async oauthLogin(data: OAuthUserDTO): Promise<AuthResponseType> {
     let user = await this.userRepository.findOne({

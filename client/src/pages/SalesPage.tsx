@@ -8,12 +8,14 @@ import { CheckoutResponseDTO } from "../models/sales/CheckoutResponseDTO";
 import { CatalogPanel } from "../components/sales/CatalogPanel";
 import { CartPanel } from "../components/sales/CartPanel";
 import { useNavigate } from "react-router-dom";
+import { IAuditAPI } from "../api/audit/IAuditAPI";
 
 type Props = {
   salesAPI: ISalesAPI;
+  auditAPI: IAuditAPI;
 };
 
-export const SalesPage: React.FC<Props> = ({ salesAPI }) => {
+export const SalesPage: React.FC<Props> = ({ salesAPI, auditAPI }) => {
   const { token } = useAuth();
   const navigate = useNavigate();
 

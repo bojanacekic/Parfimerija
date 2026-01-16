@@ -5,7 +5,6 @@ import { CreateAuditLogDTO } from "../Domain/DTOs/CreateAuditLogDTO";
 import { UpdateAuditLogDTO } from "../Domain/DTOs/UpdateAuditLogDTO";
 import { AuditLogDTO } from "../Domain/DTOs/AuditLogDTO";
 
-
 export class AuditLogService implements IAuditLogService {
 constructor(private readonly repo: Repository<AuditLog>) {}
 

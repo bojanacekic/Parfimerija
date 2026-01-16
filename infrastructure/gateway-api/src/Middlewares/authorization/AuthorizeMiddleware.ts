@@ -8,7 +8,6 @@ export const authorize = (...dozvoljeneUloge: string[]) => {
       res.status(403).json({ message: "Access denied" });
       return;
     }
-
     next();
   };
 };

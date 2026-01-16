@@ -9,19 +9,19 @@ export class PerformanceReport {
   nazivIzvestaja!: string;
 
   @Column({ type: "varchar", length: 100 })
-  algoritam!: string; // "distribucioni_centar" ili "magacinski_centar"
+  algoritam!: string; 
 
   @Column({ type: "int" })
   brojSimulacija!: number;
 
   @Column({ type: "decimal", precision: 10, scale: 2 })
-  prosecnoVreme!: number; // u sekundama
+  prosecnoVreme!: number; 
 
   @Column({ type: "int" })
-  maksimalnoAmbalaža!: number; // koliko ambalaza moze da obradi po pozivu
+  maksimalnoAmbalaža!: number; 
 
   @Column({ type: "decimal", precision: 10, scale: 2 })
-  efikasnost!: number; // procenat (0-100)
+  efikasnost!: number; 
 
   @Column({ type: "text", nullable: true })
   zakljucak?: string;

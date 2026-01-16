@@ -22,8 +22,6 @@ export class AnalyticsGatewayController {
     this.router.get("/reports/top10", authenticate, this.getTop10);
     this.router.get("/reports/:id/pdf", authenticate, this.exportPdf);
     this.router.get("/reports/:id", authenticate, this.getReportById);
-
-    
     this.router.get("/receipts/:id/pdf", authenticate, this.exportReceiptPdf);
     this.router.post("/receipts", authenticate, this.createReceipt);
     this.router.get("/receipts", authenticate, this.getReceipts);
