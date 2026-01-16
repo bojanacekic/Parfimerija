@@ -65,17 +65,12 @@ export class ProductionService implements IProductionService {
     const old = plant.oilStrength;
     const percent = data.percent;
 
-    if (percent === 100) {
-      plant.oilStrength = old;
-    } else if (percent > 100) {
-      const inc = percent - 100;
-      plant.oilStrength =
-        Math.round((old + (old * inc) / 100) * 100) / 100;
-    } else {
-      const dec = 100 - percent;
-      plant.oilStrength =
-        Math.round((old - (old * dec) / 100) * 100) / 100;
-    }
+    if (data.percent < 100) {
+        plant.oilStrength = Math.round(old * (1 - data.percent / 100) * 100) / 100;
+      } else if (data.percent > 100) {
+        const inc = data.percent - 100
+        plant.oilStrength = Math.round(old * (1 + inc / 100) * 100) / 100;
+      }
 
     const saved = await this.repo().save(plant);
 
