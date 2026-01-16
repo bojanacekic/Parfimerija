@@ -15,29 +15,42 @@ export class DistributionWarehouseService implements IStorageService {
         private readonly auditingService: IAuditingService 
     ) {}
 
-    async sendPackages(brojAmbalaza: number): Promise<PackageDTO[]> {
+    async sendPackages(brojAmbalaza: number, requestedPerfumeIds?: number[]): Promise<PackageDTO[]> {
         const sentPackages: PackageDTO[] = [];
         
         try {
-            const availableCount = await this.packageRepo.count({
-                where: { status: PackageStatus.SPAKOVAN }
+            const availablePackages = await this.packageRepo.find({
+                where: { status: PackageStatus.SPAKOVAN },
+                relations: ["warehouse"]
             });
 
-            if (availableCount === 0) {
+            if (availablePackages.length === 0) {
                 await this.auditingService.log(
                     AuditLogType.WARNING,
-                    `[STORAGE] Distribucioni centar: Nema dostupnih ambalažа za slanje!`
+                    `[STORAGE] Distribucioni centar: Nema dostupnih ambalаža za slanje!`
                 );
-                throw new Error("Nema dostupnih spakovanih ambalažа");
+                throw new Error("Nema dostupnih spakovanih ambalаža");
             }
 
-            if (availableCount < brojAmbalaza) {
+            if (availablePackages.length < brojAmbalaza) {
                 await this.auditingService.log(
                     AuditLogType.WARNING,
-                    `[STORAGE] Distribucioni centar: Traženo ${brojAmbalaza} ambalažа, dostupno samo ${availableCount}`
+                    `[STORAGE] Distribucioni centar: Traženo ${brojAmbalaza} ambalаža, dostupno samo ${availablePackages.length}`
                 );
                 throw new Error(
-                    `Nedovoljno spakovanih ambalažа! Dostupno: ${availableCount}, Traženo: ${brojAmbalaza}`
+                    `Nedovoljno spakovanih ambalаža! Dostupno: ${availablePackages.length}, Traženo: ${brojAmbalaza}`
+                );
+            }
+
+            
+            let sortedPackages = availablePackages;
+            
+            if (requestedPerfumeIds && requestedPerfumeIds.length > 0) {
+                sortedPackages = this.sortPackagesByPriority(availablePackages, requestedPerfumeIds);
+                
+                await this.auditingService.log(
+                    AuditLogType.INFO,
+                    `[STORAGE] Distribucioni centar: Prioritizovanje paketa sa traženim parfemima: [${requestedPerfumeIds.join(', ')}]`
                 );
             }
 
@@ -49,52 +62,95 @@ export class DistributionWarehouseService implements IStorageService {
                     brojAmbalaza - sentPackages.length
                 );
 
-                const availablePackages = await this.packageRepo.find({
-                    where: { status: PackageStatus.SPAKOVAN },
-                    take: packagesInThisShipment,
-                    relations: ["warehouse"]
-                });
+                const packagesToSend = sortedPackages.slice(
+                    sentPackages.length, 
+                    sentPackages.length + packagesInThisShipment
+                );
 
-                if (availablePackages.length < packagesInThisShipment) {
+                if (packagesToSend.length < packagesInThisShipment) {
                     await this.auditingService.log(
                         AuditLogType.ERROR,
-                        `[STORAGE] Distribucioni centar: Neočekivana greška - nedostaje ambalažа tokom slanja!`
+                        `[STORAGE] Distribucioni centar: Neočekivana greška - nedostaje ambalаža tokom slanja!`
                     );
-                    throw new Error("Greška pri nabavci ambalažа");
+                    throw new Error("Greška pri nabavci ambalаža");
                 }
 
                 await this.delay(this.timePerPackage);
 
-                for (const pkg of availablePackages) {
+                for (const pkg of packagesToSend) {
                     pkg.status = PackageStatus.POSLAT;
                     const sent = await this.packageRepo.save(pkg);
                     sentPackages.push(sent);
 
                     await this.auditingService.log(
                         AuditLogType.INFO,
-                        `[STORAGE] Distribucioni centar: Poslata ambalaža ${sent.naziv} (ID: ${sent.id})`
+                        `[STORAGE] Distribucioni centar: Poslata ambalаža ${sent.naziv} (ID: ${sent.id}, Parfemi: ${sent.parfemiIds || 'N/A'})`
                     );
                 }
 
                 await this.auditingService.log(
                     AuditLogType.INFO,
-                    `[STORAGE] Distribucioni centar: Poslata pošiljka ${shipment + 1}/${shipmentsNeeded} (${availablePackages.length} ambalaž${availablePackages.length === 1 ? 'a' : 'e'})`
+                    `[STORAGE] Distribucioni centar: Poslata pošiljka ${shipment + 1}/${shipmentsNeeded} (${packagesToSend.length} ambalаž${packagesToSend.length === 1 ? 'a' : 'e'})`
                 );
             }
 
             await this.auditingService.log(
                 AuditLogType.INFO,
-                `[STORAGE] Distribucioni centar: Uspešno poslato ${sentPackages.length} ambalaž${sentPackages.length === 1 ? 'a' : 'e'} u ${shipmentsNeeded} pošiljk${shipmentsNeeded === 1 ? 'i' : 'a'}`
+                `[STORAGE] Distribucioni centar: Uspešno poslato ${sentPackages.length} ambalаž${sentPackages.length === 1 ? 'a' : 'e'} u ${shipmentsNeeded} pošiljk${shipmentsNeeded === 1 ? 'i' : 'a'}`
             );
 
             return sentPackages;
         } catch (error) {
             await this.auditingService.log(
                 AuditLogType.ERROR,
-                `[STORAGE] Distribucioni centar: Greška pri slanju ambalažа - ${(error as Error).message}`
+                `[STORAGE] Distribucioni centar: Greška pri slanju ambalаža - ${(error as Error).message}`
             );
             throw error;
         }
+    }
+
+    
+    private sortPackagesByPriority(packages: Package[], requestedPerfumeIds: number[]): Package[] {
+        return packages.sort((a, b) => {
+            const aPerfumeIds = this.parseParfemiIds(a.parfemiIds);
+            const bPerfumeIds = this.parseParfemiIds(b.parfemiIds);
+
+            const aMatchCount = this.countMatchingPerfumes(aPerfumeIds, requestedPerfumeIds);
+            const bMatchCount = this.countMatchingPerfumes(bPerfumeIds, requestedPerfumeIds);
+
+           
+            if (bMatchCount !== aMatchCount) {
+                return bMatchCount - aMatchCount;
+            }
+
+            
+            return a.id - b.id;
+        });
+    }
+
+    
+    private countMatchingPerfumes(packagePerfumeIds: number[], requestedPerfumeIds: number[]): number {
+        return packagePerfumeIds.filter(id => requestedPerfumeIds.includes(id)).length;
+    }
+
+   
+    private parseParfemiIds(raw: string): number[] {
+        if (!raw) return [];
+
+        let parsed: number[] = [];
+        try {
+            parsed = JSON.parse(raw) as number[];
+        } catch {
+            return [];
+        }
+
+        if (!Array.isArray(parsed)) return [];
+
+        const out: number[] = [];
+        for (const v of parsed) {
+            if (typeof v === "number" && Number.isFinite(v)) out.push(v);
+        }
+        return out;
     }
 
     getPackagesPerShipment(): number {

@@ -33,32 +33,79 @@ export class SalesService implements ISalesService {
 
     const catalog = await this.catalogService.getCatalog();
 
+   
+    const unavailableItems: Array<{
+      parfemId: number;
+      naziv: string;
+      requested: number;
+      available: number;
+    }> = [];
+
     for (const item of dto.items) {
       const perfume = catalog.find((p) => p.id === item.parfemId);
-      if (!perfume || perfume.dostupno < item.kolicina) {
-        return {
-          success: false,
-          message: "Nedovoljna količina spakovanog proizvoda",
-        };
+      
+      if (!perfume) {
+        unavailableItems.push({
+          parfemId: item.parfemId,
+          naziv: `Nepoznat parfem (ID: ${item.parfemId})`,
+          requested: item.kolicina,
+          available: 0,
+        });
+        continue;
+      }
+
+      
+      if (perfume.dostupno < item.kolicina) {
+        unavailableItems.push({
+          parfemId: item.parfemId,
+          naziv: perfume.naziv,
+          requested: item.kolicina,
+          available: perfume.dostupno,
+        });
       }
     }
 
+    
+    if (unavailableItems.length > 0) {
+      await this.auditing.log(
+        AuditLogType.WARNING,
+        `[Sales] Checkout ODBIJEN - nedostaje ${unavailableItems.length} parfem(a)`
+      );
+
+      const errorMessages = unavailableItems.map(
+        (item) =>
+          `${item.naziv}: Traženo ${item.requested}, dostupno ${item.available}`
+      );
+
+      return {
+        success: false,
+        message: `Nedovoljna količina za tražene parfeme:\n${errorMessages.join("\n")}`,
+        unavailableItems,
+      };
+    }
+
+    
     const ukupnaKolicina = dto.items.reduce((s, i) => s + i.kolicina, 0);
     const PARFEMA_PO_AMBALAZI = 10;
     const brojAmbalaza = Math.ceil(ukupnaKolicina / PARFEMA_PO_AMBALAZI);
 
+    const requestedPerfumeIds = dto.items.map((item) => item.parfemId);
+
     const storageRes = await this.storageClient.sendPackages(
       brojAmbalaza,
-      userRole
+      userRole,
+      requestedPerfumeIds
     );
 
     if (!storageRes.success) {
       return {
         success: false,
-        message: storageRes.message || "Greška pri slanju ambalaža iz skladišta",
+        message:
+          storageRes.message || "Greška pri slanju ambalаža iz skladišta",
       };
     }
 
+    // Registruj prodaju
     try {
       for (const item of dto.items) {
         await this.processingClient.registerSale(

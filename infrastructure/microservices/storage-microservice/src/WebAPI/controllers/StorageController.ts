@@ -29,7 +29,14 @@ export class StorageController {
             }
 
             const storageService = this.serviceFactory.getService(userRole);
-            const result = await storageService.sendPackages(req.body.brojAmbalaza);
+            
+            
+            const requestedPerfumeIds = req.body.requestedPerfumeIds as number[] | undefined;
+            
+            const result = await storageService.sendPackages(
+                req.body.brojAmbalaza,
+                requestedPerfumeIds
+            );
             
             res.json({
                 success: true,

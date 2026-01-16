@@ -7,4 +7,12 @@ export interface CheckoutResponseDTO {
   receivedPackages?: number;
   unpackedPerfumes?: number;
   receipt?: FiscalReceiptDTO;
+  warnings?: string[];
+  unavailableItems?: Array<{
+    parfemId: number;
+    naziv: string;
+    requested: number;
+    available: number;
+  }>;
+  partialSale?: boolean;
 }
