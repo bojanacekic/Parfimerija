@@ -122,7 +122,8 @@ export class PerformanceAnalysisService implements IPerformanceAnalysisService {
         (ukupnoVreme / data.brojSimulacija).toFixed(2)
       );
 
-      const referentnoVreme = 10;
+      const referentnoVreme = data.algoritam === "distribucioni_centar" ? 10 : 30;
+
       const efikasnost = Math.min(
         100,
         Math.max(
