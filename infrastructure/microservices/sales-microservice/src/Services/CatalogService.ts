@@ -44,11 +44,11 @@ if (packagedRes.success && packagedRes.data) {
 
       const key = this.normalizeKey(`${p.naziv}|${p.tip}|${p.netoMl}`);
 
-      bottleCountByKey.set(
-        key,
-        (bottleCountByKey.get(key) ?? 0) + 1
-      );
-    }
+        bottleCountByKey.set(
+          key,
+          (bottleCountByKey.get(key) ?? 0) + (p.dostupno ?? 0)
+        );
+            }
   }
 }
   
