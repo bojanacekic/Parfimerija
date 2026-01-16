@@ -9,11 +9,9 @@ import { IStorageClient } from "../Domain/services/IStorageClient";
 import { IAnalyticsClient } from "../Domain/services/IAnalyticsClient";
 import { ICatalogService } from "../Domain/services/ICatalogService";
 import { IProcessingClient } from "../Domain/services/IProcessingClient";
-import { Db } from "../Database/DbConnectionPool";
-import { SalesReceipt } from "../Domain/models/SalesReceipt";
-import { SalesReceiptItem } from "../Domain/models/SalesReceiptItem";
 
 export class SalesService implements ISalesService {
+
   constructor(
     private readonly storageClient: IStorageClient,
     private readonly analyticsClient: IAnalyticsClient,
@@ -22,75 +20,55 @@ export class SalesService implements ISalesService {
     private readonly auditing: IAuditingService
   ) {}
 
-  async checkout(
-    dto: CheckoutRequestDTO,
-    userRole: string
-  ): Promise<CheckoutResponseDTO> {
-    await this.auditing.log(
-      AuditLogType.INFO,
-      `[Sales] Checkout initiated by ${userRole}`
-    );
+  async checkout(dto: CheckoutRequestDTO, userRole: string): Promise<CheckoutResponseDTO> {
+
+    await this.auditing.log(AuditLogType.INFO, `[Sales] Checkout initiated by ${userRole}`);
 
     const catalog = await this.catalogService.getCatalog();
 
-   
-    const unavailableItems: Array<{
+    
+    const unavailableItems: {
       parfemId: number;
       naziv: string;
       requested: number;
       available: number;
-    }> = [];
+    }[] = [];
 
     for (const item of dto.items) {
-      const perfume = catalog.find((p) => p.id === item.parfemId);
-      
-      if (!perfume) {
-        unavailableItems.push({
-          parfemId: item.parfemId,
-          naziv: `Nepoznat parfem (ID: ${item.parfemId})`,
-          requested: item.kolicina,
-          available: 0,
-        });
-        continue;
-      }
+      const perfume = catalog.find(p => p.id === item.parfemId);
 
-      
-      if (perfume.dostupno < item.kolicina) {
+      if (!perfume || perfume.dostupno < item.kolicina) {
         unavailableItems.push({
           parfemId: item.parfemId,
-          naziv: perfume.naziv,
+          naziv: perfume?.naziv ?? "Nepoznat",
           requested: item.kolicina,
-          available: perfume.dostupno,
+          available: perfume?.dostupno ?? 0
         });
       }
     }
 
-    
     if (unavailableItems.length > 0) {
       await this.auditing.log(
         AuditLogType.WARNING,
-        `[Sales] Checkout ODBIJEN - nedostaje ${unavailableItems.length} parfem(a)`
-      );
-
-      const errorMessages = unavailableItems.map(
-        (item) =>
-          `${item.naziv}: Traženo ${item.requested}, dostupno ${item.available}`
+        `[Sales] Checkout ODBIJEN – nema dovoljno parfema`
       );
 
       return {
         success: false,
-        message: `Nedovoljna količina za tražene parfeme:\n${errorMessages.join("\n")}`,
-        unavailableItems,
+        message: "Nedovoljna količina parfema",
+        unavailableItems
       };
     }
 
     
-    const ukupnaKolicina = dto.items.reduce((s, i) => s + i.kolicina, 0);
+    const ukupnaKolicina = dto.items.reduce((s,i)=>s+i.kolicina,0);
+
     const PARFEMA_PO_AMBALAZI = 10;
     const brojAmbalaza = Math.ceil(ukupnaKolicina / PARFEMA_PO_AMBALAZI);
 
-    const requestedPerfumeIds = dto.items.map((item) => item.parfemId);
+    const requestedPerfumeIds = dto.items.map(i => i.parfemId);
 
+    
     const storageRes = await this.storageClient.sendPackages(
       brojAmbalaza,
       userRole,
@@ -99,13 +77,12 @@ export class SalesService implements ISalesService {
 
     if (!storageRes.success) {
       return {
-        success: false,
-        message:
-          storageRes.message || "Greška pri slanju ambalаža iz skladišta",
+        success:false,
+        message: storageRes.message || "Greška pri slanju ambalaža"
       };
     }
 
-    // Registruj prodaju
+    
     try {
       for (const item of dto.items) {
         await this.processingClient.registerSale(
@@ -116,34 +93,26 @@ export class SalesService implements ISalesService {
     } catch (e) {
       await this.auditing.log(
         AuditLogType.ERROR,
-        `[Sales] registerSale failed: ${
-          e instanceof Error ? e.message : "unknown error"
-        }`
+        `[Sales] registerSale failed`
       );
+
       return {
-        success: false,
-        message: "Greška pri registraciji prodaje",
+        success:false,
+        message:"Greška pri registraciji prodaje"
       };
     }
 
-    const receivedPackages = Array.isArray(storageRes.data)
-      ? storageRes.data
-      : [];
-    const unpackedPerfumes = receivedPackages.length * PARFEMA_PO_AMBALAZI;
+    
+    const brojRacuna = `FR-${Date.now()}-${Math.random().toString(36).slice(2,8).toUpperCase()}`;
 
-    const brojRacuna = `FR-${Date.now()}-${Math.random()
-      .toString(36)
-      .slice(2, 8)
-      .toUpperCase()}`;
-
-    const analyticsItems = dto.items.map((item) => {
-      const perfume = catalog.find((p) => p.id === item.parfemId)!;
+    const analyticsItems = dto.items.map(item => {
+      const perfume = catalog.find(p => p.id === item.parfemId)!;
       return {
         perfumeId: perfume.id,
         perfumeName: perfume.naziv,
         quantity: item.kolicina,
         unitPrice: perfume.cena,
-        lineTotal: perfume.cena * item.kolicina,
+        lineTotal: perfume.cena * item.kolicina
       };
     });
 
@@ -152,33 +121,8 @@ export class SalesService implements ISalesService {
       tipProdaje: dto.tipProdaje,
       nacinPlacanja: dto.nacinPlacanja,
       items: analyticsItems,
-      prodavac: userRole,
+      prodavac: userRole
     };
-
-    if (Db.isInitialized) {
-      const receiptRepo = Db.getRepository(SalesReceipt);
-      const itemRepo = Db.getRepository(SalesReceiptItem);
-
-      const receipt = await receiptRepo.save({
-        brojRacuna,
-        tipProdaje: dto.tipProdaje,
-        nacinPlacanja: dto.nacinPlacanja,
-        ukupanIznos: analyticsItems.reduce((s, it) => s + it.lineTotal, 0),
-        brojStavki: analyticsItems.length,
-        syncedWithAnalytics: false,
-      });
-
-      await itemRepo.save(
-        analyticsItems.map((it) => ({
-          receipt,
-          perfumeId: it.perfumeId,
-          perfumeName: it.perfumeName,
-          quantity: it.quantity,
-          unitPrice: it.unitPrice,
-          lineTotal: it.lineTotal,
-        }))
-      );
-    }
 
     const analyticsRes =
       await this.analyticsClient.createFiscalReceipt(receiptRequest);
@@ -188,20 +132,19 @@ export class SalesService implements ISalesService {
     return {
       success: true,
       requestedPackages: brojAmbalaza,
-      receivedPackages: receivedPackages.length,
-      unpackedPerfumes,
-      receipt: analyticsRes.success ? analyticsRes.data : undefined,
+      receivedPackages: brojAmbalaza,
+      unpackedPerfumes: ukupnaKolicina,
+      receipt: analyticsRes.success ? analyticsRes.data : undefined
     };
   }
 
   async getAllReceipts(): Promise<FiscalReceiptDTO[]> {
-    const result = await this.analyticsClient.getAllReceipts();
-    if (result.success && result.data) return result.data;
-    return [];
+    const r = await this.analyticsClient.getAllReceipts();
+    return r.success ? r.data ?? [] : [];
   }
 
-  async getReceiptById(id: number): Promise<FiscalReceiptDTO | null> {
-    const result = await this.analyticsClient.getReceiptById(id);
-    return result.success ? result.data ?? null : null;
+  async getReceiptById(id:number): Promise<FiscalReceiptDTO|null> {
+    const r = await this.analyticsClient.getReceiptById(id);
+    return r.success ? r.data ?? null : null;
   }
 }
