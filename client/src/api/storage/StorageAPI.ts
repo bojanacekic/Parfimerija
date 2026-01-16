@@ -21,7 +21,6 @@ export class StorageAPI implements IStorageAPI {
     });
   }
 
-
   async getAllWarehouses(token: string): Promise<WarehouseDTO[]> {
     return (
       await this.axiosInstance.get("/storage/warehouses", {
@@ -67,7 +66,6 @@ export class StorageAPI implements IStorageAPI {
       })
     ).data;
   }
-
 
   async getAllPackages(token: string): Promise<PackageDTO[]> {
     return (

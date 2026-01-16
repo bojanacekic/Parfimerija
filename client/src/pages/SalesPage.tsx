@@ -6,12 +6,14 @@ import { CartItemDTO } from "../models/sales/CartItemDTO";
 import { CatalogPanel } from "../components/sales/CatalogPanel";
 import { CartPanel } from "../components/sales/CartPanel";
 import { useNavigate } from "react-router-dom";
+import { IAuditAPI } from "../api/audit/IAuditAPI";
 
 type Props = {
   salesAPI: ISalesAPI;
+  auditAPI: IAuditAPI;
 };
 
-export const SalesPage: React.FC<Props> = ({ salesAPI }) => {
+export const SalesPage: React.FC<Props> = ({ salesAPI, auditAPI }) => {
   const { token } = useAuth();
   const navigate = useNavigate();
 
@@ -20,7 +22,6 @@ export const SalesPage: React.FC<Props> = ({ salesAPI }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>("");
 
-  // Učitaj katalog
   useEffect(() => {
     if (!token) return;
 
@@ -100,7 +101,6 @@ export const SalesPage: React.FC<Props> = ({ salesAPI }) => {
       const result = await salesAPI.checkout(token, payload);
       console.log("[SalesPage] Checkout result:", result);
 
-      // Očisti korpu
       setCart([]);
 
       alert(

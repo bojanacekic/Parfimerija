@@ -5,7 +5,6 @@ import { PerformanceReportDTO } from "../../models/performance/PerformanceReport
 import { RunSimulationDTO } from "../../models/performance/RunSimulationDTO";
 import { SimulationResultDTO } from "../../models/performance/SimulationResultDTO";
 
-
 export class PerformanceAPI implements IPerformanceAPI {
   private readonly axiosInstance: AxiosInstance;
 

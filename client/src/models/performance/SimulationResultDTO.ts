@@ -1,6 +1,5 @@
 import { SimulationDetailDTO } from "./SimulationDetailDTO";
 
-
 export interface SimulationResultDTO {
   algoritam: string;
   brojSimulacija: number;

@@ -1,5 +1,4 @@
 import { PlantStatus } from "../enums/PlantStatus";
-
 export interface PlantFiltersTypes {
   status?: PlantStatus;
   minOilStrength?: number;

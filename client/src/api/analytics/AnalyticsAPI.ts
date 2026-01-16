@@ -28,7 +28,6 @@ export class AnalyticsAPI implements IAnalyticsAPI {
     return res.data;
   }
 
-  
   async createReport(
     token: string,
     data: {

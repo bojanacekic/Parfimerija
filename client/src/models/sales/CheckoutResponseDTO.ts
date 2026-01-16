@@ -1,7 +1,4 @@
-export interface ReceiptDTO {
-  brojRacuna: string;
-  iznosZaNaplatu: number;
-}
+import { ReceiptDTO } from "./ReceiptDTO";
 
 export interface CheckoutResponseDTO {
   receipt?: ReceiptDTO;

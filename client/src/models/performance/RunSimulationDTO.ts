@@ -1,6 +1,4 @@
-export type PerformanceAlgorithm =
-  | "distribucioni_centar"
-  | "magacinski_centar";
+import { PerformanceAlgorithm } from "../../enums/PerformanceAlgorithm";
 
 export interface RunSimulationDTO {
   algoritam: PerformanceAlgorithm;

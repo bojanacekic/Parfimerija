@@ -31,7 +31,6 @@ export class ProductionAPI implements IProductionAPI {
   ).then(r => r.data);
 }
 
-
   harvest(token: string, plantType: string, quantity: number) {
     return this.axiosInstance.post("/production/harvest", { plantType, quantity }, {
       headers: { Authorization: `Bearer ${token}` },

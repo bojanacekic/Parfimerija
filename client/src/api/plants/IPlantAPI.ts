@@ -1,4 +1,4 @@
-import { PlantDTO } from "../../models/plants/PlantDTO";
+import { PlantDTO } from "../../models/production/PlantDTO";
 
 export interface IPlantAPI {
   getAllPlants(token: string): Promise<PlantDTO[]>;
