@@ -10,7 +10,7 @@ import { PlantStatus } from "../Domain/enums/PlantStatus";
 import { AuditLogType } from "../Domain/enums/AuditLogType";
 
 export class ProductionService implements IProductionService {
-  constructor(private readonly audit: IAuditingService) {}
+  constructor(private readonly audit: IAuditingService) { }
 
   private repo() {
     return AppDataSource.getRepository(Plant);
@@ -34,8 +34,8 @@ export class ProductionService implements IProductionService {
     const originalOil = plant.oilStrength;
 
     if (plant.oilStrength > 4.0) {
-      const overflow = plant.oilStrength - 4.0; 
-      const factor = overflow;                  
+      const overflow = plant.oilStrength - 4.0;
+      const factor = overflow;
 
       plant.oilStrength =
         Math.round(plant.oilStrength * factor * 100) / 100;
@@ -63,9 +63,19 @@ export class ProductionService implements IProductionService {
     if (!plant) throw new Error("Plant not found");
 
     const old = plant.oilStrength;
+    const percent = data.percent;
 
-    plant.oilStrength =
-      Math.round(old * (data.percent / 100) * 100) / 100;
+    if (percent === 100) {
+      plant.oilStrength = old;
+    } else if (percent > 100) {
+      const inc = percent - 100;
+      plant.oilStrength =
+        Math.round((old + (old * inc) / 100) * 100) / 100;
+    } else {
+      const dec = 100 - percent;
+      plant.oilStrength =
+        Math.round((old - (old * dec) / 100) * 100) / 100;
+    }
 
     const saved = await this.repo().save(plant);
 
