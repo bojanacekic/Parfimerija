@@ -16,6 +16,9 @@ import { AuditingService } from './Services/AuditingService';
 dotenv.config({ quiet: true });
 
 const app = express();
+app.use(express.json({limit:'50mb'}));
+app.use(express.urlencoded({limit:'50mb', extended:true}));
+
 
 const corsOrigin = process.env.CORS_ORIGIN ?? "*";
 const corsMethods = process.env.CORS_METHODS?.split(",").map(m => m.trim()) ?? ["POST"];
