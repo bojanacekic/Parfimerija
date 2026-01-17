@@ -1,17 +1,24 @@
 import { Repository } from "typeorm";
 import { IPerformanceAnalysisService } from "../Domain/services/IPerformanceAnalysisService";
 import { PerformanceReport } from "../Domain/models/PerformanceReport";
-import { CreatePerformanceReportDTO, PerformanceReportDTO, RunSimulationDTO, SimulationResultDTO, } from "../Domain/DTOs/PerformanceDTOs";
+import {
+  CreatePerformanceReportDTO,
+  PerformanceReportDTO,
+  RunSimulationDTO,
+  SimulationResultDTO,
+} from "../Domain/DTOs/PerformanceDTOs";
 import { IAuditingService } from "../Domain/services/IAuditingService";
 import { AuditLogType } from "../Domain/enums/AuditLogType";
 import { PdfExportService } from "./PdfExportService";
+import { SimulationCalculator } from "../Domain/helpers/SimulationCalculator";
+import { ConclusionGenerator } from "../Domain/helpers/ConclusionGenerator";
 
 export class PerformanceAnalysisService implements IPerformanceAnalysisService {
   constructor(
     private readonly reportRepo: Repository<PerformanceReport>,
     private readonly auditing: IAuditingService,
     private readonly pdf: PdfExportService
-  ) { }
+  ) {}
 
   async createReport(
     data: CreatePerformanceReportDTO
@@ -64,105 +71,43 @@ export class PerformanceAnalysisService implements IPerformanceAnalysisService {
     return this.toDTO(report);
   }
 
-  async runSimulation(
-    data: RunSimulationDTO
-  ): Promise<SimulationResultDTO> {
+  async runSimulation(data: RunSimulationDTO): Promise<SimulationResultDTO> {
     try {
       await this.auditing.log(
         AuditLogType.INFO,
         `[PERFORMANCE] Pokrenuta simulacija: ${data.algoritam}, ${data.brojSimulacija} simulacija`
       );
 
-      const config = {
-        distribucioni_centar: {
-          maxAmbalaze: 3,
-          vremePakovanja: 0.5,
-        },
-        magacinski_centar: {
-          maxAmbalaze: 1,
-          vremePakovanja: 2.5,
-        },
-      };
-
-      const algo =
-        data.algoritam === "distribucioni_centar"
-          ? config.distribucioni_centar
-          : config.magacinski_centar;
-
-      const detalji: {
-        simulacijaBroj: number;
-        vreme: number;
-        obradjeneAmbalaze: number;
-      }[] = [];
-
-      let ukupnoVreme = 0;
-
-      for (let i = 1; i <= data.brojSimulacija; i++) {
-        const brojSlanja = Math.ceil(
-          data.brojAmbalaža / algo.maxAmbalaze
-        );
-
-        const baseVreme = brojSlanja * algo.vremePakovanja;
-
-        const jitterFactor = 0.8 + Math.random() * 0.4;
-        const vreme = Number(
-          (baseVreme * jitterFactor).toFixed(2)
-        );
-
-        detalji.push({
-          simulacijaBroj: i,
-          vreme,
-          obradjeneAmbalaze: data.brojAmbalaža,
-        });
-
-        ukupnoVreme += vreme;
-      }
-
-      const prosecnoVreme = Number(
-        (ukupnoVreme / data.brojSimulacija).toFixed(2)
-      );
-
-      const referentnoVreme = data.algoritam === "distribucioni_centar" ? 10 : 30;
-
-      const efikasnost = Math.min(
-        100,
-        Math.max(
-          0,
-          Number(
-            (
-              100 -
-              (prosecnoVreme / referentnoVreme) * 50
-            ).toFixed(2)
-          )
-        )
-      );
-
-      const zakljucak = this.generateConclusion(
+      const result = SimulationCalculator.runSimulation(
         data.algoritam,
-        prosecnoVreme,
-        algo.maxAmbalaze,
-        efikasnost
+        data.brojSimulacija,
+        data.brojAmbalaža
+      );
+
+      const zakljucak = ConclusionGenerator.generate(
+        data.algoritam,
+        result.prosecnoVreme,
+        result.maxAmbalaze,
+        result.efikasnost
       );
 
       await this.auditing.log(
         AuditLogType.INFO,
-        `[PERFORMANCE] Simulacija završena: prosečno vreme=${prosecnoVreme}s, efikasnost=${efikasnost}%`
+        `[PERFORMANCE] Simulacija završena: prosečno vreme=${result.prosecnoVreme}s, efikasnost=${result.efikasnost}%`
       );
 
       return {
         algoritam: data.algoritam,
         brojSimulacija: data.brojSimulacija,
-        prosecnoVreme,
-        maksimalnoAmbalaža: algo.maxAmbalaze,
-        efikasnost,
+        prosecnoVreme: result.prosecnoVreme,
+        maksimalnoAmbalaža: result.maxAmbalaze,
+        efikasnost: result.efikasnost,
         zakljucak,
-        detalji,
+        detalji: result.detalji,
       };
     } catch (e) {
       const message =
-        e instanceof Error
-          ? e.message
-          : "Greška pri simulaciji performansi";
+        e instanceof Error ? e.message : "Greška pri simulaciji performansi";
 
       await this.auditing.log(
         AuditLogType.ERROR,
@@ -171,42 +116,11 @@ export class PerformanceAnalysisService implements IPerformanceAnalysisService {
 
       throw new Error(message);
     }
-
   }
 
   async exportPdf(id: number): Promise<Buffer> {
     const report = await this.getReportById(id);
     return await this.pdf.generateReportPdf(report);
-  }
-
-  private generateConclusion(
-    algoritam: string,
-    vreme: number,
-    maxAmbalaze: number,
-    efikasnost: number
-  ): string {
-    const name =
-      algoritam === "distribucioni_centar"
-        ? "Distribucioni centar"
-        : "Magacinski centar";
-
-    let zakljucak = `${name} obrađuje maksimalno ${maxAmbalaze} ambalažu po slanju sa prosečnim vremenom nabavke ${vreme}s. `;
-
-    if (efikasnost >= 80) {
-      zakljucak +=
-        "Algoritam pokazuje odličnu efikasnost i preporučuje se za produkcijsko okruženje.";
-    } else if (efikasnost >= 60) {
-      zakljucak +=
-        "Algoritam pokazuje zadovoljavajuću efikasnost sa prostora za optimizaciju.";
-    } else if (efikasnost >= 40) {
-      zakljucak +=
-        "Algoritam ima umerenu efikasnost i trebalo bi razmotriti optimizacije.";
-    } else {
-      zakljucak +=
-        "Algoritam pokazuje nisku efikasnost i potrebne su značajne optimizacije.";
-    }
-
-    return zakljucak;
   }
 
   private toDTO(entity: PerformanceReport): PerformanceReportDTO {
