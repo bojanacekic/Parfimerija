@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../hooks/useAuthHook";
 import { ISalesAPI } from "../api/sales/ISalesAPI";
@@ -8,14 +7,14 @@ import { CheckoutResponseDTO } from "../models/sales/CheckoutResponseDTO";
 import { CatalogPanel } from "../components/sales/CatalogPanel";
 import { CartPanel } from "../components/sales/CartPanel";
 import { useNavigate } from "react-router-dom";
-import { IAuditAPI } from "../api/audit/IAuditAPI";
+
 
 type Props = {
   salesAPI: ISalesAPI;
-  auditAPI: IAuditAPI;
+  
 };
 
-export const SalesPage: React.FC<Props> = ({ salesAPI, auditAPI }) => {
+export const SalesPage: React.FC<Props> = ({ salesAPI }) => {
   const { token } = useAuth();
   const navigate = useNavigate();
 
@@ -24,7 +23,6 @@ export const SalesPage: React.FC<Props> = ({ salesAPI, auditAPI }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>("");
 
-  // Učitaj katalog
   useEffect(() => {
     if (!token) return;
 
@@ -63,7 +61,6 @@ export const SalesPage: React.FC<Props> = ({ salesAPI, auditAPI }) => {
       if (found) {
         const newQuantity = found.kolicina + 1;
 
-        
         if (newQuantity > perfume.dostupno) {
           alert(
             `Nije moguće dodati više. Dostupno samo ${perfume.dostupno} komada.`
@@ -76,7 +73,6 @@ export const SalesPage: React.FC<Props> = ({ salesAPI, auditAPI }) => {
         );
       }
 
-      // Novi item
       if (perfume.dostupno <= 0) {
         alert("Parfem nije dostupan na stanju");
         return prev;
@@ -120,7 +116,6 @@ export const SalesPage: React.FC<Props> = ({ salesAPI, auditAPI }) => {
   ) => {
     if (!token) return;
 
-    
     const validationErrors: string[] = [];
 
     for (const item of cart) {
@@ -145,7 +140,6 @@ export const SalesPage: React.FC<Props> = ({ salesAPI, auditAPI }) => {
         )}\n\nOsvežite katalog i pokušajte ponovo.`
       );
 
-      
       try {
         const freshCatalog = await salesAPI.getCatalog(token);
         setCatalog(freshCatalog);
@@ -172,7 +166,6 @@ export const SalesPage: React.FC<Props> = ({ salesAPI, auditAPI }) => {
       console.log("[SalesPage] Checkout result:", result);
 
       if (!result.success) {
-        
         let errorMessage = result.message || "Greška pri checkout-u";
 
         if (result.unavailableItems && result.unavailableItems.length > 0) {
@@ -188,14 +181,12 @@ export const SalesPage: React.FC<Props> = ({ salesAPI, auditAPI }) => {
 
         alert(errorMessage);
 
-       
         const freshCatalog = await salesAPI.getCatalog(token);
         setCatalog(freshCatalog);
 
         return;
       }
 
-      // Uspešna kupovina
       setCart([]);
 
       alert(
@@ -204,7 +195,6 @@ export const SalesPage: React.FC<Props> = ({ salesAPI, auditAPI }) => {
         }\nIznos: ${result.receipt?.iznosZaNaplatu || totalPrice} RSD`
       );
 
-      
       const freshCatalog = await salesAPI.getCatalog(token);
       console.log("[SalesPage] Fresh catalog after checkout:", freshCatalog);
       setCatalog(freshCatalog);
@@ -215,7 +205,6 @@ export const SalesPage: React.FC<Props> = ({ salesAPI, auditAPI }) => {
         e instanceof Error ? e.message : "Greška pri checkout-u";
       alert(`Greška: ${errorMsg}`);
 
-      
       try {
         const freshCatalog = await salesAPI.getCatalog(token);
         setCatalog(freshCatalog);
@@ -227,44 +216,52 @@ export const SalesPage: React.FC<Props> = ({ salesAPI, auditAPI }) => {
 
   return (
     <div style={{ padding: 30 }}>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: 20,
-        }}
-      >
-        <h1>Prodaja</h1>
+      {/* HEADER */}
+      <div className="analytics-header">
+        <div className="analytics-header-info">
+          <h1>Prodaja</h1>
+          <div className="analytics-subtitle">
+            Katalog parfema i upravljanje korpom
+          </div>
+        </div>
 
-        <button
-          className="btn btn-ghost"
-          onClick={() => navigate("/dashboard")}
-        >
-          Nazad
-        </button>
+        <div className="analytics-header-actions">
+          <button
+            className="btn btn-standard"
+            onClick={() => navigate("/dashboard")}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path
+                d="M10 13L5 8L10 3"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            Nazad
+          </button>
+        </div>
       </div>
 
       {loading && (
-        <div style={{ textAlign: "center", padding: 40 }}>
+        <div className="loading-container">
           <div className="spinner"></div>
-          <p style={{ marginTop: 10 }}>Učitavanje kataloga...</p>
+          <div style={{ marginTop: 12, color: "var(--win11-text-secondary)" }}>
+            Učitavanje kataloga...
+          </div>
         </div>
       )}
 
       {error && (
-        <div
-          className="card"
-          style={{
-            padding: 20,
-            backgroundColor: "rgba(196, 43, 28, 0.15)",
-            borderColor: "var(--win11-close-hover)",
-          }}
-        >
-          <p style={{ color: "var(--win11-text-primary)" }}>{error}</p>
+        <div className="sales-error-card">
+          <div className="sales-error-icon">⚠</div>
+          <div className="sales-error-content">
+            <div className="sales-error-title">Greška pri učitavanju</div>
+            <div className="sales-error-message">{error}</div>
+          </div>
           <button
             className="btn btn-accent"
-            style={{ marginTop: 10 }}
             onClick={() => window.location.reload()}
           >
             Pokušaj ponovo
@@ -273,7 +270,7 @@ export const SalesPage: React.FC<Props> = ({ salesAPI, auditAPI }) => {
       )}
 
       {!loading && !error && (
-        <div style={{ display: "flex", gap: 20, marginTop: 20 }}>
+        <div className="sales-layout">
           <CatalogPanel catalog={catalog} onAdd={addToCart} />
           <CartPanel
             cart={cart}

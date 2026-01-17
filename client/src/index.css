@@ -1539,3 +1539,392 @@ hr {
     justify-content: center;
   }
 }
+
+/* Sales Layout */
+.sales-layout {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+/* Error Card */
+.sales-error-card {
+  background: rgba(196, 43, 28, 0.1);
+  backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(40px);
+  border: 1px solid var(--win11-close-hover);
+  border-radius: var(--win11-radius-large);
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.sales-error-icon {
+  font-size: 48px;
+  flex-shrink: 0;
+}
+
+.sales-error-content {
+  flex: 1;
+}
+
+.sales-error-title {
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--win11-text-primary);
+  margin-bottom: 4px;
+}
+
+.sales-error-message {
+  font-size: 14px;
+  color: var(--win11-text-secondary);
+}
+
+/* Catalog Panel */
+.sales-catalog-panel {
+  background: var(--win11-card-bg);
+  backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(40px);
+  border-radius: var(--win11-radius-large);
+  padding: 20px;
+  box-shadow: var(--win11-shadow-medium);
+  border: 1px solid var(--win11-divider);
+}
+
+.sales-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.sales-panel-title {
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--win11-text-primary);
+}
+
+.sales-panel-count {
+  font-size: 12px;
+  color: var(--win11-text-tertiary);
+  opacity: 0.7;
+}
+
+.sales-catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.sales-catalog-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--win11-text-secondary);
+  opacity: 0.8;
+}
+
+/* Perfume Card */
+.perfume-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--win11-divider);
+  border-radius: var(--win11-radius-large);
+  padding: 16px;
+  transition: all var(--win11-transition-normal);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.perfume-card:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--win11-accent);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.perfume-card.out-of-stock {
+  opacity: 0.6;
+}
+
+.perfume-card.out-of-stock:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: var(--win11-divider);
+}
+
+.perfume-card-header {
+  flex: 1;
+}
+
+.perfume-card-name {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--win11-text-primary);
+  margin-bottom: 4px;
+}
+
+.perfume-card-type {
+  font-size: 12px;
+  color: var(--win11-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.perfume-card-body {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-top: 1px solid var(--win11-divider);
+  border-bottom: 1px solid var(--win11-divider);
+}
+
+.perfume-card-volume {
+  font-size: 13px;
+  color: var(--win11-text-tertiary);
+}
+
+.perfume-card-price {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--win11-accent);
+}
+
+.perfume-card-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.perfume-card-stock {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--win11-text-secondary);
+}
+
+.perfume-card-stock.empty {
+  color: var(--win11-close-hover);
+}
+
+.perfume-card-btn {
+  width: 100%;
+  padding: 10px;
+  font-size: 13px;
+}
+
+/* Cart Panel */
+.sales-cart-panel {
+  background: var(--win11-card-bg);
+  backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(40px);
+  border-radius: var(--win11-radius-large);
+  padding: 20px;
+  box-shadow: var(--win11-shadow-medium);
+  border: 1px solid var(--win11-divider);
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 140px);
+  position: sticky;
+  top: 20px;
+}
+
+.cart-items {
+  flex: 1;
+  overflow-y: auto;
+  margin-bottom: 20px;
+  padding-right: 4px;
+}
+
+.cart-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  color: var(--win11-text-tertiary);
+  opacity: 0.6;
+}
+
+.cart-empty svg {
+  margin-bottom: 12px;
+}
+
+.cart-empty-text {
+  font-size: 14px;
+}
+
+.cart-item {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--win11-divider);
+  border-radius: var(--win11-radius-medium);
+  padding: 14px;
+  margin-bottom: 12px;
+  transition: background var(--win11-transition-fast);
+}
+
+.cart-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.cart-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  margin-bottom: 8px;
+}
+
+.cart-item-name {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--win11-text-primary);
+  flex: 1;
+  padding-right: 10px;
+}
+
+.cart-item-remove {
+  background: transparent;
+  border: none;
+  color: var(--win11-text-tertiary);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: var(--win11-radius-small);
+  transition: all var(--win11-transition-fast);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cart-item-remove:hover {
+  background: var(--win11-close-hover);
+  color: white;
+}
+
+.cart-item-price {
+  font-size: 13px;
+  color: var(--win11-text-secondary);
+  margin-bottom: 10px;
+}
+
+.cart-item-price strong {
+  color: var(--win11-text-primary);
+}
+
+.cart-item-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.cart-qty-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--win11-divider);
+  border-radius: var(--win11-radius-small);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--win11-text-primary);
+  cursor: pointer;
+  transition: all var(--win11-transition-fast);
+}
+
+.cart-qty-btn:hover {
+  background: var(--win11-accent);
+  color: #000;
+  border-color: var(--win11-accent);
+}
+
+.cart-qty-input {
+  width: 60px;
+  text-align: center;
+  padding: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Checkout Section */
+.cart-checkout {
+  border-top: 1px solid var(--win11-divider);
+  padding-top: 16px;
+}
+
+.cart-checkout-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.cart-option-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cart-option-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--win11-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.cart-select {
+  width: 100%;
+  padding: 10px 12px;
+}
+
+.cart-total {
+  background: rgba(96, 205, 255, 0.08);
+  border: 1px solid rgba(96, 205, 255, 0.2);
+  border-radius: var(--win11-radius-medium);
+  padding: 16px;
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cart-total-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--win11-text-secondary);
+}
+
+.cart-total-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--win11-accent);
+}
+
+.cart-checkout-btn {
+  width: 100%;
+  padding: 14px;
+  font-size: 15px;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .sales-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .sales-cart-panel {
+    position: static;
+    max-height: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .sales-catalog-grid {
+    grid-template-columns: 1fr;
+  }
+}

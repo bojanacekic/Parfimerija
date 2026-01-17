@@ -9,13 +9,18 @@ type Props = {
 
 export const CatalogPanel: React.FC<Props> = ({ catalog, onAdd }) => {
   return (
-    <div style={{ flex: 2 }} className="card">
-      <h3>Katalog parfema</h3>
+    <div className="sales-catalog-panel">
+      <div className="sales-panel-header">
+        <div className="sales-panel-title">Katalog parfema</div>
+        <div className="sales-panel-count">{catalog.length} proizvoda</div>
+      </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginTop: 16 }}>
-        {catalog.map(p => (
-          <PerfumeCard key={p.id} perfume={p} onAdd={onAdd} />
-        ))}
+      <div className="sales-catalog-grid">
+        {catalog.length === 0 ? (
+          <div className="sales-catalog-empty">Nema dostupnih proizvoda</div>
+        ) : (
+          catalog.map((p) => <PerfumeCard key={p.id} perfume={p} onAdd={onAdd} />)
+        )}
       </div>
     </div>
   );
