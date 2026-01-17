@@ -1,4 +1,3 @@
-// sales/src/app.ts
 import "reflect-metadata";
 import express from "express";
 import cors from "cors";

@@ -108,26 +108,6 @@ export class CatalogService implements ICatalogService {
     return catalog.find((p) => p.id === id) || null;
   }
 
-  private toPerfumeDTO(item: CachedCatalogItem): PerfumeDTO {
-    return {
-      id: item.parfemId,
-      naziv: item.naziv,
-      tip: item.tip as PerfumeType,
-      netoMl: item.netoMl,
-      serijskiBroj: item.serijskiBroj,
-      cena: item.cena,
-      dostupno: item.dostupno,
-    };
-  }
-
-
-  private normalizeKey(value: string): string {
-    return value
-      .toLowerCase()
-      .replace(/\s+/g, "")
-      .trim();
-  }
-
   private parseParfemiIds(raw: string): number[] {
     if (!raw) return [];
 
