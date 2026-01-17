@@ -9,14 +9,16 @@ interface AuditLogTableProps {
   onBack?: () => void;
   onDelete?: (id: number) => void;
   onUpdate?: (id: number, data: UpdateAuditLogDTO) => Promise<void>;
+  onRefresh?: () => void;
 }
 
-export const AuditLogTable: React.FC<AuditLogTableProps> = ({ 
-  logs, 
-  isLoading, 
-  onBack, 
+export const AuditLogTable: React.FC<AuditLogTableProps> = ({
+  logs,
+  isLoading,
+  onBack,
   onDelete,
-  onUpdate
+  onUpdate,
+  onRefresh,
 }) => {
   const [filterType, setFilterType] = useState<AuditLogType | "ALL">("ALL");
   const [searchTerm, setSearchTerm] = useState("");
@@ -24,9 +26,9 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
   const [selectedLog, setSelectedLog] = useState<AuditLogDTO | null>(null);
   const [editingLog, setEditingLog] = useState<AuditLogDTO | null>(null);
-  const [editFormData, setEditFormData] = useState<UpdateAuditLogDTO>({ 
-    type: AuditLogType.INFO, 
-    description: "" 
+  const [editFormData, setEditFormData] = useState<UpdateAuditLogDTO>({
+    type: AuditLogType.INFO,
+    description: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -34,11 +36,11 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
     let filtered = logs;
 
     if (filterType !== "ALL") {
-      filtered = filtered.filter(log => log.type === filterType);
+      filtered = filtered.filter((log) => log.type === filterType);
     }
 
     if (searchTerm) {
-      filtered = filtered.filter(log =>
+      filtered = filtered.filter((log) =>
         log.description.toLowerCase().includes(searchTerm.toLowerCase())
       );
     }
@@ -55,25 +57,16 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
     });
   }, [logs, filterType, searchTerm, sortBy, sortOrder]);
 
-  const getTypeStyle = (type: AuditLogType): React.CSSProperties => {
-    const baseStyle: React.CSSProperties = {
-      display: "inline-block",
-      padding: "4px 12px",
-      borderRadius: "4px",
-      fontSize: "12px",
-      fontWeight: 600,
-      textTransform: "uppercase"
-    };
-
+  const getTypeBadgeClass = (type: AuditLogType): string => {
     switch (type) {
       case AuditLogType.INFO:
-        return { ...baseStyle, background: "rgba(33, 150, 243, 0.2)", color: "#42a5f5" };
+        return "audit-badge-info";
       case AuditLogType.WARNING:
-        return { ...baseStyle, background: "rgba(255, 152, 0, 0.2)", color: "#ffa726" };
+        return "audit-badge-warning";
       case AuditLogType.ERROR:
-        return { ...baseStyle, background: "rgba(244, 67, 54, 0.2)", color: "#ef5350" };
+        return "audit-badge-error";
       default:
-        return baseStyle;
+        return "";
     }
   };
 
@@ -85,7 +78,7 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
       day: "2-digit",
       hour: "2-digit",
       minute: "2-digit",
-      second: "2-digit"
+      second: "2-digit",
     });
   };
 
@@ -102,7 +95,7 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
     setEditingLog(log);
     setEditFormData({
       type: log.type || AuditLogType.INFO,
-      description: log.description || ""
+      description: log.description || "",
     });
   };
 
@@ -114,65 +107,96 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
       await onUpdate(editingLog.id, editFormData);
       setEditingLog(null);
     } catch (error) {
+      // Error handling in parent
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  const infoCount = logs.filter((l) => l.type === AuditLogType.INFO).length;
+  const warningCount = logs.filter((l) => l.type === AuditLogType.WARNING).length;
+  const errorCount = logs.filter((l) => l.type === AuditLogType.ERROR).length;
+
   if (isLoading) {
     return (
-      <div style={{ textAlign: "center", padding: "40px" }}>
-        <div className="spinner"></div>
-        <p style={{ marginTop: 10 }}>Učitavanje događaja...</p>
+      <div style={{ padding: 30 }}>
+        <div className="loading-container">
+          <div className="spinner"></div>
+          <div style={{ marginTop: 12, color: "var(--win11-text-secondary)" }}>
+            Učitavanje događaja...
+          </div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div style={{ padding: "30px" }}>
-      {/* Header */}
-      <div style={{ 
-        display: "flex", 
-        justifyContent: "space-between", 
-        alignItems: "center", 
-        marginBottom: "20px" 
-      }}>
-        <div>
-          <h1 style={{ margin: 0 }}>Evidencija događaja</h1>
-          <div style={{ display: "flex", gap: "20px", marginTop: "10px", fontSize: "14px" }}>
-            <span>Ukupno: <strong>{logs.length}</strong></span>
-            <span style={{ color: "#42a5f5" }}>INFO: <strong>{logs.filter(l => l.type === AuditLogType.INFO).length}</strong></span>
-            <span style={{ color: "#ffa726" }}>WARNING: <strong>{logs.filter(l => l.type === AuditLogType.WARNING).length}</strong></span>
-            <span style={{ color: "#ef5350" }}>ERROR: <strong>{logs.filter(l => l.type === AuditLogType.ERROR).length}</strong></span>
+    <div style={{ padding: 30 }}>
+      {/* HEADER */}
+      <div className="analytics-header">
+        <div className="analytics-header-info">
+          <h1>Evidencija događaja</h1>
+          <div className="audit-stats">
+            <div className="audit-stat-item">
+              <span className="audit-stat-label">Ukupno:</span>
+              <span className="audit-stat-value">{logs.length}</span>
+            </div>
+            <div className="audit-stat-item info">
+              <span className="audit-stat-label">INFO:</span>
+              <span className="audit-stat-value">{infoCount}</span>
+            </div>
+            <div className="audit-stat-item warning">
+              <span className="audit-stat-label">WARNING:</span>
+              <span className="audit-stat-value">{warningCount}</span>
+            </div>
+            <div className="audit-stat-item error">
+              <span className="audit-stat-label">ERROR:</span>
+              <span className="audit-stat-value">{errorCount}</span>
+            </div>
           </div>
         </div>
-        
-        {onBack && (
-          <button 
-            onClick={onBack}
-            className="btn btn-ghost"
-          >
-            ← Nazad
-          </button>
-        )}
+
+        <div className="analytics-header-actions">
+          {onRefresh && (
+            <button className="btn btn-accent" onClick={onRefresh}>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path
+                  d="M13 3V7H9M3 13V9H7M13.5 7C13 5.5 12 4 10.5 3C8 1.5 5 2 3 4M2.5 9C3 10.5 4 12 5.5 13C8 14.5 11 14 13 12"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              Osveži
+            </button>
+          )}
+
+          {onBack && (
+            <button className="btn btn-standard" onClick={onBack}>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path
+                  d="M10 13L5 8L10 3"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              Nazad
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* Filteri */}
-      <div className="card" style={{ padding: "16px", marginBottom: "20px" }}>
-        <div style={{ display: "flex", gap: "16px", alignItems: "end" }}>
-          <div style={{ flex: "0 0 200px" }}>
-            <label style={{ 
-              display: "block", 
-              marginBottom: "6px", 
-              fontSize: "14px", 
-              fontWeight: 600 
-            }}>
-              Tip:
-            </label>
-            <select 
-              value={filterType} 
+      {/* FILTERS */}
+      <div className="audit-filters-card">
+        <div className="audit-filters-group">
+          <div className="audit-filter-item">
+            <label className="audit-filter-label">Tip događaja</label>
+            <select
+              value={filterType}
               onChange={(e) => setFilterType(e.target.value as AuditLogType | "ALL")}
-              style={{ width: "100%" }}
             >
               <option value="ALL">Svi</option>
               <option value={AuditLogType.INFO}>INFO</option>
@@ -181,170 +205,116 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
             </select>
           </div>
 
-          <div style={{ flex: 1 }}>
-            <label style={{ 
-              display: "block", 
-              marginBottom: "6px", 
-              fontSize: "14px", 
-              fontWeight: 600 
-            }}>
-              Pretraga:
-            </label>
+          <div className="audit-filter-item search">
+            <label className="audit-filter-label">Pretraga</label>
             <input
               type="text"
               placeholder="Pretraži po opisu..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              style={{ width: "100%" }}
             />
           </div>
         </div>
       </div>
 
-      {/* Tabela */}
-      <div className="card" style={{ padding: 0, overflow: "hidden" }}>
-        <div style={{ overflowX: "auto" }}>
-          <table style={{ 
-            width: "100%", 
-            borderCollapse: "collapse",
-            fontSize: "14px"
-          }}>
+      {/* TABLE */}
+      <div className="audit-table-card">
+        <div className="audit-table-container">
+          <table className="audit-table">
             <thead>
-              <tr style={{ borderBottom: "1px solid rgba(255, 255, 255, 0.1)" }}>
-                <th style={{ 
-                  padding: "12px 16px", 
-                  textAlign: "left", 
-                  fontWeight: 700,
-                  width: "60px"
-                }}>
-                  ID
+              <tr>
+                <th className="audit-th-id">ID</th>
+                <th className="audit-th-type audit-th-sortable" onClick={() => toggleSort("type")}>
+                  Tip
+                  {sortBy === "type" && (
+                    <span className="audit-sort-icon">
+                      {sortOrder === "asc" ? "↑" : "↓"}
+                    </span>
+                  )}
                 </th>
-                <th 
-                  onClick={() => toggleSort("type")} 
-                  style={{ 
-                    padding: "12px 16px", 
-                    textAlign: "left", 
-                    fontWeight: 700,
-                    cursor: "pointer",
-                    width: "120px",
-                    userSelect: "none"
-                  }}
-                >
-                  Tip {sortBy === "type" && (sortOrder === "asc" ? "↑" : "↓")}
+                <th className="audit-th-description">Opis</th>
+                <th className="audit-th-date audit-th-sortable" onClick={() => toggleSort("date")}>
+                  Datum i vreme
+                  {sortBy === "date" && (
+                    <span className="audit-sort-icon">
+                      {sortOrder === "asc" ? "↑" : "↓"}
+                    </span>
+                  )}
                 </th>
-                <th style={{ 
-                  padding: "12px 16px", 
-                  textAlign: "left", 
-                  fontWeight: 700
-                }}>
-                  Opis
-                </th>
-                <th 
-                  onClick={() => toggleSort("date")} 
-                  style={{ 
-                    padding: "12px 16px", 
-                    textAlign: "left", 
-                    fontWeight: 700,
-                    cursor: "pointer",
-                    width: "180px",
-                    userSelect: "none"
-                  }}
-                >
-                  Datum i vreme {sortBy === "date" && (sortOrder === "asc" ? "↑" : "↓")}
-                </th>
-                <th style={{ 
-                  padding: "12px 16px", 
-                  textAlign: "center", 
-                  fontWeight: 700,
-                  width: "240px"
-                }}>
-                  Akcije
-                </th>
+                <th className="audit-th-actions">Akcije</th>
               </tr>
             </thead>
             <tbody>
               {filteredAndSortedLogs.length === 0 ? (
                 <tr>
-                  <td 
-                    colSpan={5} 
-                    style={{ 
-                      textAlign: "center", 
-                      padding: "40px",
-                      opacity: 0.6,
-                      fontStyle: "italic"
-                    }}
-                  >
+                  <td colSpan={5} className="audit-empty">
                     Nema pronađenih događaja
                   </td>
                 </tr>
               ) : (
-                filteredAndSortedLogs.map((log, index) => (
-                  <tr 
-                    key={log.id} 
-                    style={{ 
-                      borderBottom: index < filteredAndSortedLogs.length - 1 
-                        ? "1px solid rgba(255, 255, 255, 0.05)" 
-                        : "none"
-                    }}
-                  >
-                    <td style={{ padding: "12px 16px", fontWeight: 600 }}>
-                      {log.id}
+                filteredAndSortedLogs.map((log) => (
+                  <tr key={log.id} className="audit-row">
+                    <td className="audit-td-id">{log.id}</td>
+                    <td className="audit-td-type">
+                      <span className={`audit-badge ${getTypeBadgeClass(log.type)}`}>
+                        {log.type}
+                      </span>
                     </td>
-                    <td style={{ padding: "12px 16px" }}>
-                      <span style={getTypeStyle(log.type)}>{log.type}</span>
-                    </td>
-                    <td style={{ padding: "12px 16px" }}>
-                      {log.description.length > 80 
-                        ? `${log.description.substring(0, 80)}...` 
+                    <td className="audit-td-description">
+                      {log.description.length > 80
+                        ? `${log.description.substring(0, 80)}...`
                         : log.description}
                     </td>
-                    <td style={{ 
-                      padding: "12px 16px", 
-                      whiteSpace: "nowrap",
-                      opacity: 0.8,
-                      fontSize: "13px"
-                    }}>
-                      {formatDate(log.createdAt)}
-                    </td>
-                    <td style={{ padding: "12px 16px" }}>
-                      <div style={{ 
-                        display: "flex", 
-                        gap: "6px", 
-                        justifyContent: "center",
-                        flexWrap: "wrap"
-                      }}>
-                        <button 
+                    <td className="audit-td-date">{formatDate(log.createdAt)}</td>
+                    <td className="audit-td-actions">
+                      <div className="audit-actions-group">
+                        <button
                           onClick={() => setSelectedLog(log)}
-                          className="btn btn-standard"
-                          style={{ padding: "6px 12px", fontSize: "12px" }}
+                          className="audit-action-btn view"
                           title="Prikaži detalje"
                         >
-                          📄 Detalji
+                          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                            <path
+                              d="M8 3C4 3 1 8 1 8s3 5 7 5 7-5 7-5-3-5-7-5z"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                            />
+                            <circle cx="8" cy="8" r="2" stroke="currentColor" strokeWidth="2" />
+                          </svg>
                         </button>
-                        
+
                         {onUpdate && (
-                          <button 
+                          <button
                             onClick={() => handleEditClick(log)}
-                            className="btn btn-standard"
-                            style={{ padding: "6px 12px", fontSize: "12px" }}
+                            className="audit-action-btn edit"
                             title="Izmeni događaj"
                           >
-                            ✏️ Izmeni
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                              <path
+                                d="M11 2L14 5L5 14H2V11L11 2Z"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              />
+                            </svg>
                           </button>
                         )}
-                        
+
                         {onDelete && (
-                          <button 
+                          <button
                             onClick={() => onDelete(log.id)}
-                            className="btn btn-standard"
-                            style={{ 
-                              padding: "6px 12px", 
-                              fontSize: "12px",
-                              color: "#ef5350"
-                            }}
+                            className="audit-action-btn delete"
                             title="Obriši događaj"
                           >
-                            🗑️ Obriši
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                              <path
+                                d="M3 4H13M5 4V3C5 2 5.5 1 7 1H9C10.5 1 11 2 11 3V4M6 7V11M10 7V11M4 4L5 13H11L12 4"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                              />
+                            </svg>
                           </button>
                         )}
                       </div>
@@ -357,85 +327,44 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
         </div>
       </div>
 
-      {/* Modal za DETALJE */}
+      {/* MODAL - DETALJI */}
       {selectedLog && (
-        <div 
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            background: "rgba(0, 0, 0, 0.8)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 1000
-          }}
-          onClick={() => setSelectedLog(null)}
-        >
-          <div 
-            className="card"
-            style={{ 
-              width: "600px", 
-              maxWidth: "90%",
-              padding: 0
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div style={{ 
-              padding: "16px 20px",
-              borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center"
-            }}>
-              <h3 style={{ margin: 0 }}>
-                Detalji događaja #{selectedLog.id}
-              </h3>
-              <button 
-                onClick={() => setSelectedLog(null)}
-                className="btn btn-ghost"
-                style={{ padding: "4px 12px" }}
-              >
-                ✕
+        <div className="overlay" onClick={() => setSelectedLog(null)}>
+          <div className="window audit-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="audit-modal-header">
+              <h3>Detalji događaja #{selectedLog.id}</h3>
+              <button className="audit-modal-close" onClick={() => setSelectedLog(null)}>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path
+                    d="M12 4L4 12M4 4L12 12"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                </svg>
               </button>
             </div>
 
-            <div style={{ padding: "20px" }}>
-              <div style={{ marginBottom: "16px" }}>
-                <strong style={{ display: "block", marginBottom: "6px" }}>Tip:</strong>
-                <span style={getTypeStyle(selectedLog.type)}>{selectedLog.type}</span>
+            <div className="audit-modal-body">
+              <div className="audit-modal-field">
+                <label className="audit-modal-label">Tip:</label>
+                <span className={`audit-badge ${getTypeBadgeClass(selectedLog.type)}`}>
+                  {selectedLog.type}
+                </span>
               </div>
 
-              <div style={{ marginBottom: "16px" }}>
-                <strong style={{ display: "block", marginBottom: "6px" }}>Datum i vreme:</strong>
-                <div style={{ opacity: 0.8 }}>
-                  {formatDate(selectedLog.createdAt)}
-                </div>
+              <div className="audit-modal-field">
+                <label className="audit-modal-label">Datum i vreme:</label>
+                <div className="audit-modal-value">{formatDate(selectedLog.createdAt)}</div>
               </div>
 
-              <div>
-                <strong style={{ display: "block", marginBottom: "6px" }}>Opis:</strong>
-                <div 
-                  style={{ 
-                    padding: "12px", 
-                    background: "rgba(255, 255, 255, 0.03)",
-                    borderRadius: "4px",
-                    whiteSpace: "pre-wrap",
-                    wordBreak: "break-word",
-                    border: "1px solid rgba(255, 255, 255, 0.1)"
-                  }}
-                >
-                  {selectedLog.description}
-                </div>
+              <div className="audit-modal-field">
+                <label className="audit-modal-label">Opis:</label>
+                <div className="audit-modal-description">{selectedLog.description}</div>
               </div>
 
-              <div style={{ marginTop: "20px", textAlign: "right" }}>
-                <button 
-                  onClick={() => setSelectedLog(null)}
-                  className="btn btn-accent"
-                >
+              <div className="audit-modal-footer">
+                <button className="btn btn-accent" onClick={() => setSelectedLog(null)}>
                   Zatvori
                 </button>
               </div>
@@ -444,72 +373,42 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
         </div>
       )}
 
-      {/* Modal za EDIT */}
+      {/* MODAL - EDIT */}
       {editingLog && (
-        <div 
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            background: "rgba(0, 0, 0, 0.8)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 1000
-          }}
+        <div
+          className="overlay"
           onClick={() => !isSubmitting && setEditingLog(null)}
         >
-          <div 
-            className="card"
-            style={{ 
-              width: "600px", 
-              maxWidth: "90%",
-              padding: 0
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div style={{ 
-              padding: "16px 20px",
-              borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center"
-            }}>
-              <h3 style={{ margin: 0 }}>
-                Izmeni događaj #{editingLog.id}
-              </h3>
-              <button 
+          <div className="window audit-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="audit-modal-header">
+              <h3>Izmeni događaj #{editingLog.id}</h3>
+              <button
+                className="audit-modal-close"
                 onClick={() => !isSubmitting && setEditingLog(null)}
                 disabled={isSubmitting}
-                className="btn btn-ghost"
-                style={{ 
-                  padding: "4px 12px",
-                  opacity: isSubmitting ? 0.5 : 1
-                }}
               >
-                ✕
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path
+                    d="M12 4L4 12M4 4L12 12"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                </svg>
               </button>
             </div>
 
-            <div style={{ padding: "20px" }}>
-              <div style={{ marginBottom: "16px" }}>
-                <label style={{ 
-                  display: "block", 
-                  marginBottom: "6px",
-                  fontSize: "14px",
-                  fontWeight: 600
-                }}>
-                  Tip:
-                </label>
-                <select 
+            <div className="audit-modal-body">
+              <div className="audit-modal-field">
+                <label className="audit-modal-label">Tip:</label>
+                <select
                   value={editFormData.type || AuditLogType.INFO}
-                  onChange={(e) => setEditFormData({ 
-                    ...editFormData, 
-                    type: e.target.value as AuditLogType 
-                  })}
-                  style={{ width: "100%" }}
+                  onChange={(e) =>
+                    setEditFormData({
+                      ...editFormData,
+                      type: e.target.value as AuditLogType,
+                    })
+                  }
                   disabled={isSubmitting}
                 >
                   <option value={AuditLogType.INFO}>INFO</option>
@@ -518,59 +417,47 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
                 </select>
               </div>
 
-              <div style={{ marginBottom: "16px" }}>
-                <label style={{ 
-                  display: "block", 
-                  marginBottom: "6px",
-                  fontSize: "14px",
-                  fontWeight: 600
-                }}>
-                  Opis:
-                </label>
-                <textarea 
+              <div className="audit-modal-field">
+                <label className="audit-modal-label">Opis:</label>
+                <textarea
                   value={editFormData.description || ""}
-                  onChange={(e) => setEditFormData({ 
-                    ...editFormData, 
-                    description: e.target.value 
-                  })}
-                  style={{ 
-                    width: "100%", 
-                    minHeight: "150px",
-                    resize: "vertical"
-                  }}
+                  onChange={(e) =>
+                    setEditFormData({
+                      ...editFormData,
+                      description: e.target.value,
+                    })
+                  }
                   disabled={isSubmitting}
                   placeholder="Unesite opis događaja..."
+                  className="audit-modal-textarea"
                 />
               </div>
 
-              <div style={{ 
-                display: "flex", 
-                justifyContent: "flex-end", 
-                gap: "10px",
-                marginTop: "20px"
-              }}>
-                <button 
+              <div className="audit-modal-footer">
+                <button
                   onClick={() => setEditingLog(null)}
                   disabled={isSubmitting}
-                  className="btn btn-ghost"
-                  style={{ opacity: isSubmitting ? 0.5 : 1 }}
+                  className="btn btn-standard"
                 >
                   Otkaži
                 </button>
-                <button 
+                <button
                   onClick={handleSaveEdit}
                   disabled={
-                    isSubmitting || 
-                    !editFormData.type || 
-                    !editFormData.description || 
+                    isSubmitting ||
+                    !editFormData.type ||
                     !editFormData.description?.trim()
                   }
                   className="btn btn-accent"
-                  style={{
-                    opacity: (isSubmitting || !editFormData.description?.trim()) ? 0.5 : 1
-                  }}
                 >
-                  {isSubmitting ? "Čuvanje..." : "Sačuvaj"}
+                  {isSubmitting ? (
+                    <>
+                      <span className="spinner-small"></span>
+                      Čuvanje...
+                    </>
+                  ) : (
+                    "Sačuvaj"
+                  )}
                 </button>
               </div>
             </div>

@@ -24,7 +24,7 @@ export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ auditAPI }) => {
       setIsLoading(false);
       return;
     }
-    
+
     try {
       setIsLoading(true);
       setError(null);
@@ -36,9 +36,8 @@ export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ auditAPI }) => {
           ? err.message
           : "Greška prilikom učitavanja događaja";
 
-          setError(message);
-          console.error("Error fetching audit logs:", err);
-
+      setError(message);
+      console.error("Error fetching audit logs:", err);
     } finally {
       setIsLoading(false);
     }
@@ -56,7 +55,7 @@ export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ auditAPI }) => {
 
     try {
       await auditAPI.delete(token, id);
-      setLogs(prevLogs => prevLogs.filter(log => log.id !== id));
+      setLogs((prevLogs) => prevLogs.filter((log) => log.id !== id));
       setSuccess(`Događaj #${id} je uspešno obrisan`);
       setTimeout(() => setSuccess(null), 3000);
     } catch (err) {
@@ -78,11 +77,11 @@ export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ auditAPI }) => {
 
     try {
       const updatedLog = await auditAPI.update(token, id, data);
-      
-      setLogs(prevLogs => 
-        prevLogs.map(log => log.id === id ? updatedLog : log)
+
+      setLogs((prevLogs) =>
+        prevLogs.map((log) => (log.id === id ? updatedLog : log))
       );
-      
+
       setSuccess(`Događaj #${id} je uspešno ažuriran`);
       setTimeout(() => setSuccess(null), 3000);
     } catch (err) {
@@ -107,26 +106,17 @@ export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ auditAPI }) => {
 
   return (
     <div style={{ minHeight: "100vh" }}>
-     
+      {/* Error notifikacija */}
       {error && (
-        <div 
-          className="card"
-          style={{
-            padding: "12px 20px",
-            margin: "20px 30px",
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            backgroundColor: "rgba(244, 67, 54, 0.15)",
-            borderLeft: "4px solid #ef5350"
-          }}
-        >
-          <span style={{ color: "#ef5350", fontWeight: 600 }}>{error}</span>
-          <button 
-            onClick={fetchLogs}
-            className="btn btn-standard"
-            style={{ padding: "6px 12px", fontSize: "14px" }}
-          >
+        <div className="audit-notification audit-error">
+          <div className="audit-notification-content">
+            <svg width="20" height="20" viewBox="0 0 16 16" fill="none">
+              <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="2" />
+              <path d="M8 4V8M8 10V11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+            <span>{error}</span>
+          </div>
+          <button onClick={fetchLogs} className="btn btn-standard audit-notification-btn">
             Pokušaj ponovo
           </button>
         </div>
@@ -134,46 +124,26 @@ export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ auditAPI }) => {
 
       {/* Success notifikacija */}
       {success && (
-        <div 
-          className="card"
-          style={{
-            padding: "12px 20px",
-            margin: "20px 30px",
-            backgroundColor: "rgba(76, 175, 80, 0.15)",
-            borderLeft: "4px solid #66bb6a"
-          }}
-        >
-          <span style={{ color: "#66bb6a", fontWeight: 600 }}>{success}</span>
+        <div className="audit-notification audit-success">
+          <div className="audit-notification-content">
+            <svg width="20" height="20" viewBox="0 0 16 16" fill="none">
+              <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="2" />
+              <path d="M5 8L7 10L11 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span>{success}</span>
+          </div>
         </div>
       )}
-      
+
       {/* Glavni sadržaj */}
-      <AuditLogTable 
-        logs={logs} 
-        isLoading={isLoading} 
+      <AuditLogTable
+        logs={logs}
+        isLoading={isLoading}
         onBack={handleBack}
         onDelete={handleDelete}
-        onUpdate={handleUpdate} 
+        onUpdate={handleUpdate}
+        onRefresh={fetchLogs}
       />
-      
-     
-      <button 
-        onClick={fetchLogs}
-        className="btn btn-accent"
-        style={{
-          position: "fixed",
-          bottom: "30px",
-          right: "30px",
-          padding: "12px 24px",
-          borderRadius: "24px",
-          fontSize: "16px",
-          boxShadow: "0 4px 12px rgba(0, 0, 0, 0.3)",
-          fontWeight: 600
-        }}
-        title="Osveži listu događaja"
-      >
-        🔄 Osveži
-      </button>
     </div>
   );
 };
