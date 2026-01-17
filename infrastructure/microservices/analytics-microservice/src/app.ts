@@ -37,20 +37,16 @@ export async function setupApp() {
 
   const auditing = new AuditingService();
 
-  // Repos
   const reportRepo = Db.getRepository(SalesAnalysisReport);
   const receiptRepo = Db.getRepository(FiscalReceipt);
 
-  // Services
   const pdf:IPdfExportService = new PdfExportService();
   const analysisService:ISalesAnalysisService = new SalesAnalysisService(reportRepo, receiptRepo, auditing, pdf);
   const receiptService:IFiscalReceiptService = new FiscalReceiptService(receiptRepo, auditing,pdf);
 
-  // Controllers
   const analysisController = new SalesAnalysisController(analysisService);
   const receiptController = new FiscalReceiptController(receiptService);
 
-  // Routes
   app.use("/api/v1", analysisController.getRouter());
   app.use("/api/v1", receiptController.getRouter());
 
