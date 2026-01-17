@@ -8,16 +8,16 @@ import { AuditLogType } from "../Domain/enums/AuditLogType";
 
 export class MagazineWarehouseService implements IStorageService {
     private readonly packagesPerShipment = 1;
-    private readonly timePerPackage = 2.5; 
+    private readonly timePerPackage = 2.5;
 
     constructor(
         private readonly packageRepo: Repository<Package>,
-        private readonly auditingService: IAuditingService 
-    ) {}
+        private readonly auditingService: IAuditingService
+    ) { }
 
     async sendPackages(brojAmbalaza: number, requestedPerfumeIds?: number[]): Promise<PackageDTO[]> {
         const sentPackages: PackageDTO[] = [];
-        
+
         try {
             const availablePackages = await this.packageRepo.find({
                 where: { status: PackageStatus.SPAKOVAN },
@@ -42,17 +42,37 @@ export class MagazineWarehouseService implements IStorageService {
                 );
             }
 
-            
+
             let sortedPackages = availablePackages;
-            
+
             if (requestedPerfumeIds && requestedPerfumeIds.length > 0) {
-                sortedPackages = this.sortPackagesByPriority(availablePackages, requestedPerfumeIds);
-                
+                sortedPackages = this.sortPackagesByPriority(
+                    availablePackages,
+                    requestedPerfumeIds
+                );
+
                 await this.auditingService.log(
                     AuditLogType.INFO,
                     `[STORAGE] Magacinski centar: Prioritizovanje paketa sa traženim parfemima: [${requestedPerfumeIds.join(', ')}]`
                 );
+
+                for (const perfumeId of requestedPerfumeIds) {
+                    const pkg = sortedPackages.find(p =>
+                        this.parseParfemiIds(p.parfemiIds).includes(perfumeId)
+                    );
+
+                    if (!pkg) {
+                        throw new Error(`Nema ambalaže sa parfemom ${perfumeId}`);
+                    }
+
+                    this.removeOnePerfume(pkg, perfumeId);
+                    await this.packageRepo.save(pkg);
+                }
+
+                return [];
             }
+
+
 
             for (let i = 0; i < brojAmbalaza; i++) {
                 const packageToSend = sortedPackages[i];
@@ -92,7 +112,24 @@ export class MagazineWarehouseService implements IStorageService {
         }
     }
 
-    
+    private removeOnePerfume(pkg: Package, perfumeId: number): void {
+        const ids = this.parseParfemiIds(pkg.parfemiIds);
+
+        const index = ids.indexOf(perfumeId);
+        if (index === -1) {
+            throw new Error(`Parfem ${perfumeId} nije u ambalaži ${pkg.id}`);
+        }
+
+        ids.splice(index, 1);
+        pkg.parfemiIds = JSON.stringify(ids);
+
+        if (ids.length === 0) {
+            pkg.status = PackageStatus.POSLAT;
+        }
+    }
+
+
+
     private sortPackagesByPriority(packages: Package[], requestedPerfumeIds: number[]): Package[] {
         return packages.sort((a, b) => {
             const aPerfumeIds = this.parseParfemiIds(a.parfemiIds);
@@ -101,26 +138,20 @@ export class MagazineWarehouseService implements IStorageService {
             const aMatchCount = this.countMatchingPerfumes(aPerfumeIds, requestedPerfumeIds);
             const bMatchCount = this.countMatchingPerfumes(bPerfumeIds, requestedPerfumeIds);
 
-           
+
             if (bMatchCount !== aMatchCount) {
                 return bMatchCount - aMatchCount;
             }
 
-            
+
             return a.id - b.id;
         });
     }
 
-    /**
-     * Broji koliko traženih parfema se nalazi u paketu
-     */
     private countMatchingPerfumes(packagePerfumeIds: number[], requestedPerfumeIds: number[]): number {
         return packagePerfumeIds.filter(id => requestedPerfumeIds.includes(id)).length;
     }
 
-    /**
-     * Parsira JSON string sa IDs parfema u array brojeva
-     */
     private parseParfemiIds(raw: string): number[] {
         if (!raw) return [];
 

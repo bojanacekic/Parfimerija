@@ -2,6 +2,7 @@ export interface CreatePackageDTO {
     naziv: string;
     adresaPosiljaoca: string;
     skladisteId: number;
-    parfemiIds: string;
+    parfemiId: number;
+    quantity: number;
     status?: string;
 }

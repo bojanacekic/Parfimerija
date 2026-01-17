@@ -23,17 +23,12 @@ export function validateCreatePackage(
     if (!data.skladisteId || data.skladisteId <= 0) {
         return { success: false, message: "ID skladišta mora biti pozitivan broj" };
     }
-    if (!data.parfemiIds?.trim()) {
-        return { success: false, message: "Lista ID-eva parfema je obavezna" };
+    if (!Number.isInteger(data.parfemiId) || data.parfemiId <= 0) {
+        return { success: false, message: "ID parfema mora biti pozitivan ceo broj" };
     }
 
-    try {
-        const parsed = JSON.parse(data.parfemiIds);
-        if (!Array.isArray(parsed)) {
-            return { success: false, message: "parfemiIds mora biti JSON niz" };
-        }
-    } catch {
-        return { success: false, message: "parfemiIds mora biti validan JSON format" };
+    if (!Number.isInteger(data.quantity) || data.quantity <= 0) {
+        return { success: false, message: "Količina parfema mora biti pozitivan ceo broj" };
     }
 
     if (data.status && !Object.values(PackageStatus).includes(data.status)) {

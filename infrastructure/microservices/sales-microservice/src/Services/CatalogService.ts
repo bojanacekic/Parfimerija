@@ -46,7 +46,7 @@ if (packagedRes.success && packagedRes.data) {
 
         bottleCountByKey.set(
           key,
-          (bottleCountByKey.get(key) ?? 0) + (p.dostupno ?? 0)
+          (bottleCountByKey.get(key) ?? 0) + 1
         );
             }
   }

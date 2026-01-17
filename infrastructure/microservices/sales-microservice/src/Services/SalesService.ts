@@ -18,7 +18,7 @@ export class SalesService implements ISalesService {
     private readonly catalogService: ICatalogService,
     private readonly processingClient: IProcessingClient,
     private readonly auditing: IAuditingService
-  ) {}
+  ) { }
 
   async checkout(dto: CheckoutRequestDTO, userRole: string): Promise<CheckoutResponseDTO> {
 
@@ -26,7 +26,7 @@ export class SalesService implements ISalesService {
 
     const catalog = await this.catalogService.getCatalog();
 
-    
+
     const unavailableItems: {
       parfemId: number;
       naziv: string;
@@ -60,15 +60,20 @@ export class SalesService implements ISalesService {
       };
     }
 
-    
-    const ukupnaKolicina = dto.items.reduce((s,i)=>s+i.kolicina,0);
+
+    const ukupnaKolicina = dto.items.reduce((s, i) => s + i.kolicina, 0);
 
     const PARFEMA_PO_AMBALAZI = 10;
     const brojAmbalaza = Math.ceil(ukupnaKolicina / PARFEMA_PO_AMBALAZI);
 
-    const requestedPerfumeIds = dto.items.map(i => i.parfemId);
+    const requestedPerfumeIds: number[] = [];
+    for (const item of dto.items) {
+      for (let k = 0; k < item.kolicina; k++) {
+        requestedPerfumeIds.push(item.parfemId);
+      }
+    }
 
-    
+
     const storageRes = await this.storageClient.sendPackages(
       brojAmbalaza,
       userRole,
@@ -77,12 +82,12 @@ export class SalesService implements ISalesService {
 
     if (!storageRes.success) {
       return {
-        success:false,
+        success: false,
         message: storageRes.message || "Greška pri slanju ambalaža"
       };
     }
 
-    
+
     try {
       for (const item of dto.items) {
         await this.processingClient.registerSale(
@@ -97,13 +102,13 @@ export class SalesService implements ISalesService {
       );
 
       return {
-        success:false,
-        message:"Greška pri registraciji prodaje"
+        success: false,
+        message: "Greška pri registraciji prodaje"
       };
     }
 
-    
-    const brojRacuna = `FR-${Date.now()}-${Math.random().toString(36).slice(2,8).toUpperCase()}`;
+
+    const brojRacuna = `FR-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
 
     const analyticsItems = dto.items.map(item => {
       const perfume = catalog.find(p => p.id === item.parfemId)!;
@@ -143,7 +148,7 @@ export class SalesService implements ISalesService {
     return r.success ? r.data ?? [] : [];
   }
 
-  async getReceiptById(id:number): Promise<FiscalReceiptDTO|null> {
+  async getReceiptById(id: number): Promise<FiscalReceiptDTO | null> {
     const r = await this.analyticsClient.getReceiptById(id);
     return r.success ? r.data ?? null : null;
   }

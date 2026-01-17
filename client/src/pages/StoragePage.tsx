@@ -56,7 +56,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  // Warehouse states
   const [selectedWarehouse, setSelectedWarehouse] = useState<WarehouseDTO | null>(null);
   const [editingWarehouse, setEditingWarehouse] = useState<WarehouseDTO | null>(null);
   const [showCreateWarehouse, setShowCreateWarehouse] = useState(false);
@@ -66,7 +65,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
     maksimalanBrojAmbalaza: 100,
   });
 
-  // Package states
   const [selectedPackage, setSelectedPackage] = useState<PackageDTO | null>(null);
   const [editingPackage, setEditingPackage] = useState<PackageDTO | null>(null);
   const [showCreatePackage, setShowCreatePackage] = useState(false);
@@ -74,7 +72,8 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
     naziv: "",
     adresaPosiljaoca: "",
     skladisteId: 0,
-    parfemiIds: "[]",
+    parfemiId: 0,
+    quantity: 1,
     status: PackageStatus.SPAKOVAN,
   });
 
@@ -106,17 +105,35 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
     return { current, max, available, isFull };
   };
 
-  const isBatchAlreadyUsed = (batchId: number, excludePackageId?: number): boolean => {
-    return packages.some(pkg => {
-      if (excludePackageId && pkg.id === excludePackageId) return false;
+  const getUsedBatchCount = (batchId: number): number => {
+    return packages.reduce((sum, pkg) => {
       try {
-        const batchIds = JSON.parse(pkg.parfemiIds || "[]");
-        return batchIds.includes(batchId);
+        const ids: number[] = JSON.parse(pkg.parfemiIds || "[]");
+        return sum + ids.filter(id => id === batchId).length;
       } catch {
-        return false;
+        return sum;
       }
-    });
+    }, 0);
   };
+
+  const getBatchAvailableCount = (batchId: number): number => {
+    const batch = processingBatches.find(b => b.id === batchId);
+    if (!batch) return 0;
+
+    const used = getUsedBatchCount(batchId);
+    return Math.max(0, batch.bottleCount - used);
+  };
+
+
+  const isBatchFullyUsed = (batchId: number): boolean => {
+    const batch = processingBatches.find(b => b.id === batchId);
+    if (!batch) return true;
+
+    const used = getUsedBatchCount(batchId);
+    return used >= batch.bottleCount;
+  };
+
+
 
   const fetchProcessingBatches = async () => {
     if (!token) return;
@@ -257,7 +274,8 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
         naziv: "",
         adresaPosiljaoca: "",
         skladisteId: 0,
-        parfemiIds: "[]",
+        parfemiId: 0,
+        quantity: 1,
         status: PackageStatus.SPAKOVAN,
       });
       fetchPackages();
@@ -509,7 +527,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
         )}
       </div>
 
-      {/* Warehouse Modals */}
       <ViewWarehouseModal
         selectedWarehouse={selectedWarehouse}
         onClose={() => setSelectedWarehouse(null)}
@@ -530,7 +547,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
         onSave={handleUpdateWarehouse}
       />
 
-      {/* Package Modals */}
       <ViewPackageModal
         selectedPackage={selectedPackage}
         onClose={() => setSelectedPackage(null)}
@@ -547,7 +563,8 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
         processingBatches={processingBatches}
         getWarehouseCapacityInfo={getWarehouseCapacityInfo}
         getWarehouseAvailableCapacity={getWarehouseAvailableCapacity}
-        isBatchAlreadyUsed={isBatchAlreadyUsed}
+        isBatchFullyUsed={isBatchFullyUsed}
+        getBatchAvailableCount={getBatchAvailableCount}
       />
 
       <EditPackageModal
