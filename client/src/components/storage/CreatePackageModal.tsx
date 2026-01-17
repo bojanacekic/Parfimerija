@@ -3,6 +3,7 @@ import { CreatePackageDTO } from "../../models/storage/CreatePackageDTO";
 import { WarehouseDTO } from "../../models/storage/WarehouseDTO";
 import { ProcessedBatchDTO } from "../../models/processing/ProcessedBatchDTO";
 
+
 interface CreatePackageModalProps {
   show: boolean;
   onClose: () => void;
@@ -139,9 +140,9 @@ export const CreatePackageModal: React.FC<CreatePackageModalProps> = ({
             {processingBatches.map((b) => {
               const used = isBatchFullyUsed(b.id);
               return (
-                <option key={b.id} value={b.id}>
+                <option key={b.id} value={b.id} disabled={used}>
                   {used
-                    ? `⚠️ POTROŠEN – ${b.perfumeType}`
+                    ? `⚠️ POTROSEN – ${b.perfumeType}`
                     : b.perfumeType}
                   {" "}({b.bottleCount} × {b.bottleVolumeMl}ml)
                 </option>

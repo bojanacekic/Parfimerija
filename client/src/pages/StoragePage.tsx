@@ -116,24 +116,27 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
     }, 0);
   };
 
+  
   const getBatchAvailableCount = (batchId: number): number => {
     const batch = processingBatches.find(b => b.id === batchId);
     if (!batch) return 0;
 
-    const used = getUsedBatchCount(batchId);
-    return Math.max(0, batch.bottleCount - used);
+    const usedInPackages = getUsedBatchCount(batchId);
+    const totalUsed = batch.soldCount + usedInPackages;
+    
+    return Math.max(0, batch.bottleCount - totalUsed);
   };
 
-
+  // ✅ AŽURIRANO - Uzima u obzir soldCount + spakovano u pakete
   const isBatchFullyUsed = (batchId: number): boolean => {
     const batch = processingBatches.find(b => b.id === batchId);
     if (!batch) return true;
 
-    const used = getUsedBatchCount(batchId);
-    return used >= batch.bottleCount;
+    const usedInPackages = getUsedBatchCount(batchId);
+    const totalUsed = batch.soldCount + usedInPackages;
+    
+    return totalUsed >= batch.bottleCount;
   };
-
-
 
   const fetchProcessingBatches = async () => {
     if (!token) return;
@@ -199,6 +202,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
       fetchWarehouses();
     } else if (activeTab === "packages") {
       fetchPackages();
+      fetchProcessingBatches(); 
     } else if (activeTab === "send") {
       fetchStorageInfo();
       fetchPackages();
@@ -264,6 +268,18 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
     }
   };
 
+  
+  const handleOpenCreatePackageModal = async () => {
+    if (!token) return;
+    
+    await Promise.all([
+      fetchProcessingBatches(),
+      fetchPackages()
+    ]);
+    
+    setShowCreatePackage(true);
+  };
+
   const handleCreatePackage = async () => {
     if (!token) return;
     try {
@@ -279,6 +295,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
         status: PackageStatus.SPAKOVAN,
       });
       fetchPackages();
+      fetchProcessingBatches(); 
       setTimeout(() => setSuccess(null), 3000);
     } catch (err) {
       if (err instanceof Error) {
@@ -302,6 +319,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
       setSuccess(`Ambalaža #${editingPackage.id} uspešno ažurirana`);
       setEditingPackage(null);
       fetchPackages();
+      fetchProcessingBatches(); 
       setTimeout(() => setSuccess(null), 3000);
     } catch (err) {
       if (err instanceof Error) {
@@ -321,6 +339,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
       await storageAPI.deletePackage(token, id);
       setSuccess(`Ambalaža #${id} uspešno obrisana`);
       fetchPackages();
+      fetchProcessingBatches(); 
       setTimeout(() => setSuccess(null), 3000);
     } catch (err) {
       if (err instanceof Error) {
@@ -336,7 +355,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
     try {
       const result = await storageAPI.sendPackages(token, { brojAmbalaza });
       setSuccess(
-        `Uspešno poslato ${result.totalSent} ambalaž${result.totalSent === 1 ? 'a' : 'e/a'} (${result.serviceType})`
+        `Uspešno poslato ${result.totalSent} ambalažа${result.totalSent === 1 ? 'a' : 'e/a'} (${result.serviceType})`
       );
       fetchPackages();
       setTimeout(() => setSuccess(null), 5000);
@@ -475,7 +494,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
                 }}
               >
                 <button
-                  onClick={() => setShowCreatePackage(true)}
+                  onClick={handleOpenCreatePackageModal}
                   className="btn btn-accent"
                   style={{ padding: "10px 20px", fontSize: "14px" }}
                 >

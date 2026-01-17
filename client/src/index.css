@@ -227,7 +227,9 @@ button:disabled, .btn:disabled {
   padding-left: 40px;
   position: relative;
 }
-
+select option:disabled {
+  color: #ffb020;
+}
 /* Icon container */
 .oauth-btn::before {
   content: "";

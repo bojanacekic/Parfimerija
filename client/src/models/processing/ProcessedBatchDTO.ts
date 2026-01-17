@@ -5,5 +5,6 @@ export interface ProcessedBatchDTO{
     bottleVolumeMl: number;
     totalMl: number;
     plantsNeeded: number;
+    soldCount: number;
     createdAt: Date;
 }
