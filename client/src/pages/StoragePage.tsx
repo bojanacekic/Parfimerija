@@ -43,6 +43,12 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
   const { token, user } = useAuth();
   const navigate = useNavigate();
 
+  const roleSrpski: Record<string, string> = {
+    ADMIN: "ADMINISTRATOR",
+    SALES_MANAGER: "MENADŽER PRODAJE",
+    SELLER: "PRODAVAC",
+  };
+
   const [activeTab, setActiveTab] = useState<TabType>("warehouses");
   const [warehouses, setWarehouses] = useState<WarehouseDTO[]>([]);
   const [packages, setPackages] = useState<PackageDTO[]>([]);
@@ -127,7 +133,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
     return Math.max(0, batch.bottleCount - totalUsed);
   };
 
-  // ✅ AŽURIRANO - Uzima u obzir soldCount + spakovano u pakete
   const isBatchFullyUsed = (batchId: number): boolean => {
     const batch = processingBatches.find(b => b.id === batchId);
     if (!batch) return true;
@@ -381,7 +386,7 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
         <div>
           <h1 style={{ margin: 0 }}>📦 Skladištenje</h1>
           <p style={{ margin: "5px 0 0 0", opacity: 0.8, fontSize: "14px" }}>
-            Korisnik: <strong>{user?.username}</strong> | Uloga: <strong>{user?.role}</strong>
+            Korisnik: <strong>{user?.username}</strong> | Uloga: <strong>{user?.role ? roleSrpski[user.role] ?? user.role : "-"}</strong>
           </p>
         </div>
         <button onClick={handleBack} className="btn btn-ghost">
