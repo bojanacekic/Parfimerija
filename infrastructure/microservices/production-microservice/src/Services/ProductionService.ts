@@ -8,16 +8,14 @@ import { HarvestDTO } from "../Domain/DTOs/HarvestDTO";
 import { PlantDTO } from "../Domain/DTOs/PlantDTO";
 import { PlantStatus } from "../Domain/enums/PlantStatus";
 import { AuditLogType } from "../Domain/enums/AuditLogType";
+import { OilStrengthCalculator } from "../Domain/helpers/OilStrengthCalculator";
+import { RandomGenerator } from "../Domain/helpers/RandomGenerator";
 
 export class ProductionService implements IProductionService {
-  constructor(private readonly audit: IAuditingService) { }
+  constructor(private readonly audit: IAuditingService) {}
 
   private repo() {
     return AppDataSource.getRepository(Plant);
-  }
-
-  private randomOil(): number {
-    return Math.round((1 + Math.random() * 4) * 100) / 100;
   }
 
   async getAllPlants(): Promise<PlantDTO[]> {
@@ -25,26 +23,27 @@ export class ProductionService implements IProductionService {
   }
 
   async plant(data: PlantCreateDTO): Promise<PlantDTO> {
+    const originalOil = RandomGenerator.generateOilStrength();
+
     const plant = this.repo().create({
       plantType: data.plantType.trim(),
-      oilStrength: this.randomOil(),
+      oilStrength: originalOil,
       status: PlantStatus.PLANTED,
     });
 
-    const originalOil = plant.oilStrength;
+    if (OilStrengthCalculator.needsAutoBalance(plant.oilStrength)) {
+      const balancedOil = OilStrengthCalculator.autoBalance(
+        plant.oilStrength,
+        plant.oilStrength
+      );
 
-    if (plant.oilStrength > 4.0) {
-      const overflow = plant.oilStrength - 4.0;
-      const factor = overflow;
+      plant.oilStrength = balancedOil;
 
-      plant.oilStrength =
-        Math.round(plant.oilStrength * factor * 100) / 100;
+      const factor = OilStrengthCalculator.getBalanceFactor(originalOil);
 
       await this.audit.log(
         AuditLogType.INFO,
-        `auto-balance (${plant.plantType}): ${originalOil} → ${plant.oilStrength} (${Math.round(
-          factor * 100
-        )}%)`
+        `auto-balance (${plant.plantType}): ${originalOil} → ${plant.oilStrength} (${factor}%)`
       );
     }
 
@@ -60,63 +59,59 @@ export class ProductionService implements IProductionService {
 
   async adjustOilStrength(data: AdjustOilStrengthDTO): Promise<PlantDTO> {
     const plant = await this.repo().findOne({ where: { id: data.plantID } });
-    if (!plant) throw new Error("Plant not found");
 
-    const old = plant.oilStrength;
-    const percent = data.percent;
+    if (!plant) {
+      throw new Error("Plant not found");
+    }
 
-    if (data.percent < 100) {
-        plant.oilStrength = Math.round(old * (1 - data.percent / 100) * 100) / 100;
-      } else if (data.percent > 100) {
-        const inc = data.percent - 100
-        plant.oilStrength = Math.round(old * (1 + inc / 100) * 100) / 100;
-      }
+    const oldOil = plant.oilStrength;
+    const newOil = OilStrengthCalculator.adjustByPercent(oldOil, data.percent);
+
+    plant.oilStrength = newOil;
 
     const saved = await this.repo().save(plant);
 
     await this.audit.log(
       AuditLogType.INFO,
-      `preradjeno ${old} → ${saved.oilStrength} (${data.percent}%)`
+      `preradjeno ${oldOil} → ${saved.oilStrength} (${data.percent}%)`
     );
 
     return saved;
   }
 
   async harvest(data: HarvestDTO): Promise<{ harvested: number }> {
-    const repo = this.repo();
+    const plantType = data.plantType.trim();
 
-    let available = await repo.find({
+    const available = await this.repo().count({
       where: {
-        plantType: data.plantType.trim(),
+        plantType,
         status: PlantStatus.PLANTED,
       },
-      order: { createdAt: "ASC" },
     });
 
-    const missing = Math.max(0, data.quantity - available.length);
-
+    const missing = Math.max(0, data.quantity - available);
     for (let i = 0; i < missing; i++) {
-      await this.plant({ plantType: data.plantType.trim() });
+      await this.plant({ plantType });
     }
 
-    const toHarvest = await repo.find({
+    const toHarvest = await this.repo().find({
       where: {
-        plantType: data.plantType.trim(),
+        plantType,
         status: PlantStatus.PLANTED,
       },
       order: { createdAt: "ASC" },
       take: data.quantity,
     });
 
-    for (const plant of toHarvest) {
+    toHarvest.forEach((plant) => {
       plant.status = PlantStatus.HARVESTED;
-    }
+    });
 
-    await repo.save(toHarvest);
+    await this.repo().save(toHarvest);
 
     await this.audit.log(
       AuditLogType.INFO,
-      `sažetak berbe (${data.plantType}): zatraženo=${data.quantity}, ubrano=${toHarvest.length}, automatski_zasađeno=${missing}`
+      `sažetak berbe (${plantType}): zatraženo=${data.quantity}, ubrano=${toHarvest.length}, automatski_zasađeno=${missing}`
     );
 
     return { harvested: toHarvest.length };
@@ -126,27 +121,28 @@ export class ProductionService implements IProductionService {
     plantType: string,
     processedOilStrength: number
   ): Promise<PlantDTO> {
-    const overflow = processedOilStrength - 4.0;
-    const factor = overflow;
+    const originalOil = RandomGenerator.generateOilStrength();
 
     const plant = this.repo().create({
       plantType: plantType.trim(),
-      oilStrength: this.randomOil(),
+      oilStrength: originalOil,
       status: PlantStatus.PLANTED,
     });
 
-    const originalOil = plant.oilStrength;
+    const balancedOil = OilStrengthCalculator.autoBalance(
+      originalOil,
+      processedOilStrength
+    );
 
-    plant.oilStrength =
-      Math.round(originalOil * factor * 100) / 100;
+    plant.oilStrength = balancedOil;
 
     const saved = await this.repo().save(plant);
 
+    const factor = OilStrengthCalculator.getBalanceFactor(processedOilStrength);
+
     await this.audit.log(
       AuditLogType.INFO,
-      `auto-balance (${plantType}): processed=${processedOilStrength}, ${originalOil} → ${saved.oilStrength} (${Math.round(
-        factor * 100
-      )}%)`
+      `auto-balance (${plantType}): processed=${processedOilStrength}, ${originalOil} → ${saved.oilStrength} (${factor}%)`
     );
 
     return saved;
