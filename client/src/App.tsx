@@ -108,7 +108,7 @@ function App() {
         path="/sales"
         element={
           <ProtectedRoute requiredRole="seller,sales_manager">
-            <SalesPage salesAPI={sales_api} auditAPI={audit_api} />
+            <SalesPage salesAPI={sales_api} />
           </ProtectedRoute>
         }
       />
