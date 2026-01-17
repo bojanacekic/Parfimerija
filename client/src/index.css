@@ -2817,3 +2817,71 @@ hr {
   flex-direction: column;
   gap: 12px;
 }
+
+/* zajedničke forme */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+}
+
+.form-row-3 {
+  display: grid;
+  grid-template-columns: 1fr 120px auto;
+  gap: 12px;
+}
+
+.form-row-4 {
+  display: grid;
+  grid-template-columns: 1fr 120px 120px auto;
+  gap: 12px;
+}
+
+input,
+select {
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--win11-divider);
+}
+
+.btn {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.card {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+input,
+select {
+  background-color: rgba(0, 0, 0, 0.25);
+  color: #fff;
+  border: 1px solid var(--win11-divider);
+}
+
+input::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: var(--accent-color);
+  background-color: rgba(0, 0, 0, 0.35);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table td {
+  text-align: center;
+}
