@@ -2651,3 +2651,169 @@ hr {
     padding: 9px 12px;
   }
 }
+
+/* ============================================
+   Auth Forms Styles
+   ============================================ */
+
+/* Form Field */
+.auth-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.auth-form-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--win11-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.auth-form-label-optional {
+  color: var(--win11-text-tertiary);
+  font-weight: 400;
+  text-transform: none;
+}
+
+/* Error & Success Messages */
+.auth-error-message {
+  font-size: 12px;
+  color: var(--win11-close-hover);
+  margin-top: 4px;
+}
+
+.auth-message-card {
+  padding: 12px 16px;
+  border-radius: var(--win11-radius-medium);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.auth-message-card.error {
+  background: rgba(196, 43, 28, 0.15);
+  border: 1px solid var(--win11-close-hover);
+}
+
+.auth-message-card.success {
+  background: rgba(16, 124, 16, 0.15);
+  border: 1px solid #107c10;
+}
+
+.auth-message-text {
+  font-size: 13px;
+  color: var(--win11-text-primary);
+}
+
+/* Tabs */
+.auth-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--win11-divider);
+}
+
+.auth-tab-btn {
+  flex: 1;
+  height: 48px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--win11-text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--win11-transition-normal);
+  border-bottom: 2px solid transparent;
+}
+
+.auth-tab-btn:hover {
+  background: var(--win11-hover);
+  color: var(--win11-text-primary);
+}
+
+.auth-tab-btn.active {
+  color: var(--win11-accent);
+  border-bottom-color: var(--win11-accent);
+  background: rgba(96, 205, 255, 0.05);
+}
+
+/* File Input */
+.auth-file-input-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.auth-file-input {
+  padding: 10px 12px;
+  border: 2px solid var(--win11-divider);
+  border-radius: var(--win11-radius-small);
+  background: var(--win11-card-bg);
+  color: var(--win11-text-primary);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all var(--win11-transition-normal);
+}
+
+.auth-file-input:hover {
+  border-color: var(--win11-accent);
+}
+
+.auth-file-input::file-selector-button {
+  padding: 6px 14px;
+  margin-right: 12px;
+  background: var(--win11-accent);
+  color: #000;
+  border: none;
+  border-radius: var(--win11-radius-small);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--win11-transition-fast);
+}
+
+.auth-file-input::file-selector-button:hover {
+  background: var(--win11-accent-hover);
+}
+
+.auth-image-preview {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--win11-divider);
+}
+
+/* OAuth Divider */
+.auth-oauth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.auth-oauth-divider::before,
+.auth-oauth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--win11-divider);
+}
+
+.auth-oauth-divider-text {
+  font-size: 12px;
+  color: var(--win11-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Submit Section */
+.auth-submit-section {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
