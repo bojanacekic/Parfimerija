@@ -14,95 +14,81 @@ export class CatalogService implements ICatalogService {
   constructor(
     private readonly processingClient: IProcessingClient,
     private readonly storageClient: IStorageClient
-  ) {}
+  ) { }
 
   async getCatalog(): Promise<PerfumeDTO[]> {
-    const now = Date.now();
+  const now = Date.now();
 
-    if (this.memoryCache.length > 0 && now - this.lastFetchTime < this.CACHE_TTL) {
-      return this.memoryCache;
-    }
-
-    const processingRes = await this.processingClient.getCatalog();
-    if (!processingRes.success || !processingRes.data) {
-      return this.memoryCache;
-    }
-
-    const packagedRes = await this.storageClient.getPackagesByStatus(
-      PackageStatus.SPAKOVAN
-    );
-
-   const bottleCountByKey = new Map<string, number>();
-
-if (packagedRes.success && packagedRes.data) {
-  for (const pkg of packagedRes.data) {
-    const ids = this.parseParfemiIds(pkg.parfemiIds);
-
-    for (const id of ids) {
-      const p = processingRes.data.find(x => x.id === id);
-      if (!p) continue;
-
-      const key = this.normalizeKey(`${p.naziv}|${p.tip}|${p.netoMl}`);
-
-        bottleCountByKey.set(
-          key,
-          (bottleCountByKey.get(key) ?? 0) + 1
-        );
-            }
-  }
-}
-  
-    const grouped = new Map<string, PerfumeDTO>();
-    
-for (const p of processingRes.data) {
-  const key = this.normalizeKey(`${p.naziv}|${p.tip}|${p.netoMl}`);
-
-  const dostupno = bottleCountByKey.get(key) ?? 0;
-
-  if (!grouped.has(key)) {
-    grouped.set(key, {
-      id: p.id,
-      naziv: p.naziv,
-      tip: p.tip as PerfumeType,
-      netoMl: p.netoMl,
-      serijskiBroj: p.serijskiBroj,
-      cena: p.cena,
-      dostupno, 
-    });
-  }
-}
-
-    const computed = Array.from(grouped.values());
-
-    this.memoryCache = computed;
-    this.lastFetchTime = now;
-
-    if (Db.isInitialized) {
-      try {
-        const repo = Db.getRepository(CachedCatalogItem);
-        await repo.clear();
-
-        const cacheItems = computed.map((p) => {
-          const item = new CachedCatalogItem();
-          item.parfemId = p.id;
-          item.naziv = p.naziv;
-          item.tip = p.tip;
-          item.netoMl = p.netoMl;
-          item.serijskiBroj = p.serijskiBroj;
-          item.cena = p.cena;
-          item.dostupno = p.dostupno;
-          item.lastSyncedAt = new Date();
-          return item;
-        });
-
-        if (cacheItems.length > 0) {
-          await repo.save(cacheItems);
-        }
-      } catch {}
-    }
-
+  if (this.memoryCache.length > 0 && now - this.lastFetchTime < this.CACHE_TTL) {
     return this.memoryCache;
   }
+
+  const processingRes = await this.processingClient.getCatalog();
+  if (!processingRes.success || !processingRes.data) {
+    return this.memoryCache;
+  }
+
+  const packagedRes = await this.storageClient.getPackagesByStatus(
+    PackageStatus.SPAKOVAN
+  );
+
+  const bottleCountById = new Map<number, number>();
+
+  if (packagedRes.success && packagedRes.data) {
+    for (const pkg of packagedRes.data) {
+      const ids = this.parseParfemiIds(pkg.parfemiIds);
+
+      for (const id of ids) {
+        bottleCountById.set(id, (bottleCountById.get(id) ?? 0) + 1);
+      }
+    }
+  }
+
+  const computed: PerfumeDTO[] = processingRes.data
+    .map((p) => {
+      const dostupno = bottleCountById.get(p.id) ?? 0;
+
+      return {
+        id: p.id,                 
+        naziv: p.naziv,
+        tip: p.tip as PerfumeType,
+        netoMl: p.netoMl,
+        serijskiBroj: p.serijskiBroj,
+        cena: p.cena,
+        dostupno,
+      };
+    })
+
+  this.memoryCache = computed;
+  this.lastFetchTime = now;
+
+  if (Db.isInitialized) {
+    try {
+      const repo = Db.getRepository(CachedCatalogItem);
+      await repo.clear();
+
+      const cacheItems = computed.map((p) => {
+        const item = new CachedCatalogItem();
+        item.parfemId = p.id;
+        item.naziv = p.naziv;
+        item.tip = p.tip;
+        item.netoMl = p.netoMl;
+        item.serijskiBroj = p.serijskiBroj;
+        item.cena = p.cena;
+        item.dostupno = p.dostupno;
+        item.lastSyncedAt = new Date();
+        return item;
+      });
+
+      if (cacheItems.length > 0) {
+        await repo.save(cacheItems);
+      }
+    } catch {}
+  }
+
+  return this.memoryCache;
+}
+
 
   async refreshCatalog(): Promise<PerfumeDTO[]> {
     this.memoryCache = [];
@@ -111,7 +97,7 @@ for (const p of processingRes.data) {
     if (Db.isInitialized) {
       try {
         await Db.getRepository(CachedCatalogItem).clear();
-      } catch {}
+      } catch { }
     }
 
     return this.getCatalog();
@@ -134,7 +120,7 @@ for (const p of processingRes.data) {
     };
   }
 
-  
+
   private normalizeKey(value: string): string {
     return value
       .toLowerCase()

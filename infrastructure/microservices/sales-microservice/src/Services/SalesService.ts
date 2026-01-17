@@ -88,24 +88,25 @@ export class SalesService implements ISalesService {
     }
 
 
-    try {
-      for (const item of dto.items) {
-        await this.processingClient.registerSale(
-          item.parfemId,
-          item.kolicina
-        );
-      }
-    } catch (e) {
-      await this.auditing.log(
-        AuditLogType.ERROR,
-        `[Sales] registerSale failed`
-      );
+    for (const item of dto.items) {
+  const saleRes = await this.processingClient.registerSale(
+    item.parfemId,
+    item.kolicina
+  );
 
-      return {
-        success: false,
-        message: "Greška pri registraciji prodaje"
-      };
-    }
+  if (!saleRes.success) {
+    await this.auditing.log(
+      AuditLogType.ERROR,
+      `[Sales] registerSale failed: ${saleRes.message ?? ""}`
+    );
+
+    return {
+      success: false,
+      message: saleRes.message || "Greška pri registraciji prodaje"
+    };
+  }
+}
+
 
 
     const brojRacuna = `FR-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
