@@ -88,7 +88,13 @@ export const ProductionPage: React.FC<{
 };
 
 return (
-  <div style={{ padding: 24, position: "relative" }}>
+  <div style={{
+    padding: 24,
+    position: "relative",
+    display: "flex",
+    flexDirection: "column",
+    gap: 32,
+  }}>
     <button
       onClick={() => navigate(-1)}
       className="btn btn-ghost"

@@ -43,12 +43,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
   const { token, user } = useAuth();
   const navigate = useNavigate();
 
-  const roleSrpski: Record<string, string> = {
-    ADMIN: "ADMINISTRATOR",
-    SALES_MANAGER: "MENADŽER PRODAJE",
-    SELLER: "PRODAVAC",
-  };
-
   const [activeTab, setActiveTab] = useState<TabType>("warehouses");
   const [warehouses, setWarehouses] = useState<WarehouseDTO[]>([]);
   const [packages, setPackages] = useState<PackageDTO[]>([]);
@@ -374,7 +368,16 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
   };
 
   return (
-    <div style={{ minHeight: "100vh", padding: "30px" }}>
+    <div
+  style={{
+    minHeight: "100vh",
+    padding: 32,
+    display: "flex",
+    flexDirection: "column",
+    gap: 32,
+  }}
+>
+
       <div
         style={{
           display: "flex",
@@ -385,9 +388,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
       >
         <div>
           <h1 style={{ margin: 0 }}>📦 Skladištenje</h1>
-          <p style={{ margin: "5px 0 0 0", opacity: 0.8, fontSize: "14px" }}>
-            Korisnik: <strong>{user?.username}</strong> | Uloga: <strong>{user?.role ? roleSrpski[user.role] ?? user.role : "-"}</strong>
-          </p>
         </div>
         <button onClick={handleBack} className="btn btn-ghost">
           ← Nazad na Dashboard
