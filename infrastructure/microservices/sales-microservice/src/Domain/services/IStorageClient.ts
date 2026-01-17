@@ -1,4 +1,3 @@
-// sales/src/Domain/services/IStorageClient.ts
 import { StorageClientResponse } from "../types/StorageClientResponse";
 import { SendPackagesResponseDTO } from "../DTOs/SendPackagesResponseDTO";
 import { PackageDTO } from "../DTOs/PackageDTO";
