@@ -41,29 +41,18 @@ export const ReceiptsPanel: React.FC<Props> = ({ receipts, onExportPdf }) => {
   }, [receipts, q, sort]);
 
   return (
-    <div className="card" style={{ padding: 12 }}>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          gap: 10,
-          alignItems: "center",
-        }}
-      >
-        <div style={{ fontWeight: 700 }}>Računi ({receipts.length})</div>
+    <div className="panel-card">
+      <div className="panel-header">
+        <div className="panel-title">Računi ({receipts.length})</div>
 
-        <div style={{ display: "flex", gap: 8 }}>
+        <div className="panel-controls">
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Pretraga (broj/tip/način/id)..."
-            style={{ padding: "8px 10px", borderRadius: 10, minWidth: 260 }}
+            className="panel-search"
           />
-          <select
-            value={sort}
-            onChange={(e) => setSort(e.target.value as SortKey)}
-            style={{ padding: "8px 10px", borderRadius: 10 }}
-          >
+          <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
             <option value="createdAtDesc">Najnovije</option>
             <option value="createdAtAsc">Najstarije</option>
             <option value="iznosDesc">Iznos ↓</option>
@@ -72,60 +61,31 @@ export const ReceiptsPanel: React.FC<Props> = ({ receipts, onExportPdf }) => {
         </div>
       </div>
 
-      <div style={{ marginTop: 10 }}>
+      <div className="panel-content">
         {filtered.length === 0 ? (
-          <div style={{ opacity: 0.8 }}>Nema rezultata.</div>
+          <div className="panel-empty">Nema rezultata.</div>
         ) : (
           filtered.map((r) => (
-            <div
-              key={r.id}
-              style={{
-                marginTop: 10,
-                paddingTop: 10,
-                borderTop: "1px solid rgba(255,255,255,0.08)",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  gap: 10,
-                }}
-              >
-                <div>
-                  <div style={{ fontWeight: 700 }}>
-                    Račun #{r.brojRacuna}
-                  </div>
-                  <div style={{ opacity: 0.8, fontSize: 12 }}>
-                    ID: {r.id} • {new Date(r.createdAt).toLocaleString("sr-RS")}
-                  </div>
-                  <div style={{ marginTop: 6, fontSize: 13, opacity: 0.9 }}>
-                    {r.tipProdaje} • {r.nacinPlacanja}
-                  </div>
-                  <div style={{ marginTop: 6, fontSize: 12, opacity: 0.85 }}>
-                    Stavki: {r.ukupnoStavki} • Količina: {r.ukupnaKolicina} •
-                    Iznos: {formatRSD(r.iznosZaNaplatu)}
-                  </div>
+            <div key={r.id} className="receipt-item">
+              <div className="receipt-info">
+                <div className="receipt-number">Račun #{r.brojRacuna}</div>
+                <div className="receipt-meta">
+                  ID: {r.id} • {new Date(r.createdAt).toLocaleString("sr-RS")}
                 </div>
-
-                {onExportPdf && (
-                  <div
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: 8,
-                      minWidth: 140,
-                    }}
-                  >
-                    <button
-                      className="btn btn-accent"
-                      onClick={() => onExportPdf(r.id)}
-                    >
-                      Izvezi PDF
-                    </button>
-                  </div>
-                )}
+                <div className="receipt-details">
+                  {r.tipProdaje} • {r.nacinPlacanja}
+                </div>
+                <div className="receipt-summary">
+                  Stavki: {r.ukupnoStavki} • Količina: {r.ukupnaKolicina} •
+                  Iznos: {formatRSD(r.iznosZaNaplatu)}
+                </div>
               </div>
+
+              {onExportPdf && (
+                <button className="btn btn-accent" onClick={() => onExportPdf(r.id)}>
+                  Izvezi PDF
+                </button>
+              )}
             </div>
           ))
         )}

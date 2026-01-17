@@ -19,30 +19,30 @@ const rsd = (v: number) => {
 
 export const Top10Table: React.FC<Props> = ({ title, data }) => {
   return (
-    <div className="card" style={{ padding: 12 }}>
-      <div style={{ fontWeight: 700, marginBottom: 8 }}>{title}</div>
+    <div className="top10-card">
+      <div className="top10-header">
+        <div className="top10-title">{title}</div>
+        <div className="top10-count">{data?.length || 0} stavki</div>
+      </div>
 
       {!data || data.length === 0 ? (
-        <div style={{ opacity: 0.8 }}>Nema podataka.</div>
+        <div className="top10-empty">Nema podataka.</div>
       ) : (
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead>
-            <tr style={{ textAlign: "left", opacity: 0.7 }}>
-              <th>Naziv</th>
-              <th>Količina</th>
-              <th>Zarada</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.map((x, i) => (
-              <tr key={i}>
-                <td>{x.naziv}</td>
-                <td>{x.prodaja}</td>
-                <td>{rsd(x.prihod)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="top10-grid">
+          {data.map((x, i) => (
+            <div key={i} className="top10-item">
+              <div className="top10-rank">#{i + 1}</div>
+              <div className="top10-info">
+                <div className="top10-name">{x.naziv}</div>
+                <div className="top10-stats">
+                  <span className="top10-quantity">{x.prodaja} kom</span>
+                  <span className="top10-separator">•</span>
+                  <span className="top10-revenue">{rsd(x.prihod)}</span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
       )}
     </div>
   );

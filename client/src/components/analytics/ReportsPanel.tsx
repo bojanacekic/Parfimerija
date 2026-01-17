@@ -14,7 +14,7 @@ export const ReportsPanel: React.FC<Props> = ({ reports, onExportPdf }) => {
 
   const filtered = useMemo(() => {
     const qq = q.trim().toLowerCase();
-    let list = reports.filter(r => {
+    let list = reports.filter((r) => {
       if (!qq) return true;
       return (
         r.nazivIzvestaja.toLowerCase().includes(qq) ||
@@ -25,9 +25,12 @@ export const ReportsPanel: React.FC<Props> = ({ reports, onExportPdf }) => {
     });
 
     list = [...list].sort((a, b) => {
-      if (sort === "createdAtDesc") return b.createdAt.localeCompare(a.createdAt);
-      if (sort === "createdAtAsc") return a.createdAt.localeCompare(b.createdAt);
-      if (sort === "zaradaDesc") return (b.ukupnaZarada ?? 0) - (a.ukupnaZarada ?? 0);
+      if (sort === "createdAtDesc")
+        return b.createdAt.localeCompare(a.createdAt);
+      if (sort === "createdAtAsc")
+        return a.createdAt.localeCompare(b.createdAt);
+      if (sort === "zaradaDesc")
+        return (b.ukupnaZarada ?? 0) - (a.ukupnaZarada ?? 0);
       return (a.ukupnaZarada ?? 0) - (b.ukupnaZarada ?? 0);
     });
 
@@ -35,22 +38,18 @@ export const ReportsPanel: React.FC<Props> = ({ reports, onExportPdf }) => {
   }, [reports, q, sort]);
 
   return (
-    <div className="card" style={{ padding: 12 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "center" }}>
-        <div style={{ fontWeight: 700 }}>Izveštaji ({reports.length})</div>
+    <div className="panel-card">
+      <div className="panel-header">
+        <div className="panel-title">Izveštaji ({reports.length})</div>
 
-        <div style={{ display: "flex", gap: 8 }}>
+        <div className="panel-controls">
           <input
             value={q}
-            onChange={e => setQ(e.target.value)}
+            onChange={(e) => setQ(e.target.value)}
             placeholder="Pretraga (naziv/opis/period/id)..."
-            style={{ padding: "8px 10px", borderRadius: 10, minWidth: 260 }}
+            className="panel-search"
           />
-          <select
-            value={sort}
-            onChange={e => setSort(e.target.value as SortKey)}
-            style={{ padding: "8px 10px", borderRadius: 10 }}
-          >
+          <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
             <option value="createdAtDesc">Najnovije</option>
             <option value="createdAtAsc">Najstarije</option>
             <option value="zaradaDesc">Zarada ↓</option>
@@ -59,37 +58,27 @@ export const ReportsPanel: React.FC<Props> = ({ reports, onExportPdf }) => {
         </div>
       </div>
 
-      <div style={{ marginTop: 10 }}>
+      <div className="panel-content">
         {filtered.length === 0 ? (
-          <div style={{ opacity: 0.8 }}>Nema rezultata.</div>
+          <div className="panel-empty">Nema rezultata.</div>
         ) : (
-          filtered.map(r => (
-            <div
-              key={r.id}
-              style={{
-                marginTop: 10,
-                paddingTop: 10,
-                borderTop: "1px solid rgba(255,255,255,0.08)",
-              }}
-            >
-              <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
-                <div>
-                  <div style={{ fontWeight: 700 }}>{r.nazivIzvestaja}</div>
-                  <div style={{ opacity: 0.8, fontSize: 12 }}>
-                    #{r.id} • {r.period} • {new Date(r.createdAt).toLocaleString("sr-RS")}
-                  </div>
-                  <div style={{ marginTop: 6, opacity: 0.9 }}>{r.opis}</div>
-                  <div style={{ marginTop: 6, fontSize: 12, opacity: 0.85 }}>
-                    Prodaja: {r.ukupnaProdaja} • Zarada: {r.ukupnaZarada}
-                  </div>
+          filtered.map((r) => (
+            <div key={r.id} className="report-item">
+              <div className="report-info">
+                <div className="report-title">{r.nazivIzvestaja}</div>
+                <div className="report-meta">
+                  #{r.id} • {r.period} •{" "}
+                  {new Date(r.createdAt).toLocaleString("sr-RS")}
                 </div>
-
-                <div style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 140 }}>
-                  <button className="btn btn-accent" onClick={() => onExportPdf(r.id)}>
-                    Izvezi PDF
-                  </button>
+                <div className="report-description">{r.opis}</div>
+                <div className="report-summary">
+                  Prodaja: {r.ukupnaProdaja} • Zarada: {r.ukupnaZarada}
                 </div>
               </div>
+
+              <button className="btn btn-accent" onClick={() => onExportPdf(r.id)}>
+                Izvezi PDF
+              </button>
             </div>
           ))
         )}

@@ -24,14 +24,10 @@ export const AnalyticsSummaryCards: React.FC<Props> = ({
   top10Revenue,
 }) => {
   const totalRevenue =
-    asNumber(summary?.ukupnaZarada) ??
-    asNumber(summary?.totalRevenue);
-
+    asNumber(summary?.ukupnaZarada) ?? asNumber(summary?.totalRevenue);
   const totalReceipts = asNumber(summary?.totalReceipts);
-
   const totalQuantity =
-    asNumber(summary?.ukupnoParfema) ??
-    asNumber(summary?.totalQuantity);
+    asNumber(summary?.ukupnoParfema) ?? asNumber(summary?.totalQuantity);
 
   return (
     <div
@@ -39,37 +35,30 @@ export const AnalyticsSummaryCards: React.FC<Props> = ({
         display: "grid",
         gridTemplateColumns: "repeat(4, 1fr)",
         gap: 12,
+        marginBottom: 12,
       }}
     >
-      <div className="card" style={{ padding: 12 }}>
-        <div style={{ fontSize: 12, opacity: 0.8 }}>Broj računa</div>
-        <div style={{ fontSize: 22, fontWeight: 700 }}>
-          {totalReceipts ?? "-"}
-        </div>
+      <div className="analytics-card">
+        <div className="analytics-card-label">Broj računa</div>
+        <div className="analytics-card-value">{totalReceipts ?? "-"}</div>
       </div>
 
-      <div className="card" style={{ padding: 12 }}>
-        <div style={{ fontSize: 12, opacity: 0.8 }}>Ukupno prodato</div>
-        <div style={{ fontSize: 22, fontWeight: 700 }}>
+      <div className="analytics-card">
+        <div className="analytics-card-label">Ukupno prodato</div>
+        <div className="analytics-card-value">
           {totalQuantity ?? "-"} parfema
         </div>
       </div>
 
-      <div className="card" style={{ padding: 12 }}>
-        <div style={{ fontSize: 12, opacity: 0.8 }}>Ukupna zarada</div>
-        <div style={{ fontSize: 22, fontWeight: 700 }}>
-          {formatRSD(totalRevenue)}
-        </div>
+      <div className="analytics-card">
+        <div className="analytics-card-label">Ukupna zarada</div>
+        <div className="analytics-card-value">{formatRSD(totalRevenue)}</div>
       </div>
 
-      <div className="card" style={{ padding: 12 }}>
-        <div style={{ fontSize: 12, opacity: 0.8 }}>Top10 prihod</div>
-        <div style={{ fontSize: 22, fontWeight: 700 }}>
-          {formatRSD(top10Revenue)}
-        </div>
-        <div style={{ fontSize: 12, opacity: 0.7 }}>
-          ukupan prihod top 10
-        </div>
+      <div className="analytics-card">
+        <div className="analytics-card-label">Top10 prihod</div>
+        <div className="analytics-card-value">{formatRSD(top10Revenue)}</div>
+        <div className="analytics-card-subtitle">ukupan prihod top 10</div>
       </div>
     </div>
   );

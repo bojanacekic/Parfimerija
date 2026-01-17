@@ -21,9 +21,9 @@ export const TrendChart: React.FC<Props> = ({ title, data, mode }) => {
 
   if (!data || data.length === 0) {
     return (
-      <div className="card" style={{ padding: 12 }}>
-        <div style={{ fontWeight: 700, marginBottom: 8 }}>{title}</div>
-        <div style={{ opacity: 0.8 }}>Nema podataka za izabrani period.</div>
+      <div className="chart-card">
+        <div className="chart-title">{title}</div>
+        <div className="chart-empty">Nema podataka za izabrani period.</div>
       </div>
     );
   }
@@ -50,22 +50,16 @@ export const TrendChart: React.FC<Props> = ({ title, data, mode }) => {
     const v = getValue(d);
     const y = h - pad - (v * (h - 2 * pad)) / max;
 
-    return {
-      x,
-      y,
-      label: d.label ?? "",
-      v,
-    };
+    return { x, y, label: d.label ?? "", v };
   });
 
   const poly = pts.map((p) => `${p.x},${p.y}`).join(" ");
 
   return (
-    <div className="card" style={{ padding: 12 }}>
-      <div style={{ fontWeight: 700, marginBottom: 8 }}>{title}</div>
+    <div className="chart-card">
+      <div className="chart-title">{title}</div>
 
       <svg width="100%" viewBox={`0 0 ${w} ${h}`} style={{ display: "block" }}>
-        {/* Grid lines */}
         <line
           x1={pad}
           y1={h - pad}
@@ -95,7 +89,6 @@ export const TrendChart: React.FC<Props> = ({ title, data, mode }) => {
         {pts.map((p, i) => (
           <g key={i}>
             <circle cx={p.x} cy={p.y} r="4" fill="currentColor" />
-
             <text
               x={p.x}
               y={h - 6}
@@ -106,7 +99,6 @@ export const TrendChart: React.FC<Props> = ({ title, data, mode }) => {
             >
               {p.label}
             </text>
-
             <text
               x={p.x}
               y={p.y - 10}

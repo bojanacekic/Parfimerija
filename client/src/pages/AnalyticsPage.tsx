@@ -150,37 +150,61 @@ export const AnalyticsPage: React.FC<Props> = ({ analyticsAPI }) => {
 
   return (
     <div style={{ padding: 30 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 20 }}>
-        <div>
+      
+      <div className="analytics-header">
+        <div className="analytics-header-info">
           <h1>Analiza prodaje</h1>
-          <div style={{ opacity: 0.8 }}>{title}</div>
+          <div className="analytics-subtitle">{title}</div>
         </div>
 
-        <div style={{ display: "flex", gap: 10 }}>
+        <div className="analytics-header-actions">
           <button
-            className="btn btn-accent"
+            className="btn btn-accent analytics-btn-create"
             onClick={createReport}
             disabled={creating || loading}
           >
-            Kreiraj izveštaj
+            {creating ? (
+              <>
+                <span className="spinner-small"></span>
+                Kreiranje...
+              </>
+            ) : (
+              <>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M8 3V13M3 8H13" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                </svg>
+                Kreiraj izveštaj
+              </>
+            )}
           </button>
 
-          <select
-            value={period}
-            onChange={(e) => setPeriod(e.target.value as SalesPeriod)}
-          >
-            <option value="NEDELJA">NEDELJA</option>
-            <option value="MESEC">MESEC</option>
-            <option value="GODINA">GODINA</option>
-            <option value="UKUPNO">UKUPNO</option>
-          </select>
+          <div className="analytics-period-selector">
+            <label className="period-label">Period:</label>
+            <select
+              value={period}
+              onChange={(e) => setPeriod(e.target.value as SalesPeriod)}
+              className="period-select"
+            >
+              <option value="NEDELJA">Nedelja</option>
+              <option value="MESEC">Mesec</option>
+              <option value="GODINA">Godina</option>
+              <option value="UKUPNO">Ukupno</option>
+            </select>
+          </div>
 
-          <button className="btn btn-ghost" onClick={() => navigate("/dashboard")}>
-            ← Nazad
+          <button 
+            className="btn btn-standard analytics-btn-back" 
+            onClick={() => navigate("/dashboard")}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M10 13L5 8L10 3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+            Nazad
           </button>
         </div>
       </div>
 
+      
       <AnalyticsSummaryCards 
         summary={summary ? {
           period: summary.period,
