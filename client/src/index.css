@@ -1227,3 +1227,315 @@ hr {
     grid-template-columns: 1fr;
   }
 }
+
+.performance-form-card {
+  background: var(--win11-card-bg);
+  backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(40px);
+  border-radius: var(--win11-radius-large);
+  padding: 20px;
+  box-shadow: var(--win11-shadow-medium);
+  border: 1px solid var(--win11-divider);
+  margin-bottom: 16px;
+}
+
+.performance-form-header {
+  margin-bottom: 16px;
+}
+
+.performance-form-title {
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--win11-text-primary);
+}
+
+.performance-form-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.performance-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.performance-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--win11-text-secondary);
+}
+
+.performance-btn-simulate {
+  padding: 10px 24px;
+  height: 42px;
+}
+
+/* Result Card */
+.performance-result-card {
+  background: var(--win11-card-bg);
+  backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(40px);
+  border-radius: var(--win11-radius-large);
+  padding: 20px;
+  box-shadow: var(--win11-shadow-medium);
+  border: 1px solid var(--win11-divider);
+  margin-bottom: 16px;
+}
+
+.performance-result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.performance-result-title {
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--win11-text-primary);
+}
+
+.performance-result-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.performance-stat {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--win11-divider);
+  border-radius: var(--win11-radius-medium);
+  padding: 14px;
+}
+
+.performance-stat-label {
+  font-size: 12px;
+  opacity: 0.8;
+  color: var(--win11-text-secondary);
+  margin-bottom: 6px;
+}
+
+.performance-stat-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--win11-text-primary);
+}
+
+.performance-conclusion {
+  background: rgba(96, 205, 255, 0.08);
+  border: 1px solid rgba(96, 205, 255, 0.2);
+  border-radius: var(--win11-radius-medium);
+  padding: 16px;
+}
+
+.performance-conclusion-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--win11-accent);
+  margin-bottom: 8px;
+}
+
+.performance-conclusion-text {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--win11-text-primary);
+}
+
+/* Reports Card */
+.performance-reports-card {
+  background: var(--win11-card-bg);
+  backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(40px);
+  border-radius: var(--win11-radius-large);
+  padding: 20px;
+  box-shadow: var(--win11-shadow-medium);
+  border: 1px solid var(--win11-divider);
+}
+
+.performance-reports-header {
+  margin-bottom: 16px;
+}
+
+.performance-reports-title {
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--win11-text-primary);
+}
+
+.performance-reports-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.performance-reports-empty {
+  opacity: 0.8;
+  color: var(--win11-text-secondary);
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.performance-report-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--win11-divider);
+  border-radius: var(--win11-radius-medium);
+  transition: all var(--win11-transition-fast);
+}
+
+.performance-report-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--win11-accent);
+}
+
+.performance-report-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.performance-report-name {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--win11-text-primary);
+  margin-bottom: 4px;
+}
+
+.performance-report-meta {
+  font-size: 12px;
+  color: var(--win11-text-secondary);
+}
+
+.performance-report-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: transparent;
+  border: 1px solid var(--win11-divider);
+  border-radius: var(--win11-radius-small);
+  color: var(--win11-accent);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all var(--win11-transition-fast);
+  white-space: nowrap;
+}
+
+.performance-report-link:hover {
+  background: var(--win11-accent);
+  color: #000000;
+  border-color: var(--win11-accent);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(96, 205, 255, 0.3);
+}
+
+.performance-report-link:active {
+  transform: translateY(0);
+}
+
+/* Report Details Card */
+.performance-report-details-card {
+  background: var(--win11-card-bg);
+  backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(40px);
+  border-radius: var(--win11-radius-large);
+  padding: 24px;
+  box-shadow: var(--win11-shadow-medium);
+  border: 1px solid var(--win11-divider);
+}
+
+.performance-report-details-header {
+  margin-bottom: 20px;
+}
+
+.performance-report-details-title {
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--win11-text-primary);
+}
+
+.performance-report-details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.performance-detail-item {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--win11-divider);
+  border-radius: var(--win11-radius-medium);
+  padding: 16px;
+}
+
+.performance-detail-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--win11-text-secondary);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.performance-detail-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--win11-text-primary);
+}
+
+.performance-detail-value.highlight {
+  color: var(--win11-accent);
+  font-size: 22px;
+}
+
+/* Loading Container */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .performance-form-controls {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .performance-btn-simulate {
+    grid-column: 1 / -1;
+  }
+
+  .performance-result-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .performance-form-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .performance-result-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .performance-report-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .performance-report-link {
+    align-self: stretch;
+    justify-content: center;
+  }
+}
