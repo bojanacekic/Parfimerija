@@ -27,11 +27,24 @@ export const EditPackageModal: React.FC<EditPackageModalProps> = ({
   onSave,
   warehouses,
   packages,
-  processingBatches,
   getWarehouseCapacityInfo,
   getWarehouseAvailableCapacity,
 }) => {
   if (!editingPackage) return null;
+
+  const originalPackage = packages.find((p) => p.id === editingPackage.id);
+  const isChangingWarehouse =
+    originalPackage &&
+    editingPackage.skladisteId !== originalPackage.skladisteId;
+  const newWarehouseIsFull =
+    isChangingWarehouse &&
+    getWarehouseAvailableCapacity(editingPackage.skladisteId) <= 0;
+
+  const isFormValid =
+    editingPackage.naziv.trim() &&
+    editingPackage.adresaPosiljaoca.trim() &&
+    editingPackage.skladisteId > 0 &&
+    !newWarehouseIsFull;
 
   return (
     <div
@@ -61,6 +74,7 @@ export const EditPackageModal: React.FC<EditPackageModalProps> = ({
         }}
         onClick={(e) => e.stopPropagation()}
       >
+        {/* HEADER */}
         <div
           style={{
             padding: "16px 20px",
@@ -80,7 +94,9 @@ export const EditPackageModal: React.FC<EditPackageModalProps> = ({
           </button>
         </div>
 
+        {/* BODY */}
         <div style={{ padding: "20px" }}>
+          {/* NAZIV */}
           <div style={{ marginBottom: "15px" }}>
             <label
               style={{
@@ -102,6 +118,7 @@ export const EditPackageModal: React.FC<EditPackageModalProps> = ({
             />
           </div>
 
+          {/* ADRESA */}
           <div style={{ marginBottom: "15px" }}>
             <label
               style={{
@@ -126,6 +143,7 @@ export const EditPackageModal: React.FC<EditPackageModalProps> = ({
             />
           </div>
 
+          {/* SKLADIŠTE */}
           <div style={{ marginBottom: "15px" }}>
             <label
               style={{
@@ -151,7 +169,6 @@ export const EditPackageModal: React.FC<EditPackageModalProps> = ({
               }}
             >
               {warehouses.map((w) => {
-                const originalPackage = packages.find((p) => p.id === editingPackage.id);
                 const isCurrentWarehouse = w.id === originalPackage?.skladisteId;
                 const capacity = getWarehouseCapacityInfo(w.id);
                 const isFull = capacity.isFull && !isCurrentWarehouse;
@@ -172,7 +189,7 @@ export const EditPackageModal: React.FC<EditPackageModalProps> = ({
                   >
                     {isFull && "⚠️ PUNO | "}
                     {isCurrentWarehouse && "📍 TRENUTNO | "}
-                    {w.naziv} (ID: {w.id}) - {w.lokacija} |{capacity.current}/
+                    {w.naziv} (ID: {w.id}) - {w.lokacija} | {capacity.current}/
                     {capacity.max}
                     {!isFull &&
                       !isCurrentWarehouse &&
@@ -182,113 +199,27 @@ export const EditPackageModal: React.FC<EditPackageModalProps> = ({
               })}
             </select>
 
-            {(() => {
-              const originalPackage = packages.find((p) => p.id === editingPackage.id);
-              const isChangingWarehouse =
-                originalPackage &&
-                editingPackage.skladisteId !== originalPackage.skladisteId;
-              const newWarehouseIsFull =
-                getWarehouseAvailableCapacity(editingPackage.skladisteId) <= 0;
-
-              return (
-                isChangingWarehouse &&
-                newWarehouseIsFull && (
-                  <div
-                    style={{
-                      marginTop: "8px",
-                      padding: "8px",
-                      backgroundColor: "rgba(244, 67, 54, 0.15)",
-                      borderLeft: "4px solid #ef5350",
-                      borderRadius: "4px",
-                      fontSize: "13px",
-                      color: "#ef5350",
-                      fontWeight: 600,
-                    }}
-                  >
-                    ⚠️ Izabrano skladište je popunjeno! Molimo izaberite drugo
-                    skladište.
-                  </div>
-                )
-              );
-            })()}
-          </div>
-
-          <div style={{ marginBottom: "15px" }}>
-            <label
-              style={{
-                display: "block",
-                marginBottom: "8px",
-                fontWeight: 700,
-                fontSize: "14px",
-              }}
-            >
-              Izaberite batch-eve prerade:
-            </label>
-
-            {processingBatches.length === 0 ? (
+            {/* UPOZORENJE AKO JE SKLADIŠTE PUNO */}
+            {isChangingWarehouse && newWarehouseIsFull && (
               <div
-                className="card"
                 style={{
-                  padding: "20px",
-                  textAlign: "center",
-                  backgroundColor: "rgba(255, 152, 0, 0.15)",
-                  borderLeft: "4px solid #ffa726",
+                  marginTop: "8px",
+                  padding: "8px",
+                  backgroundColor: "rgba(244, 67, 54, 0.15)",
+                  borderLeft: "4px solid #ef5350",
+                  borderRadius: "4px",
+                  fontSize: "13px",
+                  color: "#ef5350",
+                  fontWeight: 600,
                 }}
               >
-                <span style={{ color: "#ffa726", fontSize: "14px" }}>
-                  ⚠️ Nema dostupnih batch-eva prerade.
-                </span>
+                ⚠️ Izabrano skladište je popunjeno! Molimo izaberite drugo
+                skladište.
               </div>
-            ) : (
-              <>
-                <select
-                  multiple
-                  size={8}
-                  value={JSON.parse(editingPackage.parfemiIds || "[]")}
-                  onChange={(e) => {
-                    const selected = Array.from(
-                      e.target.selectedOptions,
-                      (option) => Number(option.value)
-                    );
-                    setEditingPackage({
-                      ...editingPackage,
-                      parfemiIds: JSON.stringify(selected),
-                    });
-                  }}
-                  style={{ width: "100%" }}
-                >
-                  {processingBatches.map((batch) => (
-                    <option key={batch.id} value={batch.id}>
-                      {batch.perfumeType} - {batch.bottleCount} bočica ×{" "}
-                      {batch.bottleVolumeMl}ml (ID: {batch.id})
-                    </option>
-                  ))}
-                </select>
-                <div
-                  style={{
-                    marginTop: "8px",
-                    fontSize: "12px",
-                    opacity: 0.7,
-                  }}
-                >
-                  💡 Drži CTRL (ili CMD) i klikni da izabereš više batch-eva
-                </div>
-                <div
-                  style={{
-                    marginTop: "8px",
-                    fontSize: "13px",
-                    color: "#42a5f5",
-                  }}
-                >
-                  Izabrano batch-eva:{" "}
-                  <strong>
-                    {JSON.parse(editingPackage.parfemiIds || "[]").length}
-                  </strong>
-                </div>
-              </>
             )}
           </div>
 
+          {/* DUGMAD */}
           <div
             style={{
               marginTop: "20px",
@@ -302,44 +233,10 @@ export const EditPackageModal: React.FC<EditPackageModalProps> = ({
             </button>
             <button
               onClick={onSave}
-              disabled={(() => {
-                const originalPackage = packages.find((p) => p.id === editingPackage.id);
-                const isChangingWarehouse =
-                  originalPackage &&
-                  editingPackage.skladisteId !== originalPackage.skladisteId;
-                const newWarehouseIsFull =
-                  isChangingWarehouse &&
-                  getWarehouseAvailableCapacity(editingPackage.skladisteId) <= 0;
-
-                return (
-                  !editingPackage.naziv.trim() ||
-                  !editingPackage.adresaPosiljaoca.trim() ||
-                  editingPackage.skladisteId <= 0 ||
-                  JSON.parse(editingPackage.parfemiIds || "[]").length === 0 ||
-                  newWarehouseIsFull
-                );
-              })()}
+              disabled={!isFormValid}
               className="btn btn-accent"
               style={{
-                opacity: (() => {
-                  const originalPackage = packages.find(
-                    (p) => p.id === editingPackage.id
-                  );
-                  const isChangingWarehouse =
-                    originalPackage &&
-                    editingPackage.skladisteId !== originalPackage.skladisteId;
-                  const newWarehouseIsFull =
-                    isChangingWarehouse &&
-                    getWarehouseAvailableCapacity(editingPackage.skladisteId) <= 0;
-
-                  return !editingPackage.naziv.trim() ||
-                    !editingPackage.adresaPosiljaoca.trim() ||
-                    editingPackage.skladisteId <= 0 ||
-                    JSON.parse(editingPackage.parfemiIds || "[]").length === 0 ||
-                    newWarehouseIsFull
-                    ? 0.5
-                    : 1;
-                })(),
+                opacity: isFormValid ? 1 : 0.5,
               }}
             >
               Sačuvaj
