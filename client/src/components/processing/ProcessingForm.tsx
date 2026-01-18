@@ -66,14 +66,6 @@ export const ProcessingForm: React.FC<Props> = ({
       </div>
 
       {error && <div className="error-text">{error}</div>}
-
-      <button
-        className="btn btn-ghost"
-        onClick={onRefresh}
-        disabled={disabled}
-      >
-        Osveži
-      </button>
     </div>
   );
 };
