@@ -11,6 +11,9 @@ import { AuditingService } from "./Services/AuditingService";
 import { PdfExportService } from "./Services/PdfExportService";
 
 import { PerformanceAnalysisController } from "./WebAPI/controllers/PerformanceAnalysisController";
+import { IAuditingService } from "./Domain/services/IAuditingService";
+import { IPdfExportService } from "./Domain/services/IPdfExportService";
+import { IPerformanceAnalysisService } from "./Domain/services/IPerformanceAnalysisService";
 
 dotenv.config();
 
@@ -43,10 +46,10 @@ export async function setupApp() {
   await Db.initialize();
 
   
-  const auditingService = new AuditingService();
-  const pdfService = new PdfExportService();
+  const auditingService : IAuditingService = new AuditingService();
+  const pdfService  = new PdfExportService();
   const reportRepo = Db.getRepository(PerformanceReport);
-  const performanceService = new PerformanceAnalysisService(
+  const performanceService : IPerformanceAnalysisService= new PerformanceAnalysisService(
     reportRepo,
     auditingService,
     pdfService

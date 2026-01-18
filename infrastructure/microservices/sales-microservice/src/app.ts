@@ -11,6 +11,10 @@ import { ProcessingClient } from "./Services/ProccessingClient";
 import { AnalyticsClient } from "./Services/AnalyticsClient";
 import { AuditingService } from "./Services/AuditingService";
 import { initialize_database } from "./Database/InitializeConnection";
+import { IStorageClient } from "./Domain/services/IStorageClient";
+import { IProcessingClient } from "./Domain/services/IProcessingClient";
+import { IAnalyticsClient } from "./Domain/services/IAnalyticsClient";
+import { IAuditingService } from "./Domain/services/IAuditingService";
 
 dotenv.config();
 
@@ -34,10 +38,10 @@ export async function setupApp() {
     const analyticsBaseUrl =
       process.env.ANALYTICS_SERVICE_URL ?? "http://localhost:3008/api/v1";
 
-    const storageClient = new StorageClient(storageBaseUrl);
-    const processingClient = new ProcessingClient(processingBaseUrl);
-    const analyticsClient = new AnalyticsClient(analyticsBaseUrl);
-    const auditingService = new AuditingService();
+    const storageClient : IStorageClient= new StorageClient(storageBaseUrl);
+    const processingClient : IProcessingClient= new ProcessingClient(processingBaseUrl);
+    const analyticsClient : IAnalyticsClient = new AnalyticsClient(analyticsBaseUrl);
+    const auditingService : IAuditingService = new AuditingService();
 
     const catalogService = new CatalogService(processingClient, storageClient);
 

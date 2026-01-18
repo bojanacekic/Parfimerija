@@ -10,6 +10,9 @@ import { ProcessingService } from "./Services/ProcessingService";
 import { AuditingService } from "./Services/AuditingService";
 import { ProductionClient } from "./Services/ProductionClient";
 import { ProcessingController } from "./WebAPI/controllers/ProcessingController";
+import { IAuditingService } from "./Domain/services/IAuditingService";
+import { IProductionClient } from "./Domain/services/IProductionClient";
+import { IProcessingService } from "./Domain/services/IProcessingService";
 
 dotenv.config({ quiet: true });
 
@@ -22,9 +25,9 @@ export async function setupApp() {
 
   const repo = AppDataSource.getRepository(ProcessedBatch);
 
-  const audit = new AuditingService();
-  const prodClient = new ProductionClient();
-  const service = new ProcessingService(repo, audit, prodClient);
+  const audit : IAuditingService= new AuditingService();
+  const prodClient : IProductionClient = new ProductionClient();
+  const service : IProcessingService= new ProcessingService(repo, audit, prodClient);
 
   const controller = new ProcessingController(service);
   app.use("/api/v1/processing", controller.getRouter());

@@ -7,6 +7,7 @@ import { Db } from "./Database/DbConnectionPool";
 import { AuditLog } from "./Domain/models/AuditLog";
 import { AuditLogService } from "./Services/AuditLogService";
 import { AuditLogController } from "./WebAPI/controllers/AuditLogController";
+import { IAuditLogService } from "./Domain/services/IAuditLogService";
 
 dotenv.config();
 
@@ -25,7 +26,7 @@ export async function setupApp() {
 
         const repo = Db.getRepository(AuditLog);
 
-        const service = new AuditLogService(repo);
+        const service : IAuditLogService = new AuditLogService(repo);
         const controller = new AuditLogController(service);
 
         app.use("/api/v1", controller.getRouter());
