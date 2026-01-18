@@ -8,7 +8,6 @@ import { ProductionForm } from "../components/production/ProductionForm";
 import { PlantsTable } from "../components/production/PlantsTable";
 import { ProductionLog } from "../components/production/ProductionLog";
 
-
 type ProductionPlant = {
   id: number;
   plantType: string;
@@ -22,6 +21,8 @@ export const ProductionPage: React.FC<{
   auditAPI: IAuditAPI;
 }> = ({ productionAPI, auditAPI }) => {
   const { token } = useAuth();
+  const navigate = useNavigate();
+
   const [plants, setPlants] = useState<ProductionPlant[]>([]);
   const [logs, setLogs] = useState<AuditLogDTO[]>([]);
   const [plantType, setPlantType] = useState("");
@@ -29,8 +30,6 @@ export const ProductionPage: React.FC<{
   const [harvestQty, setHarvestQty] = useState(1);
   const [adjustPlantId, setAdjustPlantId] = useState<number | "">("");
   const [adjustPercent, setAdjustPercent] = useState(100);
-
-  const navigate = useNavigate();
 
   const refresh = async () => {
     if (!token) return;
@@ -41,17 +40,11 @@ export const ProductionPage: React.FC<{
     try {
       const allLogs = await auditAPI.getAll(token);
       setLogs(
-        allLogs.filter(l =>
-          (l.description ?? "").startsWith("[PRODUCTION]")
-        )
+        allLogs.filter((l) => (l.description ?? "").startsWith("[PRODUCTION]"))
       );
     } catch (e) {
-      if (e instanceof Error) {
-        console.warn("Audit not accessible:", e.message);
-        setLogs([]);
-      } else {
-        throw e;
-      }
+      console.warn("Audit not accessible");
+      setLogs([]);
     }
   };
 
@@ -73,64 +66,66 @@ export const ProductionPage: React.FC<{
   };
 
   const onAdjustOil = async () => {
-  if (!token) return;
-  if (!adjustPlantId) return;
+    if (!token) return;
+    if (!adjustPlantId) return;
 
-  await productionAPI.adjust(
-    token,
-    Number(adjustPlantId),
-    adjustPercent
+    await productionAPI.adjust(token, Number(adjustPlantId), adjustPercent);
+
+    setAdjustPlantId("");
+    setAdjustPercent(100);
+    await refresh();
+  };
+
+  return (
+    <div style={{ padding: 30 }}>
+      {/* HEADER */}
+      <div className="analytics-header">
+        <div className="analytics-header-info">
+          <h1>Proizvodnja</h1>
+          <div className="analytics-subtitle">
+            Upravljanje biljkama i proizvodnjom
+          </div>
+        </div>
+
+        <div className="analytics-header-actions">
+          <button className="btn btn-standard" onClick={() => navigate(-1)}>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path
+                d="M10 13L5 8L10 3"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            Nazad
+          </button>
+        </div>
+      </div>
+
+      
+      <ProductionForm
+        plants={plants}
+        plantType={plantType}
+        setPlantType={setPlantType}
+        harvestType={harvestType}
+        setHarvestType={setHarvestType}
+        harvestQty={harvestQty}
+        setHarvestQty={setHarvestQty}
+        adjustPlantId={adjustPlantId}
+        setAdjustPlantId={setAdjustPlantId}
+        adjustPercent={adjustPercent}
+        setAdjustPercent={setAdjustPercent}
+        onPlant={onPlant}
+        onHarvest={onHarvest}
+        onAdjustOil={onAdjustOil}
+      />
+
+      
+      <div className="production-grid">
+        <PlantsTable plants={plants} />
+        <ProductionLog logs={logs} />
+      </div>
+    </div>
   );
-
-  setAdjustPlantId("");
-  setAdjustPercent(100);
-  await refresh();
-};
-
-return (
-  <div style={{
-    padding: 24,
-    position: "relative",
-    display: "flex",
-    flexDirection: "column",
-    gap: 32,
-  }}>
-    <button
-      onClick={() => navigate(-1)}
-      className="btn btn-ghost"
-      style={{
-        position: "absolute",
-        top: 16,
-        right: 16,
-      }}
-    >
-      Nazad
-    </button>
-
-    <h2>Proizvodnja</h2>
-
-    <ProductionForm
-      plants={plants}
-      plantType={plantType}
-      setPlantType={setPlantType}
-      harvestType={harvestType}
-      setHarvestType={setHarvestType}
-      harvestQty={harvestQty}
-      setHarvestQty={setHarvestQty}
-      adjustPlantId={adjustPlantId}
-      setAdjustPlantId={setAdjustPlantId}
-      adjustPercent={adjustPercent}
-      setAdjustPercent={setAdjustPercent}
-      onPlant={onPlant}
-      onHarvest={onHarvest}
-      onAdjustOil={onAdjustOil}
-    />
-
-    <PlantsTable plants={plants} />
-
-    <ProductionLog logs={logs} />
-  </div>
-);
-
-
 };

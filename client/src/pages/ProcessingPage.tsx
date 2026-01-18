@@ -1,13 +1,10 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuthHook";
-
 import { IProcessingAPI } from "../api/processing/IProcessingAPI";
 import { IAuditAPI } from "../api/audit/IAuditAPI";
-
 import { ProcessedBatchDTO } from "../models/processing/ProcessedBatchDTO";
 import { AuditLogDTO } from "../models/audit/AuditLogDTO";
-
 import { ProcessingForm } from "../components/processing/ProcessingForm";
 import { ProcessingTable } from "../components/processing/ProcessingTable";
 import { ProcessingLog } from "../components/processing/ProcessingLog";
@@ -48,9 +45,7 @@ export const ProcessingPage: React.FC<Props> = ({
 
   const processingLogs = useMemo(
     () =>
-      logs.filter(l =>
-        (l.description ?? "").startsWith("[PROCESSING]")
-      ),
+      logs.filter((l) => (l.description ?? "").startsWith("[PROCESSING]")),
     [logs]
   );
 
@@ -71,23 +66,33 @@ export const ProcessingPage: React.FC<Props> = ({
   };
 
   return (
-    <div style={{
-    padding: 24,
-    position: "relative",
-    display: "flex",
-    flexDirection: "column",
-    gap: 32,
-  }}>
-      <button
-        onClick={() => navigate(-1)}
-        className="btn btn-ghost"
-        style={{ position: "absolute", top: 16, right: 16 }}
-      >
-        Nazad
-      </button>
+    <div style={{ padding: 30 }}>
+      
+      <div className="analytics-header">
+        <div className="analytics-header-info">
+          <h1>Prerada parfema</h1>
+          <div className="analytics-subtitle">
+            Kreiranje batch-eva i upravljanje preradom
+          </div>
+        </div>
 
-      <h2>Prerada parfema</h2>
+        <div className="analytics-header-actions">
+          <button className="btn btn-standard" onClick={() => navigate(-1)}>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path
+                d="M10 13L5 8L10 3"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            Nazad
+          </button>
+        </div>
+      </div>
 
+      
       <ProcessingForm
         perfumeType={perfumeType}
         setPerfumeType={setPerfumeType}
@@ -101,9 +106,11 @@ export const ProcessingPage: React.FC<Props> = ({
         onRefresh={refresh}
       />
 
-      <ProcessingTable batches={batches} />
-
-      <ProcessingLog logs={processingLogs} />
+      
+      <div className="processing-grid">
+        <ProcessingTable batches={batches} />
+        <ProcessingLog logs={processingLogs} />
+      </div>
     </div>
   );
 };

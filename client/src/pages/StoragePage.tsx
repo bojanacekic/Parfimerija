@@ -368,95 +368,85 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
   };
 
   return (
-    <div
-  style={{
-    minHeight: "100vh",
-    padding: 32,
-    display: "flex",
-    flexDirection: "column",
-    gap: 32,
-  }}
->
+    
 
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: "20px",
-        }}
-      >
-        <div>
-          <h1 style={{ margin: 0 }}>📦 Skladištenje</h1>
-        </div>
-        <button onClick={handleBack} className="btn btn-ghost">
-          ← Nazad na Dashboard
-        </button>
+   <div style={{ padding: 30 }}>
+  
+  <div className="analytics-header">
+    <div className="analytics-header-info">
+      <h1>📦 Skladištenje</h1>
+      <div className="analytics-subtitle">
+        Upravljanje skladištima, ambalažama i slanjem
       </div>
+    </div>
 
-      {error && (
-        <div
-          className="card"
-          style={{
-            padding: "12px 20px",
-            marginBottom: "20px",
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            backgroundColor: "rgba(244, 67, 54, 0.15)",
-            borderLeft: "4px solid #ef5350",
-          }}
-        >
-          <span style={{ color: "#ef5350", fontWeight: 600 }}>{error}</span>
-          <button
-            onClick={() => setError(null)}
-            className="btn btn-ghost"
-            style={{ padding: "4px 12px" }}
-          >
-            ✕
-          </button>
-        </div>
-      )}
+    <div className="analytics-header-actions">
+      <button className="btn btn-standard" onClick={handleBack}>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path
+            d="M10 13L5 8L10 3"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        Nazad
+      </button>
+    </div>
+  </div>
 
-      {success && (
-        <div
-          className="card"
-          style={{
-            padding: "12px 20px",
-            marginBottom: "20px",
-            backgroundColor: "rgba(76, 175, 80, 0.15)",
-            borderLeft: "4px solid #66bb6a",
-          }}
-        >
-          <span style={{ color: "#66bb6a", fontWeight: 600 }}>{success}</span>
-        </div>
-      )}
-
-      <div style={{ display: "flex", gap: "10px", marginBottom: "20px" }}>
-        <button
-          onClick={() => setActiveTab("warehouses")}
-          className={activeTab === "warehouses" ? "btn btn-accent" : "btn btn-standard"}
-          style={{ padding: "12px 24px", fontSize: "16px", fontWeight: 600 }}
-        >
-          🏢 Skladišta
-        </button>
-
-        <button
-          onClick={() => setActiveTab("packages")}
-          className={activeTab === "packages" ? "btn btn-accent" : "btn btn-standard"}
-          style={{ padding: "12px 24px", fontSize: "16px", fontWeight: 600 }}
-        >
-          📦 Ambalaže
-        </button>
-
-        <button
-          onClick={() => setActiveTab("send")}
-          className={activeTab === "send" ? "btn btn-accent" : "btn btn-standard"}
-          style={{ padding: "12px 24px", fontSize: "16px", fontWeight: 600 }}
-        >
-          🚚 Slanje
-        </button>
+  
+  {error && (
+    <div className="audit-notification audit-error">
+      <div className="audit-notification-content">
+        <svg width="20" height="20" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="2" />
+          <path d="M8 4V8M8 10V11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+        <span>{error}</span>
       </div>
+      <button onClick={() => setError(null)} className="btn btn-standard audit-notification-btn">
+        ✕
+      </button>
+    </div>
+  )}
+
+  {success && (
+    <div className="audit-notification audit-success">
+      <div className="audit-notification-content">
+        <svg width="20" height="20" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="2" />
+          <path d="M5 8L7 10L11 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <span>{success}</span>
+      </div>
+    </div>
+  )}
+
+  {/* Tabs - Updated styling */}
+  <div className="storage-tabs">
+    <button
+      onClick={() => setActiveTab("warehouses")}
+      className={`storage-tab ${activeTab === "warehouses" ? "active" : ""}`}
+    >
+      🏢 Skladišta
+    </button>
+
+    <button
+      onClick={() => setActiveTab("packages")}
+      className={`storage-tab ${activeTab === "packages" ? "active" : ""}`}
+    >
+      📦 Ambalaže
+    </button>
+
+    <button
+      onClick={() => setActiveTab("send")}
+      className={`storage-tab ${activeTab === "send" ? "active" : ""}`}
+    >
+      🚚 Slanje
+    </button>
+  </div>
 
       <div className="card">
         {activeTab === "warehouses" && (
