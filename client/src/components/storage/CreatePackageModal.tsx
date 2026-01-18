@@ -65,7 +65,6 @@ export const CreatePackageModal: React.FC<CreatePackageModalProps> = ({
     }}
     onClick={(e) => e.stopPropagation()}
   >
-    {/* Header */}
     <div
       style={{
         padding: "16px 24px",
@@ -82,10 +81,8 @@ export const CreatePackageModal: React.FC<CreatePackageModalProps> = ({
       </button>
     </div>
 
-    {/* Content */}
     <div style={{ padding: "24px 24px", display: "flex", flexDirection: "column", gap: 16 }}>
       
-      {/* Naziv */}
       <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
         <label style={{ fontWeight: 700 }}>Naziv ambalaže</label>
         <input
@@ -98,7 +95,6 @@ export const CreatePackageModal: React.FC<CreatePackageModalProps> = ({
         />
       </div>
 
-      {/* Adresa */}
       <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
         <label style={{ fontWeight: 700 }}>Adresa pošiljaoca</label>
         <input
@@ -111,7 +107,6 @@ export const CreatePackageModal: React.FC<CreatePackageModalProps> = ({
         />
       </div>
 
-      {/* Skladište */}
       <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
         <label style={{ fontWeight: 700 }}>Skladište</label>
         <select
@@ -134,7 +129,6 @@ export const CreatePackageModal: React.FC<CreatePackageModalProps> = ({
         </select>
       </div>
 
-      {/* Batch */}
       <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
         <label style={{ fontWeight: 700 }}>Batch prerade</label>
         <select
@@ -159,7 +153,6 @@ export const CreatePackageModal: React.FC<CreatePackageModalProps> = ({
         </span>
       </div>
 
-      {/* Količina */}
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
         <button
           className="btn btn-standard"
@@ -186,7 +179,6 @@ export const CreatePackageModal: React.FC<CreatePackageModalProps> = ({
         </button>
       </div>
 
-      {/* Action buttons */}
       <div style={{ display: "flex", justifyContent: "flex-end", gap: 12, marginTop: 12 }}>
         <button onClick={onClose} className="btn btn-ghost">
           Otkaži

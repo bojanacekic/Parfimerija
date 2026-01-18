@@ -44,7 +44,6 @@ export const ProductionForm: React.FC<Props> = ({
     <div className="card">
       <h3>Unesite željene podatke</h3>
 
-      {/* Sadnja */}
       <div className="form-row">
         <input
           value={plantType}
@@ -60,7 +59,6 @@ export const ProductionForm: React.FC<Props> = ({
         </button>
       </div>
 
-      {/* Podešavanje jačine ulja */}
       <div className="form-row-3">
         <select
           value={adjustPlantId}
@@ -95,7 +93,6 @@ export const ProductionForm: React.FC<Props> = ({
         </button>
       </div>
 
-      {/* Berba */}
       <div className="form-row-3">
         <input
           value={harvestType}

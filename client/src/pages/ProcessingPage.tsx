@@ -103,7 +103,6 @@ export const ProcessingPage: React.FC<Props> = ({
         error={error}
         disabled={!token}
         onStart={onStart}
-        onRefresh={refresh}
       />
 
       

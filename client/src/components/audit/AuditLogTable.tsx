@@ -107,7 +107,6 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
       await onUpdate(editingLog.id, editFormData);
       setEditingLog(null);
     } catch (error) {
-      // Error handling in parent
     } finally {
       setIsSubmitting(false);
     }
@@ -130,9 +129,42 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
     );
   }
 
+  const actionsCellStyle: React.CSSProperties = {
+    minWidth: 120,
+    width: 120,
+    whiteSpace: "nowrap",
+    overflow: "visible",
+  };
+
+  const actionsGroupStyle: React.CSSProperties = {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    flexWrap: "nowrap",
+    overflow: "visible",
+  };
+
+  const actionBtnStyle: React.CSSProperties = {
+    width: 32,
+    height: 32,
+    minWidth: 32,
+    minHeight: 32,
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 0,
+    color: "inherit", 
+    overflow: "visible",
+  };
+
+  const svgStyle: React.CSSProperties = {
+    display: "block",
+    flexShrink: 0,
+  };
+
   return (
     <div style={{ padding: 30 }}>
-      {/* HEADER */}
       <div className="analytics-header">
         <div className="analytics-header-info">
           <h1>Evidencija događaja</h1>
@@ -189,7 +221,6 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
         </div>
       </div>
 
-      {/* FILTERS */}
       <div className="audit-filters-card">
         <div className="audit-filters-group">
           <div className="audit-filter-item">
@@ -217,33 +248,31 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
         </div>
       </div>
 
-      {/* TABLE */}
-      <div className="audit-table-card">
-        <div className="audit-table-container">
-          <table className="audit-table">
+      <div className="audit-table-card" style={{ overflow: "visible" }}>
+        <div className="audit-table-container" style={{ overflowX: "auto", overflowY: "visible" }}>
+          <table className="audit-table" style={{ tableLayout: "auto" }}>
             <thead>
               <tr>
                 <th className="audit-th-id">ID</th>
                 <th className="audit-th-type audit-th-sortable" onClick={() => toggleSort("type")}>
                   Tip
                   {sortBy === "type" && (
-                    <span className="audit-sort-icon">
-                      {sortOrder === "asc" ? "↑" : "↓"}
-                    </span>
+                    <span className="audit-sort-icon">{sortOrder === "asc" ? "↑" : "↓"}</span>
                   )}
                 </th>
                 <th className="audit-th-description">Opis</th>
                 <th className="audit-th-date audit-th-sortable" onClick={() => toggleSort("date")}>
                   Datum i vreme
                   {sortBy === "date" && (
-                    <span className="audit-sort-icon">
-                      {sortOrder === "asc" ? "↑" : "↓"}
-                    </span>
+                    <span className="audit-sort-icon">{sortOrder === "asc" ? "↑" : "↓"}</span>
                   )}
                 </th>
-                <th className="audit-th-actions">Akcije</th>
+                <th className="audit-th-actions" style={{ minWidth: 120, whiteSpace: "nowrap" }}>
+                  Akcije
+                </th>
               </tr>
             </thead>
+
             <tbody>
               {filteredAndSortedLogs.length === 0 ? (
                 <tr>
@@ -256,9 +285,7 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
                   <tr key={log.id} className="audit-row">
                     <td className="audit-td-id">{log.id}</td>
                     <td className="audit-td-type">
-                      <span className={`audit-badge ${getTypeBadgeClass(log.type)}`}>
-                        {log.type}
-                      </span>
+                      <span className={`audit-badge ${getTypeBadgeClass(log.type)}`}>{log.type}</span>
                     </td>
                     <td className="audit-td-description">
                       {log.description.length > 80
@@ -266,14 +293,16 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
                         : log.description}
                     </td>
                     <td className="audit-td-date">{formatDate(log.createdAt)}</td>
-                    <td className="audit-td-actions">
-                      <div className="audit-actions-group">
+
+                    <td className="audit-td-actions" style={actionsCellStyle}>
+                      <div className="audit-actions-group" style={actionsGroupStyle}>
                         <button
                           onClick={() => setSelectedLog(log)}
                           className="audit-action-btn view"
                           title="Prikaži detalje"
+                          style={actionBtnStyle}
                         >
-                          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style={svgStyle}>
                             <path
                               d="M8 3C4 3 1 8 1 8s3 5 7 5 7-5 7-5-3-5-7-5z"
                               stroke="currentColor"
@@ -288,8 +317,9 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
                             onClick={() => handleEditClick(log)}
                             className="audit-action-btn edit"
                             title="Izmeni događaj"
+                            style={actionBtnStyle}
                           >
-                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style={svgStyle}>
                               <path
                                 d="M11 2L14 5L5 14H2V11L11 2Z"
                                 stroke="currentColor"
@@ -306,8 +336,9 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
                             onClick={() => onDelete(log.id)}
                             className="audit-action-btn delete"
                             title="Obriši događaj"
+                            style={actionBtnStyle}
                           >
-                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style={svgStyle}>
                               <path
                                 d="M3 4H13M5 4V3C5 2 5.5 1 7 1H9C10.5 1 11 2 11 3V4M6 7V11M10 7V11M4 4L5 13H11L12 4"
                                 stroke="currentColor"
@@ -327,7 +358,6 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
         </div>
       </div>
 
-      {/* MODAL - DETALJI */}
       {selectedLog && (
         <div className="overlay" onClick={() => setSelectedLog(null)}>
           <div className="window audit-modal" onClick={(e) => e.stopPropagation()}>
@@ -373,12 +403,8 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
         </div>
       )}
 
-      {/* MODAL - EDIT */}
       {editingLog && (
-        <div
-          className="overlay"
-          onClick={() => !isSubmitting && setEditingLog(null)}
-        >
+        <div className="overlay" onClick={() => !isSubmitting && setEditingLog(null)}>
           <div className="window audit-modal" onClick={(e) => e.stopPropagation()}>
             <div className="audit-modal-header">
               <h3>Izmeni događaj #{editingLog.id}</h3>
@@ -443,11 +469,7 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
                 </button>
                 <button
                   onClick={handleSaveEdit}
-                  disabled={
-                    isSubmitting ||
-                    !editFormData.type ||
-                    !editFormData.description?.trim()
-                  }
+                  disabled={isSubmitting || !editFormData.type || !editFormData.description?.trim()}
                   className="btn btn-accent"
                 >
                   {isSubmitting ? (

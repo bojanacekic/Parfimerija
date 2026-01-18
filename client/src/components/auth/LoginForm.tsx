@@ -125,7 +125,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({ authAPI }) => {
 
   return (
     <form onSubmit={handleSubmit}>
-      {/* Username */}
       <div className="auth-form-field">
         <label htmlFor="username" className="auth-form-label">
           Korisničko ime
@@ -150,7 +149,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({ authAPI }) => {
         )}
       </div>
 
-      {/* Password */}
       <div className="auth-form-field">
         <label htmlFor="password" className="auth-form-label">
           Šifra
@@ -175,7 +173,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({ authAPI }) => {
         )}
       </div>
 
-      {/* General Error */}
       {errors.general && (
         <div className="auth-message-card error">
           <svg
@@ -190,7 +187,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({ authAPI }) => {
         </div>
       )}
 
-      {/* Submit Button */}
       <div className="auth-submit-section">
         <button type="submit" className="btn btn-accent w-full" disabled={isLoading}>
           {isLoading ? (
@@ -206,12 +202,10 @@ export const LoginForm: React.FC<LoginFormProps> = ({ authAPI }) => {
           )}
         </button>
 
-        {/* OAuth Divider */}
         <div className="auth-oauth-divider">
           <span className="auth-oauth-divider-text">ili</span>
         </div>
 
-        {/* OAuth Buttons */}
         <button
           type="button"
           className="btn btn-standard oauth-btn oauth-google w-full"

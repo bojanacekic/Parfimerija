@@ -62,7 +62,6 @@ export const PerformanceReportPage: React.FC<Props> = ({ performanceAPI }) => {
 
   return (
     <div style={{ padding: 30 }}>
-      {/* HEADER */}
       <div className="analytics-header">
         <div className="analytics-header-info">
           <h1>{report.nazivIzvestaja}</h1>
@@ -113,7 +112,6 @@ export const PerformanceReportPage: React.FC<Props> = ({ performanceAPI }) => {
         </div>
       </div>
 
-      {/* REPORT DETAILS */}
       <div className="performance-report-details-card">
         <div className="performance-report-details-header">
           <div className="performance-report-details-title">

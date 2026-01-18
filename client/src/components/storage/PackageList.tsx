@@ -87,7 +87,6 @@ export const PackageList: React.FC<PackageListProps> = ({
 
   return (
     <div>
-      {/* Header */}
       <div
         style={{
           padding: "20px",
@@ -115,7 +114,6 @@ export const PackageList: React.FC<PackageListProps> = ({
         </div>
       </div>
 
-      {/* Filters */}
       <div style={{ padding: "20px", borderBottom: "1px solid rgba(255, 255, 255, 0.1)" }}>
         <div style={{ flex: 1 }}>
           <label
@@ -138,7 +136,6 @@ export const PackageList: React.FC<PackageListProps> = ({
         </div>
       </div>
 
-      {/* Table */}
       <div style={{ overflowX: "auto" }}>
         <table
           style={{

@@ -86,7 +86,6 @@ export const StorageSendPanel: React.FC<StorageSendPanelProps> = ({
 
   return (
     <div className="card" style={{ padding: "25px" }}>
-      {/* Header */}
       <div
         style={{
           marginBottom: "20px",
@@ -100,7 +99,6 @@ export const StorageSendPanel: React.FC<StorageSendPanelProps> = ({
         </p>
       </div>
 
-      {/* Prikaz dostupnih ambalaža */}
       <div
         style={{
           padding: "12px",
@@ -133,7 +131,6 @@ export const StorageSendPanel: React.FC<StorageSendPanelProps> = ({
         </span>
       </div>
 
-      {/* Storage Info */}
       <div
         style={{
           padding: "15px",
@@ -194,7 +191,6 @@ export const StorageSendPanel: React.FC<StorageSendPanelProps> = ({
         </div>
       </div>
 
-      {/* Input Form */}
       <div style={{ marginBottom: "20px" }}>
         <label
           style={{
@@ -242,7 +238,6 @@ export const StorageSendPanel: React.FC<StorageSendPanelProps> = ({
         )}
       </div>
 
-      {/* Error Message */}
       {sendError && (
         <div
           style={{
@@ -263,7 +258,6 @@ export const StorageSendPanel: React.FC<StorageSendPanelProps> = ({
         </div>
       )}
 
-      {/* Warning ako nema ambalaža */}
       {availablePackagesCount === 0 && (
         <div
           style={{
@@ -287,7 +281,6 @@ export const StorageSendPanel: React.FC<StorageSendPanelProps> = ({
         </div>
       )}
 
-      {/* Send Button */}
       <button
         onClick={handleSend}
         disabled={isDisabled}
@@ -308,7 +301,6 @@ export const StorageSendPanel: React.FC<StorageSendPanelProps> = ({
             }`}
       </button>
 
-      {/* Info Text */}
       <div
         style={{
           marginTop: "15px",

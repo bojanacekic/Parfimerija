@@ -78,7 +78,6 @@ export const ProductionPage: React.FC<{
 
   return (
     <div style={{ padding: 30 }}>
-      {/* HEADER */}
       <div className="analytics-header">
         <div className="analytics-header-info">
           <h1>Proizvodnja</h1>

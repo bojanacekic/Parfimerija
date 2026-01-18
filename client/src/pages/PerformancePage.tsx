@@ -72,7 +72,6 @@ export const PerformancePage: React.FC<Props> = ({ performanceAPI }) => {
 
   return (
     <div style={{ padding: 30 }}>
-      {/* HEADER */}
       <div className="analytics-header">
         <div className="analytics-header-info">
           <h1>Analiza performansi</h1>
@@ -97,7 +96,6 @@ export const PerformancePage: React.FC<Props> = ({ performanceAPI }) => {
         </div>
       </div>
 
-      {/* SIMULATION FORM */}
       <div className="performance-form-card">
         <div className="performance-form-header">
           <div className="performance-form-title">Pokreni simulaciju</div>
@@ -167,7 +165,6 @@ export const PerformancePage: React.FC<Props> = ({ performanceAPI }) => {
         </div>
       </div>
 
-      {/* RESULTS */}
       {result && (
         <>
           <div className="performance-result-card">
@@ -218,7 +215,6 @@ export const PerformancePage: React.FC<Props> = ({ performanceAPI }) => {
             </div>
           </div>
 
-          {/* CHART */}
           <div className="chart-card">
             <div className="chart-title">Grafikon trajanja simulacija</div>
             <SimulationChart details={result.detalji} />
@@ -226,7 +222,6 @@ export const PerformancePage: React.FC<Props> = ({ performanceAPI }) => {
         </>
       )}
 
-      {/* REPORTS */}
       <div className="performance-reports-card">
         <div className="performance-reports-header">
           <div className="performance-reports-title">

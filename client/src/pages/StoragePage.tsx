@@ -424,7 +424,6 @@ export const StoragePage: React.FC<StoragePageProps> = ({ storageAPI, processing
     </div>
   )}
 
-  {/* Tabs - Updated styling */}
   <div className="storage-tabs">
     <button
       onClick={() => setActiveTab("warehouses")}

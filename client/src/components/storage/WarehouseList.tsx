@@ -68,9 +68,9 @@ export const WarehouseList: React.FC<WarehouseListProps> = ({
 
   const getCapacityColor = (current: number, max: number) => {
     const percentage = (current / max) * 100;
-    if (percentage >= 90) return "#ef5350"; // Crvena
-    if (percentage >= 70) return "#ffa726"; // Narandžasta
-    return "#66bb6a"; // Zelena
+    if (percentage >= 90) return "#ef5350"; 
+    if (percentage >= 70) return "#ffa726"; 
+    return "#66bb6a"; 
   };
 
   if (isLoading) {
@@ -84,7 +84,6 @@ export const WarehouseList: React.FC<WarehouseListProps> = ({
 
   return (
     <div>
-      {/* Header */}
       <div
         style={{
           padding: "20px",
@@ -97,7 +96,6 @@ export const WarehouseList: React.FC<WarehouseListProps> = ({
         </span>
       </div>
 
-      {/* Search */}
       <div style={{ padding: "20px", borderBottom: "1px solid rgba(255, 255, 255, 0.1)" }}>
         <label
           style={{
@@ -118,7 +116,6 @@ export const WarehouseList: React.FC<WarehouseListProps> = ({
         />
       </div>
 
-      {/* Table */}
       <div style={{ overflowX: "auto" }}>
         <table
           style={{

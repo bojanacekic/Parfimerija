@@ -10,7 +10,6 @@ type Props = {
   error: string | null;
   disabled: boolean;
   onStart: () => void;
-  onRefresh: () => void;
 };
 
 export const ProcessingForm: React.FC<Props> = ({
@@ -23,7 +22,6 @@ export const ProcessingForm: React.FC<Props> = ({
   error,
   disabled,
   onStart,
-  onRefresh,
 }) => {
   return (
     <div className="card">

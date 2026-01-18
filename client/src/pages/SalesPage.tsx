@@ -216,7 +216,6 @@ export const SalesPage: React.FC<Props> = ({ salesAPI }) => {
 
   return (
     <div style={{ padding: 30 }}>
-      {/* HEADER */}
       <div className="analytics-header">
         <div className="analytics-header-info">
           <h1>Prodaja</h1>

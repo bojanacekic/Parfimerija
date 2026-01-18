@@ -230,7 +230,6 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
   return (
     <div className="auth-scroll">
       <form onSubmit={handleSubmit}>
-        {/* First Name */}
         <div className="auth-form-field">
           <label htmlFor="firstName" className="auth-form-label">
             Ime
@@ -255,7 +254,6 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
           )}
         </div>
 
-        {/* Last Name */}
         <div className="auth-form-field">
           <label htmlFor="lastName" className="auth-form-label">
             Prezime
@@ -280,7 +278,6 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
           )}
         </div>
 
-        {/* Username */}
         <div className="auth-form-field">
           <label htmlFor="username" className="auth-form-label">
             Korisničko ime
@@ -305,7 +302,6 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
           )}
         </div>
 
-        {/* Email */}
         <div className="auth-form-field">
           <label htmlFor="email" className="auth-form-label">
             Email
@@ -328,7 +324,6 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
           )}
         </div>
 
-        {/* Role */}
         <div className="auth-form-field">
           <label htmlFor="role" className="auth-form-label">
             Uloga
@@ -351,7 +346,6 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
           {errors.role && <div className="auth-error-message">{errors.role}</div>}
         </div>
 
-        {/* Password */}
         <div className="auth-form-field">
           <label htmlFor="password" className="auth-form-label">
             Šifra
@@ -376,7 +370,6 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
           )}
         </div>
 
-        {/* Confirm Password */}
         <div className="auth-form-field">
           <label htmlFor="confirmPassword" className="auth-form-label">
             Potvrda šifre
@@ -401,7 +394,6 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
           )}
         </div>
 
-        {/* Profile Image */}
         <div className="auth-form-field">
           <label className="auth-form-label">
             Profilna slika{" "}
@@ -432,7 +424,6 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
           </div>
         </div>
 
-        {/* General Error */}
         {errors.general && (
           <div className="auth-message-card error">
             <svg
@@ -447,7 +438,6 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
           </div>
         )}
 
-        {/* Success Message */}
         {success && (
           <div className="auth-message-card success">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="#107c10">
@@ -457,7 +447,6 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ authAPI }) => {
           </div>
         )}
 
-        {/* Submit Button */}
         <div className="auth-submit-section">
           <button
             type="submit"

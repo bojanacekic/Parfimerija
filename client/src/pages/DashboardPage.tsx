@@ -218,12 +218,9 @@ export const DashboardPage: React.FC = () => {
 
   return (
     <>
-      {/* NAVBAR KOMPONENTA */}
       <DashboardNavbar />
 
-      {/* DASHBOARD CONTENT */}
       <div style={{ padding: 30 }}>
-        {/* HEADER */}
         <div className="dashboard-header">
           <div className="dashboard-header-info">
             <h1>Dobrodošli, {user?.username}!</h1>
@@ -233,7 +230,6 @@ export const DashboardPage: React.FC = () => {
           </div>
         </div>
 
-        {/* CARDS GRID */}
         <div className="dashboard-grid">
           {filteredCards.length === 0 ? (
             <div className="dashboard-empty">

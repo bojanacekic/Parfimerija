@@ -35,7 +35,6 @@ export const SimulationChart: React.FC<Props> = ({ details }) => {
 
   return (
     <svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`}>
-      {/* Grid lines */}
       <line
         x1={padding}
         y1={height - padding}
@@ -53,7 +52,6 @@ export const SimulationChart: React.FC<Props> = ({ details }) => {
         strokeWidth="1"
       />
 
-      {/* Line */}
       {details.length > 1 && (
         <polyline
           fill="none"
@@ -63,7 +61,6 @@ export const SimulationChart: React.FC<Props> = ({ details }) => {
         />
       )}
 
-      {/* Points */}
       {points.map((p, i) => (
         <g key={i}>
           <circle cx={p.x} cy={p.y} r="5" fill="var(--win11-accent)" />

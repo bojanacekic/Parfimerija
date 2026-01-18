@@ -106,7 +106,6 @@ export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ auditAPI }) => {
 
   return (
     <div style={{ minHeight: "100vh" }}>
-      {/* Error notifikacija */}
       {error && (
         <div className="audit-notification audit-error">
           <div className="audit-notification-content">
@@ -122,7 +121,6 @@ export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ auditAPI }) => {
         </div>
       )}
 
-      {/* Success notifikacija */}
       {success && (
         <div className="audit-notification audit-success">
           <div className="audit-notification-content">
@@ -135,7 +133,6 @@ export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ auditAPI }) => {
         </div>
       )}
 
-      {/* Glavni sadržaj */}
       <AuditLogTable
         logs={logs}
         isLoading={isLoading}

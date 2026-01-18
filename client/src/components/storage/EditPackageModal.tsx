@@ -74,7 +74,6 @@ export const EditPackageModal: React.FC<EditPackageModalProps> = ({
         }}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* HEADER */}
         <div
           style={{
             padding: "16px 20px",
@@ -94,9 +93,7 @@ export const EditPackageModal: React.FC<EditPackageModalProps> = ({
           </button>
         </div>
 
-        {/* BODY */}
         <div style={{ padding: "20px" }}>
-          {/* NAZIV */}
           <div style={{ marginBottom: "15px" }}>
             <label
               style={{
@@ -118,7 +115,6 @@ export const EditPackageModal: React.FC<EditPackageModalProps> = ({
             />
           </div>
 
-          {/* ADRESA */}
           <div style={{ marginBottom: "15px" }}>
             <label
               style={{
@@ -143,7 +139,6 @@ export const EditPackageModal: React.FC<EditPackageModalProps> = ({
             />
           </div>
 
-          {/* SKLADIŠTE */}
           <div style={{ marginBottom: "15px" }}>
             <label
               style={{
@@ -199,7 +194,6 @@ export const EditPackageModal: React.FC<EditPackageModalProps> = ({
               })}
             </select>
 
-            {/* UPOZORENJE AKO JE SKLADIŠTE PUNO */}
             {isChangingWarehouse && newWarehouseIsFull && (
               <div
                 style={{
@@ -219,7 +213,6 @@ export const EditPackageModal: React.FC<EditPackageModalProps> = ({
             )}
           </div>
 
-          {/* DUGMAD */}
           <div
             style={{
               marginTop: "20px",
